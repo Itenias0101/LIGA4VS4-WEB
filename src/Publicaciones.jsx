@@ -16,6 +16,7 @@ import {
 } from "firebase/firestore";
 
 import { auth, db } from "./firebase";
+import { MarcoAvatar } from "./Marcos";
 import "./Publicaciones.css";
 
 const MAX_PUBLICACIONES = 50;
@@ -108,7 +109,6 @@ async function crearNotificacionActividad({
 }) {
   if (!publicacion?.uid || !usuario?.uid) return;
 
-  // No notificar al autor por sus propias interacciones.
   if (publicacion.uid === usuario.uid) return;
 
   if (!nombreJugador || !equipoJugador) {
@@ -146,28 +146,18 @@ async function crearNotificacionActividad({
   });
 }
 
-function AvatarJugador({ nombre, foto }) {
-  const [fotoError, setFotoError] = useState(false);
+// =========================================
+// AVATAR CON MARCO EQUIPADO
+// =========================================
 
-  useEffect(() => {
-    setFotoError(false);
-  }, [foto]);
-
-  if (foto && !fotoError) {
-    return (
-      <img
-        className="publicacion-avatar"
-        src={foto}
-        alt={`Perfil de ${nombre}`}
-        onError={() => setFotoError(true)}
-      />
-    );
-  }
-
+function AvatarJugador({ nombre, perfil }) {
   return (
-    <div className="publicacion-avatar publicacion-avatar-fallback">
-      {obtenerIniciales(nombre)}
-    </div>
+    <MarcoAvatar
+      frameId={perfil?.marcoPerfil || "ninguno"}
+      photoUrl={perfil?.fotoPerfil || ""}
+      playerName={nombre || "JUGADOR"}
+      size={68}
+    />
   );
 }
 
@@ -308,8 +298,6 @@ function PublicacionInteracciones({
 
         await setDoc(reaccionRef, datosReaccion, { merge: true });
 
-        // Solo se notifica al crear la primera reacción.
-        // Cambiar el tipo de reacción no genera otro aviso.
         if (
           eraPrimeraReaccion &&
           publicacion.uid !== usuario.uid
@@ -697,7 +685,7 @@ function TarjetaPublicacion({
       <div className="publicacion-card-header">
         <AvatarJugador
           nombre={nombre}
-          foto={perfil?.fotoPerfil}
+          perfil={perfil}
         />
 
         <div className="publicacion-autor">
