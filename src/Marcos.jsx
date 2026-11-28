@@ -41,8 +41,6 @@ export const MARCOS_DISPONIBLES = [
     descripcion: "Diseño tecnológico dorado.",
     categoria: "Legendario",
   },
-
-  // NUEVOS MARCOS
   {
     id: "calavera_negra",
     nombre: "Calavera Negra",
@@ -235,8 +233,13 @@ export default function Marcos({
   currentFrame = "ninguno",
   photoUrl = "",
   playerName = "JUGADOR",
+  marcosDesbloqueados = [],
 }) {
   const [selectedFrame, setSelectedFrame] = useState(currentFrame);
+
+  const unlockedFrames = Array.isArray(marcosDesbloqueados)
+    ? marcosDesbloqueados.filter((id) => typeof id === "string")
+    : [];
 
   useEffect(() => {
     if (open) {
@@ -269,7 +272,9 @@ export default function Marcos({
      ========================================================= */
 
   const handleSelectFrame = (frame) => {
-    const estaBloqueado = MARCOS_BLOQUEADOS.has(frame.id);
+    const estaBloqueado =
+      MARCOS_BLOQUEADOS.has(frame.id) &&
+      !unlockedFrames.includes(frame.id);
 
     /* -------------------------------------------------------
        MARCO BLOQUEADO
@@ -368,7 +373,10 @@ export default function Marcos({
           <div className="marcos-grid">
             {MARCOS_DISPONIBLES.map((frame) => {
               const isSelected = selectedFrame === frame.id;
-              const isLocked = MARCOS_BLOQUEADOS.has(frame.id);
+
+              const isLocked =
+                MARCOS_BLOQUEADOS.has(frame.id) &&
+                !unlockedFrames.includes(frame.id);
 
               return (
                 <button
