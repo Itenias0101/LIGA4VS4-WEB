@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 
 /* =========================================================
@@ -65,6 +64,17 @@ export const MARCOS_DISPONIBLES = [
 ];
 
 /* =========================================================
+   MARCOS BLOQUEADOS / EXCLUSIVOS
+   ========================================================= */
+
+const MARCOS_BLOQUEADOS = new Set([
+  "electrico",
+  "calavera_negra",
+  "rosas_rojas",
+  "electrico_lsa",
+]);
+
+/* =========================================================
    COMPONENTE VISUAL DEL AVATAR CON MARCO
    ========================================================= */
 
@@ -122,7 +132,10 @@ export function MarcoAvatar({
       {decoraciones[frameId] && (
         <div className={`marcos-decoration marcos-decoration-${frameId}`}>
           {decoraciones[frameId].map((symbol, index) => (
-            <span key={index} className={`marcos-decoration-item item-${index + 1}`}>
+            <span
+              key={index}
+              className={`marcos-decoration-item item-${index + 1}`}
+            >
               {symbol}
             </span>
           ))}
@@ -251,8 +264,39 @@ export default function Marcos({
     MARCOS_DISPONIBLES.find((frame) => frame.id === selectedFrame) ||
     MARCOS_DISPONIBLES[0];
 
-  const handleEquip = () => {
-    onEquip(selectedFrame);
+  /* =========================================================
+     SELECCIONAR MARCO
+     ========================================================= */
+
+  const handleSelectFrame = (frame) => {
+    const estaBloqueado = MARCOS_BLOQUEADOS.has(frame.id);
+
+    /* -------------------------------------------------------
+       MARCO BLOQUEADO
+       ------------------------------------------------------- */
+
+    if (estaBloqueado) {
+      window.alert(
+        `🔒 MARCO BLOQUEADO\n\n` +
+        `${frame.nombre}\n\n` +
+        `Este marco es exclusivo.\n\n` +
+        `Comunícate con Ivancho para obtenerlo.\n\n` +
+        `🪙 Hay que soltar un par de monedas.`
+      );
+
+      return;
+    }
+
+    /* -------------------------------------------------------
+       MARCO DISPONIBLE
+       ------------------------------------------------------- */
+
+    setSelectedFrame(frame.id);
+
+    // Se equipa inmediatamente al tocarlo.
+    onEquip(frame.id);
+
+    // Cerramos automáticamente el catálogo.
     onClose();
   };
 
@@ -324,6 +368,7 @@ export default function Marcos({
           <div className="marcos-grid">
             {MARCOS_DISPONIBLES.map((frame) => {
               const isSelected = selectedFrame === frame.id;
+              const isLocked = MARCOS_BLOQUEADOS.has(frame.id);
 
               return (
                 <button
@@ -331,8 +376,13 @@ export default function Marcos({
                   type="button"
                   className={`marcos-card ${
                     isSelected ? "marcos-card-selected" : ""
-                  }`}
-                  onClick={() => setSelectedFrame(frame.id)}
+                  } ${isLocked ? "marcos-card-locked" : ""}`}
+                  onClick={() => handleSelectFrame(frame)}
+                  aria-label={
+                    isLocked
+                      ? `${frame.nombre}, marco bloqueado`
+                      : `Equipar ${frame.nombre}`
+                  }
                 >
                   <div className="marcos-card-preview">
                     <MarcoAvatar
@@ -341,6 +391,12 @@ export default function Marcos({
                       playerName={playerName}
                       size={82}
                     />
+
+                    {isLocked && (
+                      <div className="marcos-lock-badge">
+                        🔒
+                      </div>
+                    )}
                   </div>
 
                   <div className="marcos-card-info">
@@ -349,13 +405,19 @@ export default function Marcos({
                     </div>
 
                     <div className="marcos-card-category">
-                      {frame.categoria}
+                      {isLocked ? "EXCLUSIVO" : frame.categoria}
                     </div>
                   </div>
 
                   <div className="marcos-card-check">
-                    {isSelected ? "✓" : ""}
+                    {isSelected && !isLocked ? "✓" : ""}
                   </div>
+
+                  {isLocked && (
+                    <div className="marcos-locked-label">
+                      BLOQUEADO
+                    </div>
+                  )}
                 </button>
               );
             })}
@@ -367,22 +429,8 @@ export default function Marcos({
               <strong>{selectedData.nombre}</strong>
             </div>
 
-            <div className="marcos-footer-actions">
-              <button
-                type="button"
-                className="marcos-cancel"
-                onClick={onClose}
-              >
-                CANCELAR
-              </button>
-
-              <button
-                type="button"
-                className="marcos-equip"
-                onClick={handleEquip}
-              >
-                EQUIPAR MARCO
-              </button>
+            <div className="marcos-footer-hint">
+              Toca un marco para equiparlo
             </div>
           </div>
         </div>
@@ -569,6 +617,68 @@ const MARCOS_CSS = `
   box-shadow: inset 0 0 15px rgba(30,160,255,.08), 0 0 13px rgba(30,160,255,.10);
 }
 
+/* =========================================================
+   MARCOS BLOQUEADOS
+   ========================================================= */
+
+.marcos-card-locked {
+  border-color: rgba(255, 190, 70, .20);
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 180, 50, .035),
+      rgba(0, 0, 0, .12)
+    );
+}
+
+.marcos-card-locked:hover {
+  border-color: rgba(255, 190, 70, .60);
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 180, 50, .10),
+      rgba(40, 30, 10, .18)
+    );
+  box-shadow:
+    0 0 15px rgba(255, 180, 50, .08),
+    inset 0 0 15px rgba(255, 180, 50, .04);
+}
+
+.marcos-card-locked .marcos-card-category {
+  color: #e4ae52;
+}
+
+.marcos-lock-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  z-index: 10;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(5, 8, 12, .94);
+  border: 1px solid rgba(255, 190, 70, .55);
+  box-shadow: 0 0 9px rgba(255, 180, 50, .18);
+  font-size: 12px;
+}
+
+.marcos-locked-label {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  color: #f4c56c;
+  background: rgba(80, 50, 10, .35);
+  border: 1px solid rgba(255, 190, 70, .25);
+  font-size: 6px;
+  font-weight: 1000;
+  letter-spacing: .7px;
+}
+
 .marcos-card-preview {
   width: 82px;
   height: 82px;
@@ -634,44 +744,13 @@ const MARCOS_CSS = `
   color: #45c0ff;
 }
 
-.marcos-footer-actions {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.marcos-cancel,
-.marcos-equip {
-  min-height: 37px;
-  border-radius: 7px;
-  padding: 0 12px;
-  font-size: 9px;
-  font-weight: 1000;
-  letter-spacing: .7px;
-  cursor: pointer;
-  transition: .2s ease;
-}
-
-.marcos-cancel {
-  color: #a7b2bd;
-  background: rgba(255,255,255,.06);
-  border: 1px solid rgba(255,255,255,.12);
-}
-
-.marcos-cancel:hover {
-  background: rgba(255,255,255,.12);
-}
-
-.marcos-equip {
-  color: #00121d;
-  background: linear-gradient(135deg, #66d4ff, #168de0);
-  border: 1px solid #67d1ff;
-  box-shadow: 0 0 15px rgba(30,160,255,.2);
-}
-
-.marcos-equip:hover {
-  filter: brightness(1.13);
-  box-shadow: 0 0 20px rgba(30,160,255,.4);
+.marcos-footer-hint {
+  color: #64798c;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .8px;
+  text-align: right;
+  text-transform: uppercase;
 }
 
 /* =========================================================
@@ -1465,13 +1544,8 @@ const MARCOS_CSS = `
     flex-direction: column;
   }
 
-  .marcos-footer-actions {
-    width: 100%;
-  }
-
-  .marcos-cancel,
-  .marcos-equip {
-    flex: 1;
+  .marcos-footer-hint {
+    text-align: left;
   }
 }
 
@@ -1489,9 +1563,7 @@ const MARCOS_CSS = `
     animation: none !important;
   }
 
-  .marcos-card,
-  .marcos-equip,
-  .marcos-cancel {
+  .marcos-card {
     transition: none !important;
   }
 }
