@@ -15,6 +15,11 @@ import {
   limit
 } from "firebase/firestore";
 
+import Marcos, {
+  MarcoAvatar,
+  MARCOS_DISPONIBLES
+} from "./Marcos";
+
 const MEDIA_WORKER_URL = "https://liga4vs4-media-api.itenias01.workers.dev";
 const MAX_PROFILE_PHOTO_SIZE = 15 * 1024 * 1024;
 const PROFILE_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -70,6 +75,13 @@ export default function useActividadPerfil({
   const [ownAvatarPosition, setOwnAvatarPosition] = useState(null);
   const [ownAvatarDragStart, setOwnAvatarDragStart] = useState(null);
   const [ownAvatarWasDragged, setOwnAvatarWasDragged] = useState(false);
+
+  // =========================================
+  // CATÁLOGO Y MARCO DEL PERFIL
+  // =========================================
+
+  const [marcosOpen, setMarcosOpen] = useState(false);
+  const [marcoSaving, setMarcoSaving] = useState(false);
 
   // =========================================
   // PERFIL PÚBLICO
@@ -137,7 +149,6 @@ export default function useActividadPerfil({
     profileSwipeStartRef.current = null;
 
     if (!start || !ownProfile) return;
-
     if (isInteractiveProfileElement(event.target)) return;
 
     const touch = event.changedTouches?.[0];
@@ -146,7 +157,6 @@ export default function useActividadPerfil({
     const dx = touch.clientX - start.x;
     const dy = touch.clientY - start.y;
 
-    // DESLIZAR HACIA LA IZQUIERDA ABRE LAS ESTADÍSTICAS.
     if (
       dx < -PROFILE_SWIPE_THRESHOLD &&
       Math.abs(dx) > Math.abs(dy) * 1.25
@@ -175,7 +185,6 @@ export default function useActividadPerfil({
     profileSwipeStartRef.current = null;
 
     if (!start) return;
-
     if (isInteractiveProfileElement(event.target)) return;
 
     const touch = event.changedTouches?.[0];
@@ -199,6 +208,7 @@ export default function useActividadPerfil({
   const resetOwnProfile = () => {
     setOwnProfile(null);
     setOwnProfileOpen(false);
+    setMarcosOpen(false);
     setOwnAvatarPosition(null);
     setPlayerView("");
     setSelectedPlayer("");
@@ -229,6 +239,7 @@ export default function useActividadPerfil({
 
     try {
       const profilesRef = collection(db, "perfiles_publicos");
+
       let foundDoc = null;
 
       const exactQuery = query(
@@ -274,7 +285,8 @@ export default function useActividadPerfil({
         equipo: String(profile.equipo || ""),
         biografia: String(profile.biografia || ""),
         fotoPerfil: photo.startsWith("https://") ? photo : "",
-        gradientePerfil: String(profile.gradientePerfil || "")
+        gradientePerfil: String(profile.gradientePerfil || ""),
+        marcoPerfil: String(profile.marcoPerfil || "ninguno")
       };
 
       setSelectedPlayerProfile(profileData);
@@ -325,7 +337,8 @@ export default function useActividadPerfil({
       fotoPerfil: String(ownProfile.fotoPerfil || "").startsWith("https://")
         ? String(ownProfile.fotoPerfil)
         : "",
-      gradientePerfil: String(ownProfile.gradientePerfil || "")
+      gradientePerfil: String(ownProfile.gradientePerfil || ""),
+      marcoPerfil: String(ownProfile.marcoPerfil || "ninguno")
     };
 
     setSelectedPlayer(publicProfile.nick);
@@ -384,10 +397,14 @@ export default function useActividadPerfil({
     setPlayerStats(null);
 
     try {
-      const response = await fetch(STATS_CSV_URL, { cache: "no-store" });
+      const response = await fetch(STATS_CSV_URL, {
+        cache: "no-store"
+      });
 
       if (!response.ok) {
-        throw new Error(`No se pudo descargar el CSV (${response.status}).`);
+        throw new Error(
+          `No se pudo descargar el CSV (${response.status}).`
+        );
       }
 
       const csvText = await response.text();
@@ -403,8 +420,10 @@ export default function useActividadPerfil({
       }
     } catch (err) {
       console.error("Error cargando estadísticas:", err);
+
       setStatsError(
-        err.message || "No se pudieron cargar las estadísticas del jugador."
+        err.message ||
+        "No se pudieron cargar las estadísticas del jugador."
       );
     } finally {
       setStatsLoading(false);
@@ -435,7 +454,8 @@ export default function useActividadPerfil({
       fotoPerfil: String(ownProfile.fotoPerfil || "").startsWith("https://")
         ? String(ownProfile.fotoPerfil)
         : "",
-      gradientePerfil: String(ownProfile.gradientePerfil || "")
+      gradientePerfil: String(ownProfile.gradientePerfil || ""),
+      marcoPerfil: String(ownProfile.marcoPerfil || "ninguno")
     };
 
     setSelectedPlayerProfile(ownPublicProfile);
@@ -446,7 +466,6 @@ export default function useActividadPerfil({
     setOwnBiographyEditing(false);
     resetProfileSwipe();
 
-    // Se envía el nick directamente para evitar estados desactualizados.
     openPlayerStats(officialNick);
   };
 
@@ -474,6 +493,7 @@ export default function useActividadPerfil({
       likesRef,
       (snapshot) => {
         setBiographyLikes(snapshot.size);
+
         setBiographyLiked(
           Boolean(user?.uid) &&
           snapshot.docs.some((likeDoc) => likeDoc.id === user.uid)
@@ -558,6 +578,7 @@ export default function useActividadPerfil({
       postsQuery,
       (snapshot) => {
         const profileUid = selectedPlayerProfile.uid;
+
         const profileNick = normalizeNick(
           selectedPlayerProfile.nick || selectedPlayer
         );
@@ -581,6 +602,7 @@ export default function useActividadPerfil({
       },
       (firebaseError) => {
         console.error("Error cargando publicaciones:", firebaseError);
+
         setPostsLoading(false);
         setPostsError(
           "No se pudieron cargar las publicaciones. Comprueba los permisos de Firestore."
@@ -618,6 +640,7 @@ export default function useActividadPerfil({
     if (!user?.uid) return null;
 
     if (showLoader) setOwnProfileLoading(true);
+
     setOwnProfileError("");
 
     try {
@@ -626,9 +649,11 @@ export default function useActividadPerfil({
 
       if (!playerSnapshot.exists()) {
         setOwnProfile(null);
+
         setOwnProfileError(
           "TU CUENTA TODAVÍA NO TIENE UN PERFIL DE JUGADOR ASIGNADO."
         );
+
         return null;
       }
 
@@ -643,7 +668,8 @@ export default function useActividadPerfil({
         fotoPerfil: String(data.fotoPerfil || "").startsWith("https://")
           ? String(data.fotoPerfil)
           : "",
-        gradientePerfil: String(data.gradientePerfil || "")
+        gradientePerfil: String(data.gradientePerfil || ""),
+        marcoPerfil: String(data.marcoPerfil || "ninguno")
       };
 
       setOwnProfile(profile);
@@ -657,17 +683,24 @@ export default function useActividadPerfil({
               uid: user.uid,
               nick: profile.nick,
               equipo: profile.equipo,
+
               ...(Object.prototype.hasOwnProperty.call(data, "fotoPerfil")
                 ? { fotoPerfil: profile.fotoPerfil }
                 : {}),
+
               ...(Object.prototype.hasOwnProperty.call(data, "biografia")
                 ? { biografia: profile.biografia }
                 : {}),
+
               ...(Object.prototype.hasOwnProperty.call(
                 data,
                 "gradientePerfil"
               )
                 ? { gradientePerfil: profile.gradientePerfil }
+                : {}),
+
+              ...(Object.prototype.hasOwnProperty.call(data, "marcoPerfil")
+                ? { marcoPerfil: profile.marcoPerfil }
                 : {})
             },
             { merge: true }
@@ -703,6 +736,7 @@ export default function useActividadPerfil({
     setOwnProfileOpen(true);
     setOwnProfileMessage("");
     setOwnProfileError("");
+
     await refreshOwnProfile(true);
   };
 
@@ -718,6 +752,97 @@ export default function useActividadPerfil({
     setOwnProfileError("");
     setOwnProfileMessage("");
     resetProfileSwipe();
+  };
+
+  // =========================================
+  // ABRIR CATÁLOGO DE MARCOS
+  // =========================================
+
+  const openMarcosCatalog = () => {
+    if (!user?.uid || !ownProfile) return;
+
+    setOwnProfileError("");
+    setOwnProfileMessage("");
+    setMarcosOpen(true);
+  };
+
+  const closeMarcosCatalog = () => {
+    setMarcosOpen(false);
+  };
+
+  // =========================================
+  // EQUIPAR Y GUARDAR MARCO EN FIREBASE
+  // =========================================
+
+  const saveOwnFrame = async (frameId) => {
+    if (!user?.uid || !ownProfile || marcoSaving) return;
+
+    const selectedFrame = MARCOS_DISPONIBLES.find(
+      (frame) => frame.id === frameId
+    );
+
+    if (!selectedFrame) {
+      setOwnProfileError("EL MARCO SELECCIONADO NO ES VÁLIDO.");
+      return;
+    }
+
+    setMarcoSaving(true);
+    setOwnProfileError("");
+    setOwnProfileMessage("");
+
+    try {
+      await updateDoc(doc(db, "jugadores", user.uid), {
+        marcoPerfil: selectedFrame.id
+      });
+
+      const updatedProfile = {
+        ...ownProfile,
+        marcoPerfil: selectedFrame.id
+      };
+
+      setOwnProfile(updatedProfile);
+
+      if (
+        updatedProfile.estado === "ASIGNADO" &&
+        updatedProfile.nick &&
+        updatedProfile.equipo
+      ) {
+        await setDoc(
+          doc(db, "perfiles_publicos", user.uid),
+          {
+            uid: user.uid,
+            nick: updatedProfile.nick,
+            equipo: updatedProfile.equipo,
+            marcoPerfil: selectedFrame.id
+          },
+          { merge: true }
+        );
+      }
+
+      setOwnProfileMessage(
+        selectedFrame.id === "ninguno"
+          ? "MARCO RETIRADO CORRECTAMENTE."
+          : `MARCO ${selectedFrame.nombre.toUpperCase()} EQUIPADO CORRECTAMENTE.`
+      );
+
+      // Si el perfil público propio está abierto, actualizarlo también.
+      setSelectedPlayerProfile((previous) => {
+        if (previous?.uid !== user.uid) return previous;
+
+        return {
+          ...previous,
+          marcoPerfil: selectedFrame.id
+        };
+      });
+    } catch (saveError) {
+      console.error("Error guardando el marco:", saveError);
+
+      setOwnProfileError(
+        "NO SE PUDO GUARDAR EL MARCO. COMPRUEBA LOS PERMISOS DE FIRESTORE."
+      );
+    } finally {
+      setMarcoSaving(false);
+    }
   };
 
   // =========================================
@@ -762,6 +887,7 @@ export default function useActividadPerfil({
 
       setOwnBiographyDraft(biography);
       setOwnBiographyEditing(false);
+
       setOwnProfileMessage("BIOGRAFÍA ACTUALIZADA CORRECTAMENTE.");
     } catch (saveError) {
       console.error("Error guardando la biografía:", saveError);
@@ -919,10 +1045,7 @@ export default function useActividadPerfil({
 
       setOwnProfileMessage("FOTO DE PERFIL ACTUALIZADA.");
     } catch (uploadError) {
-      console.error(
-        "Error subiendo la foto de perfil:",
-        uploadError
-      );
+      console.error("Error subiendo la foto de perfil:", uploadError);
 
       setOwnProfileError(
         uploadError.message || "NO SE PUDO SUBIR LA FOTO DE PERFIL."
@@ -1087,469 +1210,477 @@ export default function useActividadPerfil({
       "JUGADOR";
 
     return (
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Mi perfil"
-        onClick={closeOwnProfile}
-        style={{
-          position: "fixed",
-          inset: 0,
-          zIndex: 10040,
-          display: "grid",
-          placeItems: "center",
-          padding: "14px",
-          background: "rgba(0,0,0,.82)",
-          backdropFilter: "blur(7px)"
-        }}
-      >
-        <section
-          onClick={(event) => event.stopPropagation()}
-          onTouchStart={handleOwnProfileTouchStart}
-          onTouchEnd={handleOwnProfileTouchEnd}
+      <>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mi perfil"
+          onClick={closeOwnProfile}
           style={{
-            width: "min(100%, 560px)",
-            maxHeight: "92vh",
-            overflowY: "auto",
-            boxSizing: "border-box",
-            padding: "22px 18px 26px",
-            borderRadius: "18px",
-            border: "1px solid rgba(0,217,255,.42)",
-            background: `linear-gradient(145deg, ${gradient[0]}, #050B13 72%, ${gradient[1]})`,
-            boxShadow: "0 0 36px rgba(0,217,255,.16)",
-            color: "#fff",
-            touchAction: "pan-y"
+            position: "fixed",
+            inset: 0,
+            zIndex: 10040,
+            display: "grid",
+            placeItems: "center",
+            padding: "14px",
+            background: "rgba(0,0,0,.82)",
+            backdropFilter: "blur(7px)"
           }}
         >
-          <div
+          <section
+            onClick={(event) => event.stopPropagation()}
+            onTouchStart={handleOwnProfileTouchStart}
+            onTouchEnd={handleOwnProfileTouchEnd}
             style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "12px",
-              marginBottom: "18px"
+              width: "min(100%, 560px)",
+              maxHeight: "92vh",
+              overflowY: "auto",
+              boxSizing: "border-box",
+              padding: "22px 18px 26px",
+              borderRadius: "18px",
+              border: "1px solid rgba(0,217,255,.42)",
+              background: `linear-gradient(145deg, ${gradient[0]}, #050B13 72%, ${gradient[1]})`,
+              boxShadow: "0 0 36px rgba(0,217,255,.16)",
+              color: "#fff",
+              touchAction: "pan-y"
             }}
           >
-            <div>
-              <small
-                style={{
-                  color: "#00D9FF",
-                  fontWeight: 900,
-                  letterSpacing: "1.4px"
-                }}
-              >
-                LIGA4VS4 · CUENTA
-              </small>
-
-              <h2
-                style={{
-                  margin: "5px 0 0",
-                  fontSize: "22px"
-                }}
-              >
-                MI PERFIL
-              </h2>
-            </div>
-
-            <button
-              type="button"
-              onClick={closeOwnProfile}
-              aria-label="Cerrar perfil"
-              style={{
-                width: "40px",
-                height: "40px",
-                borderRadius: "50%",
-                border: "1px solid rgba(0,217,255,.35)",
-                background: "rgba(0,0,0,.35)",
-                color: "#fff",
-                fontSize: "24px",
-                cursor: "pointer"
-              }}
-            >
-              ×
-            </button>
-          </div>
-
-          {!ownProfileLoading && ownProfile && (
             <div
               style={{
-                marginBottom: "14px",
-                padding: "8px 12px",
-                borderRadius: "9px",
-                border: "1px solid rgba(0,217,255,.12)",
-                background: "rgba(0,217,255,.035)",
-                textAlign: "center",
-                color: "#6F8A9E",
-                fontSize: "10px",
-                fontWeight: 800,
-                letterSpacing: ".8px"
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "12px",
+                marginBottom: "18px"
               }}
             >
-              ← DESLIZA HACIA LA IZQUIERDA PARA VER TUS ESTADÍSTICAS
-            </div>
-          )}
-
-          {ownProfileLoading && (
-            <div className="matches-state">
-              <span className="matches-spinner" />
-              <p>CARGANDO TU PERFIL...</p>
-            </div>
-          )}
-
-          {!ownProfileLoading && ownProfile && (
-            <>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  padding: "18px 12px",
-                  borderRadius: "15px",
-                  background: "rgba(0,0,0,.25)",
-                  border: "1px solid rgba(255,255,255,.1)"
-                }}
-              >
-                <div
-                  style={{
-                    width: "132px",
-                    height: "132px",
-                    borderRadius: "50%",
-                    padding: "4px",
-                    background: `linear-gradient(135deg, ${gradient[0]}, ${gradient[1]})`,
-                    border: "2px solid #00D9FF",
-                    boxShadow: "0 0 26px rgba(0,217,255,.3)"
-                  }}
-                >
-                  {ownProfile.fotoPerfil ? (
-                    <img
-                      src={ownProfile.fotoPerfil}
-                      alt="Mi foto de perfil"
-                      style={{
-                        width: "100%",
-                        height: "100%",
-                        borderRadius: "50%",
-                        objectFit: "cover",
-                        display: "block"
-                      }}
-                    />
-                  ) : (
-                    <div
-                      style={{
-                        width: "100%",
-                        height: "100%",
-                        borderRadius: "50%",
-                        display: "grid",
-                        placeItems: "center",
-                        background: "#102B42",
-                        fontSize: "48px",
-                        fontWeight: 900
-                      }}
-                    >
-                      {displayName.slice(0, 1).toUpperCase()}
-                    </div>
-                  )}
-                </div>
-
-                <h3
-                  style={{
-                    margin: "14px 0 4px",
-                    fontSize: "23px",
-                    textAlign: "center"
-                  }}
-                >
-                  {displayName}
-                </h3>
-
-                <strong
-                  style={{
-                    color: "#00D9FF",
-                    fontSize: "12px",
-                    letterSpacing: ".7px"
-                  }}
-                >
-                  {ownProfile.equipo || "EQUIPO PENDIENTE"}
-                </strong>
-
+              <div>
                 <small
                   style={{
-                    color: "#AABBCB",
-                    marginTop: "7px"
+                    color: "#00D9FF",
+                    fontWeight: 900,
+                    letterSpacing: "1.4px"
                   }}
                 >
-                  {ownProfile.estado === "ASIGNADO"
-                    ? "JUGADOR ASIGNADO"
-                    : "CUENTA REGISTRADA"}
+                  LIGA4VS4 · CUENTA
                 </small>
+
+                <h2
+                  style={{
+                    margin: "5px 0 0",
+                    fontSize: "22px"
+                  }}
+                >
+                  MI PERFIL
+                </h2>
               </div>
 
-              <div
+              <button
+                type="button"
+                onClick={closeOwnProfile}
+                aria-label="Cerrar perfil"
                 style={{
-                  marginTop: "18px",
-                  padding: "16px",
-                  borderRadius: "13px",
-                  background: "rgba(0,0,0,.28)",
-                  border: "1px solid rgba(255,255,255,.1)"
+                  width: "40px",
+                  height: "40px",
+                  borderRadius: "50%",
+                  border: "1px solid rgba(0,217,255,.35)",
+                  background: "rgba(0,0,0,.35)",
+                  color: "#fff",
+                  fontSize: "24px",
+                  cursor: "pointer"
                 }}
               >
+                ×
+              </button>
+            </div>
+
+            {!ownProfileLoading && ownProfile && (
+              <div
+                style={{
+                  marginBottom: "14px",
+                  padding: "8px 12px",
+                  borderRadius: "9px",
+                  border: "1px solid rgba(0,217,255,.12)",
+                  background: "rgba(0,217,255,.035)",
+                  textAlign: "center",
+                  color: "#6F8A9E",
+                  fontSize: "10px",
+                  fontWeight: 800,
+                  letterSpacing: ".8px"
+                }}
+              >
+                ← DESLIZA HACIA LA IZQUIERDA PARA VER TUS ESTADÍSTICAS
+              </div>
+            )}
+
+            {ownProfileLoading && (
+              <div className="matches-state">
+                <span className="matches-spinner" />
+                <p>CARGANDO TU PERFIL...</p>
+              </div>
+            )}
+
+            {!ownProfileLoading && ownProfile && (
+              <>
                 <div
                   style={{
                     display: "flex",
+                    flexDirection: "column",
                     alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: "10px",
-                    marginBottom: "12px"
+                    padding: "18px 12px",
+                    borderRadius: "15px",
+                    background: "rgba(0,0,0,.25)",
+                    border: "1px solid rgba(255,255,255,.1)"
                   }}
                 >
+                  <div
+                    style={{
+                      width: "150px",
+                      height: "150px",
+                      display: "grid",
+                      placeItems: "center"
+                    }}
+                  >
+                    <MarcoAvatar
+                      frameId={ownProfile.marcoPerfil || "ninguno"}
+                      photoUrl={ownProfile.fotoPerfil || ""}
+                      playerName={displayName}
+                      size={146}
+                    />
+                  </div>
+
+                  <h3
+                    style={{
+                      margin: "14px 0 4px",
+                      fontSize: "23px",
+                      textAlign: "center"
+                    }}
+                  >
+                    {displayName}
+                  </h3>
+
                   <strong
                     style={{
                       color: "#00D9FF",
-                      letterSpacing: "1px",
-                      fontSize: "13px"
+                      fontSize: "12px",
+                      letterSpacing: ".7px"
                     }}
                   >
-                    FOTO DE PERFIL
+                    {ownProfile.equipo || "EQUIPO PENDIENTE"}
                   </strong>
 
-                  <small style={{ color: "#8EA6BA" }}>
-                    JPG · PNG · WEBP
+                  <small
+                    style={{
+                      color: "#AABBCB",
+                      marginTop: "7px"
+                    }}
+                  >
+                    {ownProfile.estado === "ASIGNADO"
+                      ? "JUGADOR ASIGNADO"
+                      : "CUENTA REGISTRADA"}
+                  </small>
+
+                  <button
+                    type="button"
+                    onClick={openMarcosCatalog}
+                    disabled={marcoSaving}
+                    style={{
+                      width: "100%",
+                      maxWidth: "260px",
+                      marginTop: "16px",
+                      padding: "12px 15px",
+                      borderRadius: "9px",
+                      border: "1px solid rgba(54,186,255,.7)",
+                      background: "linear-gradient(135deg,rgba(0,145,210,.24),rgba(0,65,110,.3))",
+                      color: "#65D4FF",
+                      fontSize: "12px",
+                      fontWeight: 1000,
+                      letterSpacing: "1px",
+                      cursor: "pointer",
+                      boxShadow: "0 0 16px rgba(0,174,255,.12)"
+                    }}
+                  >
+                    ✧ CAMBIAR MARCO
+                  </button>
+
+                  <small
+                    style={{
+                      marginTop: "7px",
+                      color: "#8298AA",
+                      fontSize: "10px"
+                    }}
+                  >
+                    MARCO ACTUAL:{" "}
+                    {MARCOS_DISPONIBLES.find(
+                      (frame) =>
+                        frame.id === (ownProfile.marcoPerfil || "ninguno")
+                    )?.nombre || "Sin marco"}
                   </small>
                 </div>
 
-                <label
-                  htmlFor="own-profile-photo"
-                  style={{
-                    display: "block",
-                    textAlign: "center",
-                    padding: "12px",
-                    borderRadius: "9px",
-                    border: "1px solid rgba(0,217,255,.5)",
-                    background: "rgba(0,217,255,.1)",
-                    color: "#DDF9FF",
-                    fontWeight: 900,
-                    fontSize: "12px",
-                    cursor: ownPhotoUploading ? "wait" : "pointer"
-                  }}
-                >
-                  {ownPhotoUploading
-                    ? "SUBIENDO FOTO..."
-                    : "📷 CAMBIAR FOTO DE PERFIL"}
-                </label>
-
-                <input
-                  id="own-profile-photo"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={uploadOwnProfilePhoto}
-                  disabled={ownPhotoUploading}
-                  style={{ display: "none" }}
-                />
-
-                <small
-                  style={{
-                    display: "block",
-                    color: "#8298AA",
-                    textAlign: "center",
-                    marginTop: "8px"
-                  }}
-                >
-                  Tamaño máximo: 15 MB
-                </small>
-              </div>
-
-              <div
-                style={{
-                  marginTop: "14px",
-                  padding: "16px",
-                  borderRadius: "13px",
-                  background: "rgba(0,0,0,.28)",
-                  border: "1px solid rgba(255,255,255,.1)"
-                }}
-              >
                 <div
                   style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: "10px",
-                    marginBottom: "10px"
+                    marginTop: "18px",
+                    padding: "16px",
+                    borderRadius: "13px",
+                    background: "rgba(0,0,0,.28)",
+                    border: "1px solid rgba(255,255,255,.1)"
                   }}
                 >
-                  <strong
+                  <div
                     style={{
-                      color: "#00D9FF",
-                      letterSpacing: "1px",
-                      fontSize: "13px"
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "10px",
+                      marginBottom: "12px"
                     }}
                   >
-                    BIOGRAFÍA
-                  </strong>
-
-                  {!ownBiographyEditing && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOwnBiographyDraft(ownProfile.biografia || "");
-                        setOwnBiographyEditing(true);
-                      }}
+                    <strong
                       style={{
-                        border: "1px solid rgba(0,217,255,.4)",
-                        borderRadius: "7px",
-                        background: "rgba(0,217,255,.1)",
                         color: "#00D9FF",
-                        padding: "7px 10px",
-                        fontSize: "11px",
-                        fontWeight: 900
+                        letterSpacing: "1px",
+                        fontSize: "13px"
                       }}
                     >
-                      EDITAR
-                    </button>
-                  )}
+                      FOTO DE PERFIL
+                    </strong>
+
+                    <small style={{ color: "#8EA6BA" }}>
+                      JPG · PNG · WEBP
+                    </small>
+                  </div>
+
+                  <label
+                    htmlFor="own-profile-photo"
+                    style={{
+                      display: "block",
+                      textAlign: "center",
+                      padding: "12px",
+                      borderRadius: "9px",
+                      border: "1px solid rgba(0,217,255,.5)",
+                      background: "rgba(0,217,255,.1)",
+                      color: "#DDF9FF",
+                      fontWeight: 900,
+                      fontSize: "12px",
+                      cursor: ownPhotoUploading ? "wait" : "pointer"
+                    }}
+                  >
+                    {ownPhotoUploading
+                      ? "SUBIENDO FOTO..."
+                      : "📷 CAMBIAR FOTO DE PERFIL"}
+                  </label>
+
+                  <input
+                    id="own-profile-photo"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={uploadOwnProfilePhoto}
+                    disabled={ownPhotoUploading}
+                    style={{ display: "none" }}
+                  />
+
+                  <small
+                    style={{
+                      display: "block",
+                      color: "#8298AA",
+                      textAlign: "center",
+                      marginTop: "8px"
+                    }}
+                  >
+                    Tamaño máximo: 15 MB
+                  </small>
                 </div>
 
-                {ownBiographyEditing ? (
-                  <>
-                    <textarea
-                      value={ownBiographyDraft}
-                      onChange={(event) =>
-                        setOwnBiographyDraft(
-                          event.target.value.slice(0, 250)
-                        )
-                      }
-                      maxLength={250}
-                      rows={4}
-                      placeholder="Escribe algo sobre ti..."
+                <div
+                  style={{
+                    marginTop: "14px",
+                    padding: "16px",
+                    borderRadius: "13px",
+                    background: "rgba(0,0,0,.28)",
+                    border: "1px solid rgba(255,255,255,.1)"
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "10px",
+                      marginBottom: "10px"
+                    }}
+                  >
+                    <strong
                       style={{
-                        width: "100%",
-                        boxSizing: "border-box",
-                        resize: "vertical",
-                        borderRadius: "9px",
-                        border: "1px solid rgba(0,217,255,.35)",
-                        background: "rgba(2,8,15,.85)",
-                        color: "#fff",
-                        padding: "12px",
-                        font: "inherit",
-                        fontSize: "14px",
-                        outline: "none"
-                      }}
-                    />
-
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        gap: "8px",
-                        marginTop: "9px"
+                        color: "#00D9FF",
+                        letterSpacing: "1px",
+                        fontSize: "13px"
                       }}
                     >
-                      <small style={{ color: "#8298AA" }}>
-                        {ownBiographyDraft.length}/250
-                      </small>
+                      BIOGRAFÍA
+                    </strong>
+
+                    {!ownBiographyEditing && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOwnBiographyDraft(ownProfile.biografia || "");
+                          setOwnBiographyEditing(true);
+                        }}
+                        style={{
+                          border: "1px solid rgba(0,217,255,.4)",
+                          borderRadius: "7px",
+                          background: "rgba(0,217,255,.1)",
+                          color: "#00D9FF",
+                          padding: "7px 10px",
+                          fontSize: "11px",
+                          fontWeight: 900
+                        }}
+                      >
+                        EDITAR
+                      </button>
+                    )}
+                  </div>
+
+                  {ownBiographyEditing ? (
+                    <>
+                      <textarea
+                        value={ownBiographyDraft}
+                        onChange={(event) =>
+                          setOwnBiographyDraft(
+                            event.target.value.slice(0, 250)
+                          )
+                        }
+                        maxLength={250}
+                        rows={4}
+                        placeholder="Escribe algo sobre ti..."
+                        style={{
+                          width: "100%",
+                          boxSizing: "border-box",
+                          resize: "vertical",
+                          borderRadius: "9px",
+                          border: "1px solid rgba(0,217,255,.35)",
+                          background: "rgba(2,8,15,.85)",
+                          color: "#fff",
+                          padding: "12px",
+                          font: "inherit",
+                          fontSize: "14px",
+                          outline: "none"
+                        }}
+                      />
 
                       <div
                         style={{
                           display: "flex",
-                          gap: "8px"
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          gap: "8px",
+                          marginTop: "9px"
                         }}
                       >
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOwnBiographyDraft(
-                              ownProfile.biografia || ""
-                            );
-                            setOwnBiographyEditing(false);
-                          }}
-                          style={{
-                            padding: "9px 12px",
-                            borderRadius: "8px",
-                            border:
-                              "1px solid rgba(255,255,255,.2)",
-                            background: "transparent",
-                            color: "#B8C7D5",
-                            fontWeight: 800
-                          }}
-                        >
-                          CANCELAR
-                        </button>
+                        <small style={{ color: "#8298AA" }}>
+                          {ownBiographyDraft.length}/250
+                        </small>
 
-                        <button
-                          type="button"
-                          onClick={saveOwnBiography}
-                          disabled={ownProfileSaving}
+                        <div
                           style={{
-                            padding: "9px 13px",
-                            borderRadius: "8px",
-                            border: 0,
-                            background: "#00AFCB",
-                            color: "#001018",
-                            fontWeight: 900
+                            display: "flex",
+                            gap: "8px"
                           }}
                         >
-                          {ownProfileSaving
-                            ? "GUARDANDO..."
-                            : "GUARDAR"}
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOwnBiographyDraft(
+                                ownProfile.biografia || ""
+                              );
+                              setOwnBiographyEditing(false);
+                            }}
+                            style={{
+                              padding: "9px 12px",
+                              borderRadius: "8px",
+                              border: "1px solid rgba(255,255,255,.2)",
+                              background: "transparent",
+                              color: "#B8C7D5",
+                              fontWeight: 800
+                            }}
+                          >
+                            CANCELAR
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={saveOwnBiography}
+                            disabled={ownProfileSaving}
+                            style={{
+                              padding: "9px 13px",
+                              borderRadius: "8px",
+                              border: 0,
+                              background: "#00AFCB",
+                              color: "#001018",
+                              fontWeight: 900
+                            }}
+                          >
+                            {ownProfileSaving ? "GUARDANDO..." : "GUARDAR"}
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  </>
-                ) : (
-                  <p
-                    style={{
-                      margin: 0,
-                      color: ownProfile.biografia
-                        ? "#DCE7F0"
-                        : "#8197AA",
-                      fontSize: "14px",
-                      lineHeight: 1.65,
-                      whiteSpace: "pre-wrap"
-                    }}
-                  >
-                    {ownProfile.biografia ||
-                      "Todavía no has escrito una biografía."}
-                  </p>
-                )}
-              </div>
-
-              <div
-                style={{
-                  marginTop: "14px",
-                  padding: "16px",
-                  borderRadius: "13px",
-                  background: "rgba(0,0,0,.28)",
-                  border: "1px solid rgba(255,255,255,.1)"
-                }}
-              >
-                <strong
-                  style={{
-                    color: "#00D9FF",
-                    letterSpacing: "1px",
-                    fontSize: "13px"
-                  }}
-                >
-                  DISEÑO DE FONDO
-                </strong>
-
-                <p
-                  style={{
-                    color: "#8298AA",
-                    fontSize: "12px",
-                    margin: "6px 0 13px"
-                  }}
-                >
-                  Elige uno de los ocho diseños disponibles en Android.
-                </p>
+                    </>
+                  ) : (
+                    <p
+                      style={{
+                        margin: 0,
+                        color: ownProfile.biografia
+                          ? "#DCE7F0"
+                          : "#8197AA",
+                        fontSize: "14px",
+                        lineHeight: 1.65,
+                        whiteSpace: "pre-wrap"
+                      }}
+                    >
+                      {ownProfile.biografia ||
+                        "Todavía no has escrito una biografía."}
+                    </p>
+                  )}
+                </div>
 
                 <div
                   style={{
-                    display: "grid",
-                    gridTemplateColumns:
-                      "repeat(2, minmax(0, 1fr))",
-                    gap: "9px"
+                    marginTop: "14px",
+                    padding: "16px",
+                    borderRadius: "13px",
+                    background: "rgba(0,0,0,.28)",
+                    border: "1px solid rgba(255,255,255,.1)"
                   }}
                 >
-                  {Object.entries(GRADIENTS).map(
-                    ([name, colors]) => (
+                  <strong
+                    style={{
+                      color: "#00D9FF",
+                      letterSpacing: "1px",
+                      fontSize: "13px"
+                    }}
+                  >
+                    DISEÑO DE FONDO
+                  </strong>
+
+                  <p
+                    style={{
+                      color: "#8298AA",
+                      fontSize: "12px",
+                      margin: "6px 0 13px"
+                    }}
+                  >
+                    Elige uno de los ocho diseños disponibles en Android.
+                  </p>
+
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                      gap: "9px"
+                    }}
+                  >
+                    {Object.entries(GRADIENTS).map(([name, colors]) => (
                       <button
                         key={name}
                         type="button"
@@ -1580,74 +1711,83 @@ export default function useActividadPerfil({
                           <span>✓</span>
                         ) : null}
                       </button>
-                    )
-                  )}
+                    ))}
+                  </div>
                 </div>
+              </>
+            )}
+
+            {!ownProfileLoading && !ownProfile && (
+              <div className="matches-state matches-error">
+                <p>
+                  {ownProfileError ||
+                    "NO SE ENCONTRÓ TU DOCUMENTO DE JUGADOR."}
+                </p>
+
+                <button
+                  type="button"
+                  className="primary-button"
+                  onClick={() => refreshOwnProfile(true)}
+                >
+                  REINTENTAR
+                </button>
               </div>
-            </>
-          )}
+            )}
 
-          {!ownProfileLoading && !ownProfile && (
-            <div className="matches-state matches-error">
-              <p>
-                {ownProfileError ||
-                  "NO SE ENCONTRÓ TU DOCUMENTO DE JUGADOR."}
-              </p>
-
-              <button
-                type="button"
-                className="primary-button"
-                onClick={() => refreshOwnProfile(true)}
+            {ownProfileError && ownProfile && (
+              <p
+                style={{
+                  color: "#FF8290",
+                  fontSize: "12px",
+                  textAlign: "center"
+                }}
               >
-                REINTENTAR
-              </button>
-            </div>
-          )}
+                {ownProfileError}
+              </p>
+            )}
 
-          {ownProfileError && ownProfile && (
-            <p
+            {ownProfileMessage && (
+              <p
+                style={{
+                  color: "#67E6A5",
+                  fontSize: "12px",
+                  textAlign: "center",
+                  fontWeight: 800
+                }}
+              >
+                {ownProfileMessage}
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={closeOwnProfile}
               style={{
-                color: "#FF8290",
-                fontSize: "12px",
-                textAlign: "center"
+                width: "100%",
+                marginTop: "18px",
+                padding: "13px",
+                borderRadius: "9px",
+                border: "1px solid rgba(0,217,255,.35)",
+                background: "rgba(0,217,255,.1)",
+                color: "#DDF9FF",
+                fontWeight: 900,
+                letterSpacing: "1px"
               }}
             >
-              {ownProfileError}
-            </p>
-          )}
+              CERRAR PERFIL
+            </button>
+          </section>
+        </div>
 
-          {ownProfileMessage && (
-            <p
-              style={{
-                color: "#67E6A5",
-                fontSize: "12px",
-                textAlign: "center",
-                fontWeight: 800
-              }}
-            >
-              {ownProfileMessage}
-            </p>
-          )}
-
-          <button
-            type="button"
-            onClick={closeOwnProfile}
-            style={{
-              width: "100%",
-              marginTop: "18px",
-              padding: "13px",
-              borderRadius: "9px",
-              border: "1px solid rgba(0,217,255,.35)",
-              background: "rgba(0,217,255,.1)",
-              color: "#DDF9FF",
-              fontWeight: 900,
-              letterSpacing: "1px"
-            }}
-          >
-            CERRAR PERFIL
-          </button>
-        </section>
-      </div>
+        <Marcos
+          open={marcosOpen}
+          onClose={closeMarcosCatalog}
+          onEquip={saveOwnFrame}
+          currentFrame={ownProfile?.marcoPerfil || "ninguno"}
+          photoUrl={ownProfile?.fotoPerfil || ""}
+          playerName={displayName}
+        />
+      </>
     );
   };
 
@@ -1670,6 +1810,12 @@ export default function useActividadPerfil({
           bottom: "82px"
         };
 
+    const displayName =
+      ownProfile?.nick ||
+      user.displayName ||
+      user.email ||
+      "U";
+
     return (
       <button
         type="button"
@@ -1691,14 +1837,12 @@ export default function useActividadPerfil({
           position: "fixed",
           ...style,
           zIndex: 10020,
-          width: "60px",
-          height: "60px",
-          padding: "3px",
+          width: "66px",
+          height: "66px",
+          padding: 0,
+          border: 0,
           borderRadius: "50%",
-          border: "2px solid #00D9FF",
-          background: "#082335",
-          boxShadow:
-            "0 0 22px rgba(0,217,255,.35), 0 8px 22px rgba(0,0,0,.55)",
+          background: "transparent",
           display: "grid",
           placeItems: "center",
           cursor: ownAvatarDragStart ? "grabbing" : "grab",
@@ -1707,44 +1851,12 @@ export default function useActividadPerfil({
           animation: "ownProfileAvatarIn .45s ease-out"
         }}
       >
-        {ownProfile?.fotoPerfil ? (
-          <img
-            src={ownProfile.fotoPerfil}
-            alt=""
-            draggable="false"
-            style={{
-              width: "100%",
-              height: "100%",
-              borderRadius: "50%",
-              objectFit: "cover",
-              pointerEvents: "none"
-            }}
-          />
-        ) : (
-          <span
-            style={{
-              width: "100%",
-              height: "100%",
-              borderRadius: "50%",
-              display: "grid",
-              placeItems: "center",
-              color: "#fff",
-              fontSize: "24px",
-              fontWeight: 900,
-              background:
-                "linear-gradient(145deg,#0C4261,#071827)"
-            }}
-          >
-            {String(
-              ownProfile?.nick ||
-                user.displayName ||
-                user.email ||
-                "U"
-            )
-              .slice(0, 1)
-              .toUpperCase()}
-          </span>
-        )}
+        <MarcoAvatar
+          frameId={ownProfile?.marcoPerfil || "ninguno"}
+          photoUrl={ownProfile?.fotoPerfil || ""}
+          playerName={displayName}
+          size={64}
+        />
 
         <style>{`
           @keyframes ownProfileAvatarIn {
@@ -1805,31 +1917,27 @@ export default function useActividadPerfil({
             }
             aria-label="Ampliar foto de perfil"
             style={{
-              background: `linear-gradient(135deg, ${gradient[0]}, ${gradient[1]})`,
-              cursor: selectedPlayerPhoto
-                ? "zoom-in"
-                : "default",
+              background: "transparent",
+              cursor: selectedPlayerPhoto ? "zoom-in" : "default",
               width: "clamp(116px, 31vw, 142px)",
               height: "clamp(116px, 31vw, 142px)",
               minWidth: "116px",
               minHeight: "116px",
               padding: 0,
-              border: "2px solid rgba(0,217,255,.85)",
+              border: 0,
               borderRadius: "50%",
-              overflow: "hidden",
-              boxShadow: "0 0 26px rgba(0,217,255,.2)"
+              overflow: "visible",
+              boxShadow: "none",
+              display: "grid",
+              placeItems: "center"
             }}
           >
-            {selectedPlayerPhoto ? (
-              <img
-                src={selectedPlayerPhoto}
-                alt={selectedPlayer}
-              />
-            ) : (
-              <span>
-                {selectedPlayer.slice(0, 1).toUpperCase()}
-              </span>
-            )}
+            <MarcoAvatar
+              frameId={selectedPlayerProfile?.marcoPerfil || "ninguno"}
+              photoUrl={selectedPlayerPhoto || ""}
+              playerName={selectedPlayerProfile?.nick || selectedPlayer}
+              size={138}
+            />
           </button>
 
           {playerPhotoLoading ? (
@@ -1894,9 +2002,7 @@ export default function useActividadPerfil({
 
             <span>
               <strong>VER PERFIL</strong>
-              <small>
-                Información y biografía del jugador
-              </small>
+              <small>Información y biografía del jugador</small>
             </span>
 
             <b>›</b>
@@ -1921,9 +2027,7 @@ export default function useActividadPerfil({
 
             <span>
               <strong>VER STATS</strong>
-              <small>
-                Estadísticas individuales del jugador
-              </small>
+              <small>Estadísticas individuales del jugador</small>
             </span>
 
             <b>›</b>
@@ -1948,9 +2052,7 @@ export default function useActividadPerfil({
 
             <span>
               <strong>VER PUBLICACIONES</strong>
-              <small>
-                Jugadas destacadas de este jugador
-              </small>
+              <small>Jugadas destacadas de este jugador</small>
             </span>
 
             <b>›</b>
@@ -1976,8 +2078,7 @@ export default function useActividadPerfil({
     <div
       style={{
         display: "grid",
-        gridTemplateColumns:
-          "repeat(3, minmax(0, 1fr))",
+        gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
         gap: "9px",
         width: "100%",
         margin: "20px 0 24px",
@@ -2018,12 +2119,8 @@ export default function useActividadPerfil({
               playerView === tab
                 ? "linear-gradient(135deg,rgba(0,217,255,.2),rgba(0,91,140,.18))"
                 : "transparent",
-            color:
-              playerView === tab
-                ? "#00D9FF"
-                : "#8197AA",
-            fontSize:
-              "clamp(11px, 2.8vw, 13px)",
+            color: playerView === tab ? "#00D9FF" : "#8197AA",
+            fontSize: "clamp(11px, 2.8vw, 13px)",
             fontWeight: 900,
             letterSpacing: ".35px",
             cursor: "pointer"
@@ -2051,73 +2148,50 @@ export default function useActividadPerfil({
         boxSizing: "border-box"
       }}
     >
-      {selectedPlayerProfile?.fotoPerfil ? (
-        <button
-          type="button"
-          onClick={() => setExpandedProfilePhoto(true)}
-          aria-label="Ampliar foto de perfil"
-          title="Ampliar foto"
-          style={{
-            width: "clamp(82px, 22vw, 104px)",
-            height: "clamp(82px, 22vw, 104px)",
-            padding: 0,
-            border: "2px solid #00D9FF",
-            borderRadius: "50%",
-            overflow: "hidden",
-            background: "transparent",
-            cursor: "zoom-in",
-            flex: "0 0 auto"
-          }}
-        >
-          <img
-            src={selectedPlayerProfile.fotoPerfil}
-            alt={
-              selectedPlayerProfile.nick ||
-              selectedPlayer
-            }
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              display: "block"
-            }}
-          />
-        </button>
-      ) : (
-        <div
-          style={{
-            width: "clamp(82px, 22vw, 104px)",
-            height: "clamp(82px, 22vw, 104px)",
-            borderRadius: "50%",
-            display: "grid",
-            placeItems: "center",
-            background: "#123D59",
-            color: "#fff",
-            fontSize: "34px",
-            fontWeight: "800"
-          }}
-        >
-          {(
-            selectedPlayerProfile?.nick ||
-            selectedPlayer ||
-            "?"
-          )
-            .slice(0, 1)
-            .toUpperCase()}
-        </div>
-      )}
+      <button
+        type="button"
+        onClick={() => {
+          if (selectedPlayerProfile?.fotoPerfil) {
+            setExpandedProfilePhoto(true);
+          }
+        }}
+        aria-label="Ampliar foto de perfil"
+        title="Ampliar foto"
+        style={{
+          width: "clamp(96px, 25vw, 116px)",
+          height: "clamp(96px, 25vw, 116px)",
+          padding: 0,
+          border: 0,
+          borderRadius: "50%",
+          overflow: "visible",
+          background: "transparent",
+          cursor: selectedPlayerProfile?.fotoPerfil
+            ? "zoom-in"
+            : "default",
+          flex: "0 0 auto",
+          display: "grid",
+          placeItems: "center"
+        }}
+      >
+        <MarcoAvatar
+          frameId={selectedPlayerProfile?.marcoPerfil || "ninguno"}
+          photoUrl={selectedPlayerProfile?.fotoPerfil || ""}
+          playerName={
+            selectedPlayerProfile?.nick || selectedPlayer
+          }
+          size={110}
+        />
+      </button>
 
       <div style={{ textAlign: "left" }}>
         <strong
           style={{
             color: "#fff",
             display: "block",
-            fontSize:
-              "clamp(19px, 4vw, 23px)"
+            fontSize: "clamp(19px, 4vw, 23px)"
           }}
         >
-          {selectedPlayerProfile?.nick ||
-            selectedPlayer}
+          {selectedPlayerProfile?.nick || selectedPlayer}
         </strong>
 
         <small
@@ -2150,9 +2224,7 @@ export default function useActividadPerfil({
         touchAction: "pan-y"
       }}
     >
-      <span className="placeholder-label">
-        JUGADOR
-      </span>
+      <span className="placeholder-label">JUGADOR</span>
 
       <h2>PERFIL</h2>
 
@@ -2162,8 +2234,7 @@ export default function useActividadPerfil({
           maxWidth: "520px",
           padding: "8px 12px",
           borderRadius: "9px",
-          border:
-            "1px solid rgba(0,217,255,.12)",
+          border: "1px solid rgba(0,217,255,.12)",
           background: "rgba(0,217,255,.035)",
           textAlign: "center",
           color: "#6F8A9E",
@@ -2182,10 +2253,8 @@ export default function useActividadPerfil({
         style={{
           padding: "20px 16px",
           borderRadius: "12px",
-          border:
-            "1px solid rgba(0,217,255,.22)",
-          background:
-            "linear-gradient(145deg,rgba(5,25,43,.95),rgba(3,10,19,.95))",
+          border: "1px solid rgba(0,217,255,.22)",
+          background: "linear-gradient(145deg,rgba(5,25,43,.95),rgba(3,10,19,.95))",
           textAlign: "left"
         }}
       >
@@ -2201,10 +2270,9 @@ export default function useActividadPerfil({
 
         <p
           style={{
-            color:
-              selectedPlayerProfile?.biografia
-                ? "#D5E0EA"
-                : "#71899D",
+            color: selectedPlayerProfile?.biografia
+              ? "#D5E0EA"
+              : "#71899D",
             fontSize: "15px",
             lineHeight: 1.75,
             margin: "12px 0 0",
@@ -2224,8 +2292,7 @@ export default function useActividadPerfil({
             gap: "12px",
             marginTop: "18px",
             paddingTop: "14px",
-            borderTop:
-              "1px solid rgba(0,217,255,.13)"
+            borderTop: "1px solid rgba(0,217,255,.13)"
           }}
         >
           <span
@@ -2256,14 +2323,10 @@ export default function useActividadPerfil({
               background: biographyLiked
                 ? "rgba(255,55,100,.14)"
                 : "rgba(0,217,255,.08)",
-              color: biographyLiked
-                ? "#FF6B91"
-                : "#00D9FF",
+              color: biographyLiked ? "#FF6B91" : "#00D9FF",
               fontSize: "14px",
               fontWeight: 900,
-              cursor: biographyLikeBusy
-                ? "wait"
-                : "pointer",
+              cursor: biographyLikeBusy ? "wait" : "pointer",
               opacity: biographyLikeBusy ? 0.65 : 1
             }}
           >
@@ -2310,9 +2373,7 @@ export default function useActividadPerfil({
         boxSizing: "border-box"
       }}
     >
-      <span className="placeholder-label">
-        PERFIL DEL JUGADOR
-      </span>
+      <span className="placeholder-label">PERFIL DEL JUGADOR</span>
 
       <h2>ESTADÍSTICAS</h2>
 
@@ -2337,43 +2398,18 @@ export default function useActividadPerfil({
           <div
             style={{
               display: "grid",
-              gridTemplateColumns:
-                "repeat(2, minmax(0, 1fr))",
+              gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
               gap: "13px",
               margin: "18px 0"
             }}
           >
             {[
-              [
-                "🏆",
-                "RANKING",
-                `#${playerStats.ranking}`
-              ],
-              [
-                "🎯",
-                "BAJAS",
-                formatNumber(playerStats.kills)
-              ],
-              [
-                "💀",
-                "MUERTES",
-                formatNumber(playerStats.deaths)
-              ],
-              [
-                "🤝",
-                "ASISTENCIAS",
-                formatNumber(playerStats.assists)
-              ],
-              [
-                "⚔️",
-                "K/D GLOBAL",
-                formatNumber(playerStats.kd, 2)
-              ],
-              [
-                "🗺️",
-                "MAPAS JUGADOS",
-                formatNumber(playerStats.maps)
-              ]
+              ["🏆", "RANKING", `#${playerStats.ranking}`],
+              ["🎯", "BAJAS", formatNumber(playerStats.kills)],
+              ["💀", "MUERTES", formatNumber(playerStats.deaths)],
+              ["🤝", "ASISTENCIAS", formatNumber(playerStats.assists)],
+              ["⚔️", "K/D GLOBAL", formatNumber(playerStats.kd, 2)],
+              ["🗺️", "MAPAS JUGADOS", formatNumber(playerStats.maps)]
             ].map(([icon, label, value]) => (
               <div
                 key={label}
@@ -2383,8 +2419,7 @@ export default function useActividadPerfil({
                   display: "flex",
                   flexDirection: "column",
                   justifyContent: "center",
-                  border:
-                    "1px solid rgba(0,217,255,.3)",
+                  border: "1px solid rgba(0,217,255,.3)",
                   borderRadius: "12px",
                   background: "rgba(5,20,35,.75)"
                 }}
@@ -2423,8 +2458,7 @@ export default function useActividadPerfil({
                   style={{
                     display: "block",
                     color: "#00D9FF",
-                    fontSize:
-                      "clamp(27px, 5vw, 34px)",
+                    fontSize: "clamp(27px, 5vw, 34px)",
                     marginTop: "9px",
                     lineHeight: 1.1
                   }}
@@ -2438,8 +2472,7 @@ export default function useActividadPerfil({
           <div
             style={{
               display: "grid",
-              gridTemplateColumns:
-                "repeat(3, minmax(0, 1fr))",
+              gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
               gap: "10px",
               margin: "15px 0"
             }}
@@ -2463,10 +2496,7 @@ export default function useActividadPerfil({
                 "📈",
                 "VICTORIAS",
                 playerStats.hasMaps
-                  ? `${formatNumber(
-                      playerStats.winRate,
-                      1
-                    )}%`
+                  ? `${formatNumber(playerStats.winRate, 1)}%`
                   : "—"
               ]
             ].map(([icon, label, value]) => (
@@ -2477,8 +2507,7 @@ export default function useActividadPerfil({
                   minHeight: "78px",
                   borderRadius: "10px",
                   background: "rgba(255,255,255,.04)",
-                  border:
-                    "1px solid rgba(255,255,255,.1)"
+                  border: "1px solid rgba(255,255,255,.1)"
                 }}
               >
                 <small
@@ -2505,8 +2534,7 @@ export default function useActividadPerfil({
                 <strong
                   style={{
                     color: "#fff",
-                    fontSize:
-                      "clamp(19px, 3.8vw, 23px)",
+                    fontSize: "clamp(19px, 3.8vw, 23px)",
                     display: "block",
                     marginTop: "5px"
                   }}
@@ -2554,9 +2582,7 @@ export default function useActividadPerfil({
         boxSizing: "border-box"
       }}
     >
-      <span className="placeholder-label">
-        PERFIL DEL JUGADOR
-      </span>
+      <span className="placeholder-label">PERFIL DEL JUGADOR</span>
 
       <h2>JUGADAS DESTACADAS</h2>
 
@@ -2576,30 +2602,22 @@ export default function useActividadPerfil({
         </div>
       )}
 
-      {!postsLoading &&
-        !postsError &&
-        playerPosts.length === 0 && (
-          <div className="matches-state">
-            <p>
-              ESTE JUGADOR TODAVÍA NO TIENE
-              PUBLICACIONES.
-            </p>
-          </div>
-        )}
+      {!postsLoading && !postsError && playerPosts.length === 0 && (
+        <div className="matches-state">
+          <p>ESTE JUGADOR TODAVÍA NO TIENE PUBLICACIONES.</p>
+        </div>
+      )}
 
       <div
         style={{
           display: "grid",
-          gridTemplateColumns:
-            "minmax(0, 1fr)",
+          gridTemplateColumns: "minmax(0, 1fr)",
           gap: "18px",
           marginTop: "15px"
         }}
       >
         {playerPosts.map((post) => {
-          const isVideo = String(
-            post.mediaType || ""
-          ).startsWith("video/");
+          const isVideo = String(post.mediaType || "").startsWith("video/");
 
           return (
             <article
@@ -2608,8 +2626,7 @@ export default function useActividadPerfil({
                 overflow: "hidden",
                 borderRadius: "12px",
                 background: "rgba(5,15,27,.9)",
-                border:
-                  "1px solid rgba(0,217,255,.2)",
+                border: "1px solid rgba(0,217,255,.2)",
                 textAlign: "left"
               }}
             >
@@ -2621,36 +2638,17 @@ export default function useActividadPerfil({
                   padding: "12px"
                 }}
               >
-                {selectedPlayerProfile?.fotoPerfil ? (
-                  <img
-                    src={
-                      selectedPlayerProfile.fotoPerfil
-                    }
-                    alt=""
-                    style={{
-                      width: "38px",
-                      height: "38px",
-                      borderRadius: "50%",
-                      objectFit: "cover"
-                    }}
-                  />
-                ) : (
-                  <span
-                    style={{
-                      width: "38px",
-                      height: "38px",
-                      borderRadius: "50%",
-                      display: "grid",
-                      placeItems: "center",
-                      background: "#123D59",
-                      color: "#fff"
-                    }}
-                  >
-                    {(post.nick ||
-                      post.nombre ||
-                      "?").slice(0, 1)}
-                  </span>
-                )}
+                <MarcoAvatar
+                  frameId={selectedPlayerProfile?.marcoPerfil || "ninguno"}
+                  photoUrl={selectedPlayerProfile?.fotoPerfil || ""}
+                  playerName={
+                    selectedPlayerProfile?.nick ||
+                    post.nick ||
+                    post.nombre ||
+                    selectedPlayer
+                  }
+                  size={46}
+                />
 
                 <div>
                   <strong
@@ -2659,17 +2657,11 @@ export default function useActividadPerfil({
                       display: "block"
                     }}
                   >
-                    {post.nick ||
-                      post.nombre ||
-                      selectedPlayer}
+                    {post.nick || post.nombre || selectedPlayer}
                   </strong>
 
-                  <small
-                    style={{ color: "#00D9FF" }}
-                  >
-                    {post.equipo ||
-                      selectedPlayerProfile?.equipo ||
-                      ""}
+                  <small style={{ color: "#00D9FF" }}>
+                    {post.equipo || selectedPlayerProfile?.equipo || ""}
                   </small>
                 </div>
               </div>
