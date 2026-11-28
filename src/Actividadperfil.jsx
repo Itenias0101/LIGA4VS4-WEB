@@ -669,7 +669,10 @@ export default function useActividadPerfil({
           ? String(data.fotoPerfil)
           : "",
         gradientePerfil: String(data.gradientePerfil || ""),
-        marcoPerfil: String(data.marcoPerfil || "ninguno")
+        marcoPerfil: String(data.marcoPerfil || "ninguno"),
+        marcosDesbloqueados: Array.isArray(data.marcosDesbloqueados)
+          ? data.marcosDesbloqueados.filter((id) => typeof id === "string")
+          : []
       };
 
       setOwnProfile(profile);
@@ -701,6 +704,13 @@ export default function useActividadPerfil({
 
               ...(Object.prototype.hasOwnProperty.call(data, "marcoPerfil")
                 ? { marcoPerfil: profile.marcoPerfil }
+                : {}),
+
+              ...(Object.prototype.hasOwnProperty.call(
+                data,
+                "marcosDesbloqueados"
+              )
+                ? { marcosDesbloqueados: profile.marcosDesbloqueados }
                 : {})
             },
             { merge: true }
@@ -825,7 +835,6 @@ export default function useActividadPerfil({
           : `MARCO ${selectedFrame.nombre.toUpperCase()} EQUIPADO CORRECTAMENTE.`
       );
 
-      // Si el perfil público propio está abierto, actualizarlo también.
       setSelectedPlayerProfile((previous) => {
         if (previous?.uid !== user.uid) return previous;
 
@@ -1786,6 +1795,7 @@ export default function useActividadPerfil({
           currentFrame={ownProfile?.marcoPerfil || "ninguno"}
           photoUrl={ownProfile?.fotoPerfil || ""}
           playerName={displayName}
+          marcosDesbloqueados={ownProfile?.marcosDesbloqueados || []}
         />
       </>
     );
