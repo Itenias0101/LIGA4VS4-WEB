@@ -804,7 +804,7 @@ export default function Publicaciones() {
   const [errorAccion, setErrorAccion] = useState("");
   const [imagenAmpliada, setImagenAmpliada] = useState(null);
 
-  // NUEVO: EL COMPOSER COMIENZA CERRADO
+  // EL COMPOSER COMIENZA CERRADO
   const [composerAbierto, setComposerAbierto] = useState(false);
 
   const archivoRef = useRef(null);
@@ -916,7 +916,7 @@ export default function Publicaciones() {
   }, [usuario]);
 
   // =========================================
-  // CARGAR PUBLICACIONES EN TIEMPO REAL
+  // CARGAR PUBLICACIONES Y PERFILES EN TIEMPO REAL
   // =========================================
 
   useEffect(() => {
@@ -930,8 +930,13 @@ export default function Publicaciones() {
 
     let componenteActivo = true;
 
+    // Guardamos una suscripción independiente por cada jugador.
+    // Así podemos escuchar cambios de marco sin recargar el feed.
+    const perfilesEscuchados = new Map();
+
     setCargando(true);
     setError("");
+    setPerfiles({});
 
     const publicacionesRef = collection(db, "publicaciones");
 
@@ -941,9 +946,9 @@ export default function Publicaciones() {
       limit(MAX_PUBLICACIONES)
     );
 
-    const unsubscribe = onSnapshot(
+    const unsubscribePublicaciones = onSnapshot(
       publicacionesQuery,
-      async (snapshot) => {
+      (snapshot) => {
         const lista = snapshot.docs.map((documento) => ({
           id: documento.id,
           ...documento.data()
@@ -961,28 +966,65 @@ export default function Publicaciones() {
           )
         ];
 
-        const nuevosPerfiles = {};
+        const uidsActuales = new Set(uids);
 
-        await Promise.all(
-          uids.map(async (uid) => {
-            try {
-              const perfilRef = doc(db, "perfiles_publicos", uid);
-              const perfilSnapshot = await getDoc(perfilRef);
+        // Retirar la escucha de jugadores que ya no tienen
+        // publicaciones dentro del feed actual.
+        for (const [uid, unsubscribePerfil] of perfilesEscuchados) {
+          if (!uidsActuales.has(uid)) {
+            unsubscribePerfil();
+            perfilesEscuchados.delete(uid);
 
-              if (perfilSnapshot.exists()) {
-                nuevosPerfiles[uid] = perfilSnapshot.data();
+            setPerfiles((perfilesAnteriores) => {
+              const nuevosPerfiles = { ...perfilesAnteriores };
+              delete nuevosPerfiles[uid];
+              return nuevosPerfiles;
+            });
+          }
+        }
+
+        // Crear una escucha en tiempo real para cada perfil.
+        uids.forEach((uid) => {
+          if (perfilesEscuchados.has(uid)) return;
+
+          const perfilRef = doc(db, "perfiles_publicos", uid);
+
+          const unsubscribePerfil = onSnapshot(
+            perfilRef,
+            (perfilSnapshot) => {
+              if (
+                !componenteActivo ||
+                !perfilesEscuchados.has(uid)
+              ) {
+                return;
               }
-            } catch (perfilError) {
+
+              setPerfiles((perfilesAnteriores) => {
+                const nuevosPerfiles = { ...perfilesAnteriores };
+
+                if (perfilSnapshot.exists()) {
+                  nuevosPerfiles[uid] = {
+                    ...perfilSnapshot.data(),
+                    uid
+                  };
+                } else {
+                  delete nuevosPerfiles[uid];
+                }
+
+                return nuevosPerfiles;
+              });
+            },
+            (perfilError) => {
               console.warn(
-                "No se pudo cargar el perfil público:",
+                "Error al escuchar el perfil público:",
                 uid,
                 perfilError
               );
             }
-          })
-        );
+          );
 
-        if (componenteActivo) setPerfiles(nuevosPerfiles);
+          perfilesEscuchados.set(uid, unsubscribePerfil);
+        });
       },
       (firebaseError) => {
         console.error("Error al cargar publicaciones:", firebaseError);
@@ -1001,7 +1043,16 @@ export default function Publicaciones() {
 
     return () => {
       componenteActivo = false;
-      unsubscribe();
+
+      unsubscribePublicaciones();
+
+      // Desconectar todas las escuchas de perfiles al salir
+      // del componente o cambiar de sesión.
+      perfilesEscuchados.forEach((unsubscribePerfil) => {
+        unsubscribePerfil();
+      });
+
+      perfilesEscuchados.clear();
     };
   }, [usuario]);
 
