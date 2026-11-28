@@ -42,6 +42,26 @@ export const MARCOS_DISPONIBLES = [
     descripcion: "Diseño tecnológico dorado.",
     categoria: "Legendario",
   },
+
+  // NUEVOS MARCOS
+  {
+    id: "calavera_negra",
+    nombre: "Calavera Negra",
+    descripcion: "Calaveras animadas, energía oscura y destellos plateados.",
+    categoria: "Legendario",
+  },
+  {
+    id: "rosas_rojas",
+    nombre: "Rosas Rojas",
+    descripcion: "Rosas animadas, pétalos flotantes y energía carmesí.",
+    categoria: "Épico",
+  },
+  {
+    id: "electrico_lsa",
+    nombre: "Eléctrico LŞȺ",
+    descripcion: "Descargas eléctricas azules y el emblema LŞȺ.",
+    categoria: "Legendario",
+  },
 ];
 
 /* =========================================================
@@ -55,14 +75,7 @@ export function MarcoAvatar({
   size = 126,
 }) {
   const inicial = playerName?.trim()?.charAt(0)?.toUpperCase() || "J";
-
   const avatarSize = Math.max(1, Number(size) || 126);
-
-  /*
-   * CORRECCIÓN:
-   * Los estilos se cargan globalmente desde MarcoAvatar.
-   * Ya no dependen de que el catálogo esté abierto.
-   */
 
   useEffect(() => {
     const styleId = "liga4vs4-marcos-global-css";
@@ -74,6 +87,11 @@ export function MarcoAvatar({
       document.head.appendChild(style);
     }
   }, []);
+
+  const decoraciones = {
+    calavera_negra: ["💀", "☠", "💀", "☠"],
+    rosas_rojas: ["🌹", "🌹", "🌹", "🌹", "🌹", "🌹"],
+  };
 
   return (
     <div
@@ -98,6 +116,24 @@ export function MarcoAvatar({
           <div className="marcos-effect marcos-effect-three" />
           <div className="marcos-orbit" />
         </>
+      )}
+
+      {/* DECORACIÓN DE CALAVERAS Y ROSAS */}
+      {decoraciones[frameId] && (
+        <div className={`marcos-decoration marcos-decoration-${frameId}`}>
+          {decoraciones[frameId].map((symbol, index) => (
+            <span key={index} className={`marcos-decoration-item item-${index + 1}`}>
+              {symbol}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* LETRAS LŞȺ DEL NUEVO MARCO ELÉCTRICO */}
+      {frameId === "electrico_lsa" && (
+        <div className="marcos-lsa-brand">
+          <span>LŞȺ</span>
+        </div>
       )}
 
       <div
@@ -126,12 +162,8 @@ export function MarcoAvatar({
             draggable="false"
             onError={(event) => {
               event.currentTarget.style.display = "none";
-
               const fallback = event.currentTarget.nextSibling;
-
-              if (fallback) {
-                fallback.style.display = "flex";
-              }
+              if (fallback) fallback.style.display = "flex";
             }}
             style={{
               position: "absolute",
@@ -203,9 +235,7 @@ export default function Marcos({
     if (!open) return;
 
     const handleEscape = (event) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
+      if (event.key === "Escape") onClose();
     };
 
     document.addEventListener("keydown", handleEscape);
@@ -231,9 +261,7 @@ export default function Marcos({
       <div
         className="marcos-overlay"
         onMouseDown={(event) => {
-          if (event.target === event.currentTarget) {
-            onClose();
-          }
+          if (event.target === event.currentTarget) onClose();
         }}
       >
         <div
@@ -268,9 +296,7 @@ export default function Marcos({
           </div>
 
           <div className="marcos-preview">
-            <div className="marcos-preview-label">
-              VISTA PREVIA
-            </div>
+            <div className="marcos-preview-label">VISTA PREVIA</div>
 
             <MarcoAvatar
               frameId={selectedFrame}
@@ -378,7 +404,7 @@ const MARCOS_CSS = `
   align-items: center;
   justify-content: center;
   padding: 14px;
-  background: rgba(0, 0, 0, 0.88);
+  background: rgba(0, 0, 0, .88);
   backdrop-filter: blur(9px);
   -webkit-backdrop-filter: blur(9px);
   animation: marcosFadeIn .22s ease;
@@ -392,9 +418,9 @@ const MARCOS_CSS = `
   overflow-y: auto;
   position: relative;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(0, 174, 255, .10), transparent 48%),
+    radial-gradient(ellipse at 50% 0%, rgba(0,174,255,.10), transparent 48%),
     linear-gradient(145deg, #111923, #080c12 65%);
-  border: 1px solid rgba(80, 180, 255, .24);
+  border: 1px solid rgba(80,180,255,.24);
   border-radius: 17px;
   padding: 20px;
   color: #fff;
@@ -727,7 +753,7 @@ const MARCOS_CSS = `
 }
 
 /* =========================================================
-   ELÉCTRICO
+   ELÉCTRICO ORIGINAL
    ========================================================= */
 
 .marcos-electrico .marcos-effect-one {
@@ -891,7 +917,310 @@ const MARCOS_CSS = `
 }
 
 /* =========================================================
-   ANIMACIONES
+   NUEVO MARCO: CALAVERA NEGRA
+   ========================================================= */
+
+.marcos-calavera_negra .marcos-effect-one {
+  inset: 4%;
+  border: 3px solid #aeb7c2;
+  box-shadow:
+    0 0 7px #d7dce2,
+    0 0 18px rgba(180,195,210,.65),
+    inset 0 0 12px rgba(170,180,195,.5);
+  animation: marcoSkullPulse 2s ease-in-out infinite;
+}
+
+.marcos-calavera_negra .marcos-effect-two {
+  inset: -4%;
+  border: 2px dashed #707985;
+  filter: drop-shadow(0 0 5px #b8c0ca);
+  animation: marcoSpin 12s linear infinite;
+}
+
+.marcos-calavera_negra .marcos-effect-three {
+  inset: 12%;
+  border: 1px solid rgba(180,190,205,.65);
+  animation: marcoSpinReverse 8s linear infinite;
+}
+
+.marcos-calavera_negra .marcos-orbit {
+  inset: -7%;
+  border: 2px solid transparent;
+  border-top-color: #e0e5eb;
+  border-left-color: #737d89;
+  filter: drop-shadow(0 0 7px #c3cbd5);
+  animation: marcoSpin 5s linear infinite;
+}
+
+.marcos-decoration {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.marcos-decoration-item {
+  position: absolute;
+  display: block;
+  line-height: 1;
+  user-select: none;
+}
+
+.marcos-decoration-calavera_negra .marcos-decoration-item {
+  font-size: calc(var(--avatar-size) * .19);
+  filter: grayscale(1) drop-shadow(0 0 4px #d5dce5);
+  animation: marcoSkullFloat 2.8s ease-in-out infinite;
+}
+
+.marcos-decoration-calavera_negra .item-1 {
+  top: 1%;
+  left: 39%;
+}
+
+.marcos-decoration-calavera_negra .item-2 {
+  right: 1%;
+  top: 39%;
+  animation-delay: -.7s;
+}
+
+.marcos-decoration-calavera_negra .item-3 {
+  bottom: 1%;
+  left: 39%;
+  animation-delay: -1.4s;
+}
+
+.marcos-decoration-calavera_negra .item-4 {
+  left: 1%;
+  top: 39%;
+  animation-delay: -2.1s;
+}
+
+/* =========================================================
+   NUEVO MARCO: ROSAS ROJAS
+   ========================================================= */
+
+.marcos-rosas_rojas .marcos-effect-one {
+  inset: 5%;
+  border: 2px solid #ed1748;
+  box-shadow:
+    0 0 8px #ff174d,
+    0 0 19px rgba(255,25,75,.7),
+    inset 0 0 12px rgba(255,25,75,.4);
+  animation: marcoRosePulse 1.8s ease-in-out infinite;
+}
+
+.marcos-rosas_rojas .marcos-effect-two {
+  inset: -4%;
+  border: 2px dashed rgba(255,95,125,.9);
+  filter: drop-shadow(0 0 5px #ff174d);
+  animation: marcoSpin 10s linear infinite;
+}
+
+.marcos-rosas_rojas .marcos-effect-three {
+  inset: 13%;
+  border: 1px solid rgba(200,25,65,.8);
+  animation: marcoSpinReverse 7s linear infinite;
+}
+
+.marcos-rosas_rojas .marcos-orbit {
+  inset: -8%;
+  border: 2px solid transparent;
+  border-top-color: #ff8aa5;
+  border-right-color: #c40037;
+  filter: drop-shadow(0 0 7px #ff174d);
+  animation: marcoSpin 5s linear infinite;
+}
+
+.marcos-decoration-rosas_rojas .marcos-decoration-item {
+  font-size: calc(var(--avatar-size) * .17);
+  filter: drop-shadow(0 0 5px #ff174d);
+  transform-origin: center;
+  animation: marcoRoseSway 2.4s ease-in-out infinite;
+}
+
+.marcos-decoration-rosas_rojas .item-1 {
+  top: 2%;
+  left: 39%;
+}
+
+.marcos-decoration-rosas_rojas .item-2 {
+  top: 15%;
+  right: 9%;
+  animation-delay: -.4s;
+}
+
+.marcos-decoration-rosas_rojas .item-3 {
+  right: 1%;
+  bottom: 27%;
+  animation-delay: -.8s;
+}
+
+.marcos-decoration-rosas_rojas .item-4 {
+  bottom: 2%;
+  left: 39%;
+  animation-delay: -1.2s;
+}
+
+.marcos-decoration-rosas_rojas .item-5 {
+  left: 1%;
+  bottom: 27%;
+  animation-delay: -1.6s;
+}
+
+.marcos-decoration-rosas_rojas .item-6 {
+  top: 15%;
+  left: 9%;
+  animation-delay: -2s;
+}
+
+/* PÉTALOS EN MOVIMIENTO */
+
+.marcos-rosas_rojas::before,
+.marcos-rosas_rojas::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  width: 9%;
+  height: 13%;
+  border-radius: 90% 10% 90% 10%;
+  background: linear-gradient(135deg, #ff8aa5, #c40037);
+  box-shadow: 0 0 7px rgba(255,25,75,.8);
+  pointer-events: none;
+}
+
+.marcos-rosas_rojas::before {
+  top: 9%;
+  left: 15%;
+  animation: marcoPetalOne 3.5s ease-in-out infinite;
+}
+
+.marcos-rosas_rojas::after {
+  right: 13%;
+  bottom: 8%;
+  animation: marcoPetalTwo 4s ease-in-out infinite;
+}
+
+/* =========================================================
+   NUEVO MARCO: ELÉCTRICO LŞȺ
+   ========================================================= */
+
+.marcos-electrico_lsa .marcos-effect-one {
+  inset: 4%;
+  border: 2px solid #35caff;
+  box-shadow:
+    0 0 8px #00baff,
+    0 0 22px rgba(0,190,255,.95),
+    inset 0 0 14px rgba(0,190,255,.65);
+  animation: marcoLSAPulse .75s ease-in-out infinite;
+}
+
+.marcos-electrico_lsa .marcos-effect-two {
+  inset: -3%;
+  border: 2px dashed #b5f5ff;
+  filter: drop-shadow(0 0 7px #00c8ff);
+  animation: marcoSpin 2.3s linear infinite;
+}
+
+.marcos-electrico_lsa .marcos-effect-three {
+  inset: 11%;
+  border: 2px solid rgba(0,180,255,.8);
+  box-shadow: 0 0 10px #00baff;
+  animation: marcoSpinReverse 3.2s linear infinite;
+}
+
+.marcos-electrico_lsa .marcos-orbit {
+  inset: -9%;
+  border: 3px solid transparent;
+  border-top-color: #e4fcff;
+  border-right-color: #00baff;
+  border-bottom-color: rgba(0,125,255,.8);
+  filter: drop-shadow(0 0 8px #00c8ff);
+  animation: marcoSpin 1.5s linear infinite;
+}
+
+/* RAYOS ELÉCTRICOS ALREDEDOR DEL MARCO */
+
+.marcos-electrico_lsa::before {
+  content: "";
+  position: absolute;
+  inset: -8%;
+  z-index: 4;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      #baf8ff 9deg,
+      transparent 14deg,
+      transparent 45deg,
+      #00baff 52deg,
+      transparent 58deg,
+      transparent 105deg,
+      #e4fcff 112deg,
+      transparent 119deg,
+      transparent 180deg,
+      #00baff 188deg,
+      transparent 195deg,
+      transparent 270deg,
+      #a5f2ff 278deg,
+      transparent 285deg,
+      transparent 360deg
+    );
+  mask: radial-gradient(circle, transparent 63%, #000 67%, #000 71%, transparent 75%);
+  -webkit-mask: radial-gradient(circle, transparent 63%, #000 67%, #000 71%, transparent 75%);
+  filter: drop-shadow(0 0 5px #00baff);
+  animation: marcoLSALightning 1.8s linear infinite;
+}
+
+.marcos-electrico_lsa::after {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  z-index: 3;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 1px dashed rgba(110,230,255,.8);
+  box-shadow: 0 0 12px rgba(0,190,255,.65);
+  animation: marcoSpinReverse 2.8s linear infinite;
+}
+
+/* EMBLEMA LŞȺ */
+
+.marcos-lsa-brand {
+  position: absolute;
+  z-index: 6;
+  top: -13%;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  white-space: nowrap;
+  animation: marcoLSABrand 1.2s ease-in-out infinite;
+}
+
+.marcos-lsa-brand span {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid rgba(135,235,255,.9);
+  border-radius: 5px;
+  color: #e9fcff;
+  background: linear-gradient(180deg, #075c8d, #031a36);
+  font-size: calc(var(--avatar-size) * .105);
+  line-height: 1.25;
+  font-weight: 1000;
+  letter-spacing: 1px;
+  text-shadow:
+    0 0 4px #fff,
+    0 0 9px #00c8ff,
+    0 0 15px #008cff;
+  box-shadow:
+    0 0 6px #00c8ff,
+    0 0 14px rgba(0,190,255,.9),
+    inset 0 0 7px rgba(0,190,255,.6);
+}
+
+/* =========================================================
+   ANIMACIONES GENERALES
    ========================================================= */
 
 @keyframes marcosFadeIn {
@@ -976,6 +1305,121 @@ const MARCOS_CSS = `
 }
 
 /* =========================================================
+   ANIMACIONES DE LOS NUEVOS MARCOS
+   ========================================================= */
+
+@keyframes marcoSkullPulse {
+  0%, 100% {
+    opacity: .7;
+    filter: brightness(.8);
+    box-shadow: 0 0 6px #89939f, 0 0 13px #59616c;
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.7);
+    box-shadow: 0 0 12px #e2e8f0, 0 0 25px #89939f;
+  }
+}
+
+@keyframes marcoSkullFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(-8deg) scale(.95);
+  }
+  50% {
+    transform: translateY(-4px) rotate(8deg) scale(1.12);
+  }
+}
+
+@keyframes marcoRosePulse {
+  0%, 100% {
+    opacity: .7;
+    filter: brightness(.9);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.65);
+  }
+}
+
+@keyframes marcoRoseSway {
+  0%, 100% {
+    transform: rotate(-12deg) scale(.92);
+  }
+  50% {
+    transform: rotate(12deg) scale(1.13);
+  }
+}
+
+@keyframes marcoPetalOne {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: .9;
+  }
+  50% {
+    transform: translate(8px, 13px) rotate(160deg);
+    opacity: .55;
+  }
+  100% {
+    transform: translate(0, 0) rotate(360deg);
+    opacity: .9;
+  }
+}
+
+@keyframes marcoPetalTwo {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: .8;
+  }
+  50% {
+    transform: translate(-10px, -12px) rotate(-170deg);
+    opacity: .5;
+  }
+  100% {
+    transform: translate(0, 0) rotate(-360deg);
+    opacity: .8;
+  }
+}
+
+@keyframes marcoLSAPulse {
+  0%, 100% {
+    opacity: .65;
+    filter: brightness(.9);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(2);
+  }
+}
+
+@keyframes marcoLSALightning {
+  0% {
+    transform: rotate(0deg);
+    opacity: .65;
+  }
+  35% {
+    opacity: 1;
+  }
+  70% {
+    opacity: .75;
+  }
+  100% {
+    transform: rotate(360deg);
+    opacity: 1;
+  }
+}
+
+@keyframes marcoLSABrand {
+  0%, 100% {
+    filter: brightness(.9);
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    filter: brightness(1.7);
+    transform: translateX(-50%) scale(1.08);
+  }
+}
+
+/* =========================================================
    RESPONSIVE
    ========================================================= */
 
@@ -1035,7 +1479,13 @@ const MARCOS_CSS = `
   .marcos-overlay,
   .marcos-modal,
   .marcos-effect,
-  .marcos-orbit {
+  .marcos-orbit,
+  .marcos-decoration-item,
+  .marcos-lsa-brand,
+  .marcos-electrico_lsa::before,
+  .marcos-electrico_lsa::after,
+  .marcos-rosas_rojas::before,
+  .marcos-rosas_rojas::after {
     animation: none !important;
   }
 
