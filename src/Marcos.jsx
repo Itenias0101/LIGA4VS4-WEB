@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 
 /* =========================================================
@@ -236,6 +237,7 @@ export default function Marcos({
   marcosDesbloqueados = [],
 }) {
   const [selectedFrame, setSelectedFrame] = useState(currentFrame);
+  const [lockedFrame, setLockedFrame] = useState(null);
 
   const unlockedFrames = Array.isArray(marcosDesbloqueados)
     ? marcosDesbloqueados.filter((id) => typeof id === "string")
@@ -244,6 +246,7 @@ export default function Marcos({
   useEffect(() => {
     if (open) {
       setSelectedFrame(currentFrame || "ninguno");
+      setLockedFrame(null);
     }
   }, [open, currentFrame]);
 
@@ -251,7 +254,13 @@ export default function Marcos({
     if (!open) return;
 
     const handleEscape = (event) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        if (lockedFrame) {
+          setLockedFrame(null);
+        } else {
+          onClose();
+        }
+      }
     };
 
     document.addEventListener("keydown", handleEscape);
@@ -259,7 +268,7 @@ export default function Marcos({
     return () => {
       document.removeEventListener("keydown", handleEscape);
     };
-  }, [open, onClose]);
+  }, [open, onClose, lockedFrame]);
 
   if (!open) return null;
 
@@ -277,18 +286,11 @@ export default function Marcos({
       !unlockedFrames.includes(frame.id);
 
     /* -------------------------------------------------------
-       MARCO BLOQUEADO
+       MARCO BLOQUEADO: ABRIR AVISO PERSONALIZADO
        ------------------------------------------------------- */
 
     if (estaBloqueado) {
-      window.alert(
-        `🔒 MARCO BLOQUEADO\n\n` +
-        `${frame.nombre}\n\n` +
-        `Este marco es exclusivo.\n\n` +
-        `Comunícate con Ivancho para obtenerlo.\n\n` +
-        `🪙 Hay que soltar un par de monedas.`
-      );
-
+      setLockedFrame(frame);
       return;
     }
 
@@ -443,6 +445,95 @@ export default function Marcos({
           </div>
         </div>
       </div>
+
+      {/* =====================================================
+         AVISO PERSONALIZADO DE MARCO BLOQUEADO
+         ===================================================== */}
+
+      {lockedFrame && (
+        <div
+          className="marcos-locked-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setLockedFrame(null);
+            }
+          }}
+        >
+          <div
+            className="marcos-locked-modal"
+            role="alertdialog"
+            aria-modal="true"
+            aria-label="Marco bloqueado"
+          >
+            <button
+              type="button"
+              className="marcos-locked-close"
+              onClick={() => setLockedFrame(null)}
+              aria-label="Cerrar aviso"
+            >
+              ×
+            </button>
+
+            <div className="marcos-locked-topline">
+              <span />
+              ACCESO RESTRINGIDO
+              <span />
+            </div>
+
+            <div className="marcos-locked-monkey">
+              <div className="marcos-monkey-glow" />
+              <span className="marcos-monkey-emoji">🐒</span>
+              <span className="marcos-monkey-note note-one">♪</span>
+              <span className="marcos-monkey-note note-two">♫</span>
+              <span className="marcos-monkey-star">✦</span>
+            </div>
+
+            <div className="marcos-locked-title">
+              ¡MARCO <span>BLOQUEADO!</span>
+            </div>
+
+            <div className="marcos-locked-frame-name">
+              🔒 {lockedFrame.nombre}
+            </div>
+
+            <p className="marcos-locked-message">
+              ¡Ese marco no se consigue tan fácil!
+            </p>
+
+            <div className="marcos-locked-divider">
+              <span />
+              <span className="marcos-locked-diamond">◆</span>
+              <span />
+            </div>
+
+            <div className="marcos-locked-contact">
+              Comunícate con <strong>Ivancho</strong> para obtenerlo.
+            </div>
+
+            <div className="marcos-locked-coins">
+              <span className="marcos-coin-icon">🪙</span>
+              <span>Hay que soltar un par de monedas.</span>
+              <span className="marcos-coin-icon">🪙</span>
+            </div>
+
+            <div className="marcos-locked-funny">
+              El monito ya está haciendo la negociación... 😂
+            </div>
+
+            <button
+              type="button"
+              className="marcos-locked-button"
+              onClick={() => setLockedFrame(null)}
+            >
+              ENTENDIDO
+            </button>
+
+            <div className="marcos-locked-bottom">
+              LIGA4VS4 <span>•</span> PERSONALIZACIÓN DE PERFIL
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
@@ -759,6 +850,285 @@ const MARCOS_CSS = `
   letter-spacing: .8px;
   text-align: right;
   text-transform: uppercase;
+}
+
+/* =========================================================
+   AVISO PERSONALIZADO DE MARCO BLOQUEADO
+   ========================================================= */
+
+.marcos-locked-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(0, 0, 0, .82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: marcosFadeIn .2s ease;
+}
+
+.marcos-locked-modal {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  overflow: hidden;
+  padding: 25px 22px 18px;
+  text-align: center;
+  color: #fff;
+  border: 1px solid rgba(54, 186, 255, .55);
+  border-radius: 19px;
+  background:
+    radial-gradient(ellipse at 50% 25%, rgba(0, 174, 255, .18), transparent 55%),
+    linear-gradient(145deg, #142332, #080d14 65%);
+  box-shadow:
+    0 0 25px rgba(0, 174, 255, .15),
+    0 20px 70px rgba(0, 0, 0, .8),
+    inset 0 0 25px rgba(0, 174, 255, .035);
+  animation: marcosLockedIn .35s cubic-bezier(.2, .8, .2, 1);
+}
+
+.marcos-locked-modal::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #38c5ff, transparent);
+  box-shadow: 0 0 12px #00aeff;
+}
+
+.marcos-locked-close {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  width: 29px;
+  height: 29px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 8px;
+  background: rgba(255,255,255,.06);
+  color: #fff;
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.marcos-locked-topline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #58caff;
+  font-size: 9px;
+  font-weight: 1000;
+  letter-spacing: 2px;
+}
+
+.marcos-locked-topline span {
+  width: 25px;
+  height: 1px;
+  background: #299bd2;
+  box-shadow: 0 0 6px #00aeff;
+}
+
+.marcos-locked-monkey {
+  position: relative;
+  width: 116px;
+  height: 112px;
+  margin: 12px auto 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.marcos-monkey-glow {
+  position: absolute;
+  width: 95px;
+  height: 95px;
+  border-radius: 50%;
+  background: rgba(0, 174, 255, .12);
+  box-shadow: 0 0 35px rgba(0, 174, 255, .25);
+  animation: marcoMonkeyGlow 2s ease-in-out infinite;
+}
+
+.marcos-monkey-emoji {
+  position: relative;
+  z-index: 2;
+  display: block;
+  font-size: 76px;
+  line-height: 1;
+  filter: drop-shadow(0 5px 8px rgba(0,0,0,.5));
+  transform-origin: 50% 85%;
+  animation: marcoMonkeyDance .65s ease-in-out infinite;
+}
+
+.marcos-monkey-note,
+.marcos-monkey-star {
+  position: absolute;
+  z-index: 3;
+  color: #72ddff;
+  font-weight: 1000;
+  text-shadow: 0 0 9px #00aeff;
+  animation: marcoMonkeyNotes 1.4s ease-in-out infinite;
+}
+
+.marcos-monkey-note {
+  font-size: 25px;
+}
+
+.marcos-monkey-note.note-one {
+  top: 8px;
+  left: 5px;
+}
+
+.marcos-monkey-note.note-two {
+  top: 16px;
+  right: 3px;
+  animation-delay: -.7s;
+}
+
+.marcos-monkey-star {
+  right: 10px;
+  bottom: 5px;
+  color: #ffe08a;
+  font-size: 20px;
+  animation-delay: -.3s;
+}
+
+.marcos-locked-title {
+  font-size: 19px;
+  font-weight: 1000;
+  letter-spacing: 1px;
+  text-shadow: 0 0 12px rgba(0, 174, 255, .25);
+}
+
+.marcos-locked-title span {
+  color: #43c5ff;
+}
+
+.marcos-locked-frame-name {
+  display: inline-block;
+  margin-top: 11px;
+  padding: 7px 13px;
+  border: 1px solid rgba(255, 190, 70, .35);
+  border-radius: 7px;
+  color: #f4c56c;
+  background: rgba(255, 180, 50, .07);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .7px;
+}
+
+.marcos-locked-message {
+  margin: 13px 0 0;
+  color: #b6c6d5;
+  font-size: 12px;
+}
+
+.marcos-locked-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 17px 0;
+}
+
+.marcos-locked-divider > span:not(.marcos-locked-diamond) {
+  width: 55px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(55,190,255,.65));
+}
+
+.marcos-locked-divider > span:last-child {
+  transform: rotate(180deg);
+}
+
+.marcos-locked-diamond {
+  color: #45c4ff;
+  font-size: 10px;
+  text-shadow: 0 0 8px #00aeff;
+}
+
+.marcos-locked-contact {
+  color: #c6d5e3;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.marcos-locked-contact strong {
+  color: #51caff;
+  font-weight: 1000;
+  text-shadow: 0 0 8px rgba(0,174,255,.45);
+}
+
+.marcos-locked-coins {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 12px;
+  padding: 10px 7px;
+  border: 1px solid rgba(255, 190, 70, .25);
+  border-radius: 9px;
+  background: rgba(255, 180, 50, .07);
+  color: #f4ca78;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.marcos-coin-icon {
+  display: inline-block;
+  font-size: 17px;
+  animation: marcoCoinBounce 1.3s ease-in-out infinite;
+}
+
+.marcos-coin-icon:last-child {
+  animation-delay: -.65s;
+}
+
+.marcos-locked-funny {
+  margin-top: 12px;
+  color: #8298aa;
+  font-size: 10px;
+  font-style: italic;
+}
+
+.marcos-locked-button {
+  width: 100%;
+  margin-top: 17px;
+  padding: 12px;
+  border: 1px solid rgba(91, 207, 255, .75);
+  border-radius: 9px;
+  color: #fff;
+  background: linear-gradient(135deg, #087db7, #07517e);
+  box-shadow: 0 0 15px rgba(0,174,255,.2), inset 0 0 10px rgba(255,255,255,.06);
+  font-size: 11px;
+  font-weight: 1000;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.marcos-locked-button:hover {
+  filter: brightness(1.2);
+  box-shadow: 0 0 22px rgba(0,174,255,.35);
+  transform: translateY(-1px);
+}
+
+.marcos-locked-bottom {
+  margin-top: 15px;
+  color: #536b7e;
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+.marcos-locked-bottom span {
+  padding: 0 4px;
+  color: #36baff;
 }
 
 /* =========================================================
@@ -1507,6 +1877,67 @@ const MARCOS_CSS = `
 }
 
 /* =========================================================
+   ANIMACIÓN DEL MONITO BAILANDO
+   ========================================================= */
+
+@keyframes marcoMonkeyDance {
+  0%, 100% {
+    transform: rotate(-13deg) translateY(0) scale(1);
+  }
+  25% {
+    transform: rotate(13deg) translateY(-5px) scale(1.06);
+  }
+  50% {
+    transform: rotate(-13deg) translateY(0) scale(.96);
+  }
+  75% {
+    transform: rotate(13deg) translateY(-5px) scale(1.06);
+  }
+}
+
+@keyframes marcoMonkeyGlow {
+  0%, 100% {
+    transform: scale(.88);
+    opacity: .55;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes marcoMonkeyNotes {
+  0%, 100% {
+    transform: translateY(5px) rotate(-10deg) scale(.8);
+    opacity: .45;
+  }
+  50% {
+    transform: translateY(-9px) rotate(12deg) scale(1.2);
+    opacity: 1;
+  }
+}
+
+@keyframes marcoCoinBounce {
+  0%, 100% {
+    transform: translateY(0) rotate(-8deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(8deg);
+  }
+}
+
+@keyframes marcosLockedIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================================
    RESPONSIVE
    ========================================================= */
 
@@ -1555,6 +1986,15 @@ const MARCOS_CSS = `
   .marcos-footer-hint {
     text-align: left;
   }
+
+  .marcos-locked-modal {
+    max-width: 340px;
+    padding: 23px 17px 16px;
+  }
+
+  .marcos-locked-title {
+    font-size: 17px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1567,7 +2007,12 @@ const MARCOS_CSS = `
   .marcos-electrico_lsa::before,
   .marcos-electrico_lsa::after,
   .marcos-rosas_rojas::before,
-  .marcos-rosas_rojas::after {
+  .marcos-rosas_rojas::after,
+  .marcos-monkey-emoji,
+  .marcos-monkey-glow,
+  .marcos-monkey-note,
+  .marcos-monkey-star,
+  .marcos-coin-icon {
     animation: none !important;
   }
 
