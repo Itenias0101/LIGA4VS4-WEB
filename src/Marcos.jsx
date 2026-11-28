@@ -58,6 +58,23 @@ export function MarcoAvatar({
 
   const avatarSize = Math.max(1, Number(size) || 126);
 
+  /*
+   * CORRECCIÓN:
+   * Los estilos se cargan globalmente desde MarcoAvatar.
+   * Ya no dependen de que el catálogo esté abierto.
+   */
+
+  useEffect(() => {
+    const styleId = "liga4vs4-marcos-global-css";
+
+    if (!document.getElementById(styleId)) {
+      const style = document.createElement("style");
+      style.id = styleId;
+      style.textContent = MARCOS_CSS;
+      document.head.appendChild(style);
+    }
+  }, []);
+
   return (
     <div
       className={`marcos-avatar marcos-${frameId}`}
@@ -211,8 +228,6 @@ export default function Marcos({
 
   return (
     <>
-      <style>{MARCOS_CSS}</style>
-
       <div
         className="marcos-overlay"
         onMouseDown={(event) => {
@@ -351,7 +366,7 @@ export default function Marcos({
 }
 
 /* =========================================================
-   ESTILOS Y ANIMACIONES
+   ESTILOS Y ANIMACIONES GLOBALES
    ========================================================= */
 
 const MARCOS_CSS = `
