@@ -1791,88 +1791,185 @@ export default function useActividadPerfil({
     );
   };
 
-  // =========================================
-  // AVATAR FLOTANTE
-  // =========================================
+// =========================================
+// AVATAR FLOTANTE
+// =========================================
 
-  const renderOwnFloatingAvatar = () => {
-    if (!user || !showCompetitionMenu) return null;
+const renderOwnFloatingAvatar = () => {
+  if (!user || !showCompetitionMenu) return null;
 
-    const style = ownAvatarPosition
-      ? {
-          left: `${ownAvatarPosition.left}px`,
-          top: `${ownAvatarPosition.top}px`,
-          right: "auto",
-          bottom: "auto"
-        }
-      : {
-          right: "16px",
-          bottom: "82px"
-        };
+  const style = ownAvatarPosition
+    ? {
+        left: `${ownAvatarPosition.left}px`,
+        top: `${ownAvatarPosition.top}px`,
+        right: "auto",
+        bottom: "auto"
+      }
+    : {
+        right: "16px",
+        bottom: "82px"
+      };
 
-    const displayName =
-      ownProfile?.nick ||
-      user.displayName ||
-      user.email ||
-      "U";
+  const frameId = ownProfile?.marcoPerfil || "ninguno";
 
-    return (
-      <button
-        type="button"
-        aria-label="Abrir mi perfil"
-        title="Mi perfil"
-        onPointerDown={handleOwnAvatarPointerDown}
-        onPointerMove={handleOwnAvatarPointerMove}
-        onPointerUp={handleOwnAvatarPointerUp}
-        onPointerCancel={handleOwnAvatarPointerUp}
-        onClick={() => {
-          if (ownAvatarWasDragged) {
-            setOwnAvatarWasDragged(false);
-            return;
-          }
-
-          openOwnProfile();
-        }}
-        style={{
-          position: "fixed",
-          ...style,
-          zIndex: 10020,
-          width: "66px",
-          height: "66px",
-          padding: 0,
-          border: 0,
-          borderRadius: "50%",
-          background: "transparent",
-          display: "grid",
-          placeItems: "center",
-          cursor: ownAvatarDragStart ? "grabbing" : "grab",
-          touchAction: "none",
-          userSelect: "none",
-          animation: "ownProfileAvatarIn .45s ease-out"
-        }}
-      >
-        <MarcoAvatar
-          frameId={ownProfile?.marcoPerfil || "ninguno"}
-          photoUrl={ownProfile?.fotoPerfil || ""}
-          playerName={displayName}
-          size={64}
-        />
-
-        <style>{`
-          @keyframes ownProfileAvatarIn {
-            from {
-              opacity: 0;
-              transform: scale(.7);
-            }
-            to {
-              opacity: 1;
-              transform: scale(1);
-            }
-          }
-        `}</style>
-      </button>
-    );
+  const frameColors = {
+    electrico: "#00D9FF",
+    infernal: "#FF452D",
+    nebulosa: "#B45CFF",
+    glacial: "#75E7FF",
+    elite: "#FFD76A"
   };
+
+  const frameColor = frameColors[frameId];
+
+  return (
+    <button
+      type="button"
+      aria-label="Abrir mi perfil"
+      title="Mi perfil"
+      onPointerDown={handleOwnAvatarPointerDown}
+      onPointerMove={handleOwnAvatarPointerMove}
+      onPointerUp={handleOwnAvatarPointerUp}
+      onPointerCancel={handleOwnAvatarPointerUp}
+      onClick={() => {
+        if (ownAvatarWasDragged) {
+          setOwnAvatarWasDragged(false);
+          return;
+        }
+
+        openOwnProfile();
+      }}
+      style={{
+        position: "fixed",
+        ...style,
+        zIndex: 10020,
+        width: "60px",
+        height: "60px",
+        padding: "3px",
+        boxSizing: "border-box",
+        borderRadius: "50%",
+        border: "2px solid #00D9FF",
+        background: "#082335",
+        boxShadow:
+          "0 0 22px rgba(0,217,255,.35), 0 8px 22px rgba(0,0,0,.55)",
+        display: "grid",
+        placeItems: "center",
+        cursor: ownAvatarDragStart ? "grabbing" : "grab",
+        touchAction: "none",
+        userSelect: "none",
+        animation: "ownProfileAvatarIn .45s ease-out",
+        overflow: "visible"
+      }}
+    >
+      {frameColor && (
+        <>
+          <span
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: "-8px",
+              zIndex: 0,
+              borderRadius: "50%",
+              border: `2px solid ${frameColor}`,
+              boxShadow: `0 0 9px ${frameColor}, 0 0 19px ${frameColor}88`,
+              pointerEvents: "none",
+              animation: "floatingFramePulse 2s ease-in-out infinite"
+            }}
+          />
+
+          <span
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: "-5px",
+              zIndex: 0,
+              borderRadius: "50%",
+              border: `1px dashed ${frameColor}`,
+              opacity: 0.85,
+              pointerEvents: "none",
+              animation: "floatingFrameRotate 12s linear infinite"
+            }}
+          />
+        </>
+      )}
+
+      {ownProfile?.fotoPerfil ? (
+        <img
+          src={ownProfile.fotoPerfil}
+          alt=""
+          draggable="false"
+          style={{
+            position: "relative",
+            zIndex: 1,
+            width: "100%",
+            height: "100%",
+            borderRadius: "50%",
+            objectFit: "cover",
+            pointerEvents: "none"
+          }}
+        />
+      ) : (
+        <span
+          style={{
+            position: "relative",
+            zIndex: 1,
+            width: "100%",
+            height: "100%",
+            borderRadius: "50%",
+            display: "grid",
+            placeItems: "center",
+            color: "#fff",
+            fontSize: "24px",
+            fontWeight: 900,
+            background: "linear-gradient(145deg,#0C4261,#071827)"
+          }}
+        >
+          {String(
+            ownProfile?.nick ||
+            user.displayName ||
+            user.email ||
+            "U"
+          )
+            .slice(0, 1)
+            .toUpperCase()}
+        </span>
+      )}
+
+      <style>{`
+        @keyframes ownProfileAvatarIn {
+          from {
+            opacity: 0;
+            transform: scale(.7);
+          }
+          to {
+            opacity: 1;
+            transform: scale(1);
+          }
+        }
+
+        @keyframes floatingFramePulse {
+          0%, 100% {
+            opacity: .65;
+            transform: scale(1);
+          }
+          50% {
+            opacity: 1;
+            transform: scale(1.06);
+          }
+        }
+
+        @keyframes floatingFrameRotate {
+          from {
+            transform: rotate(0deg);
+          }
+          to {
+            transform: rotate(360deg);
+          }
+        }
+      `}</style>
+    </button>
+  );
+};
 
   // =========================================
   // VENTANA PERFIL DEL JUGADOR
