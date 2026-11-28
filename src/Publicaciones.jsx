@@ -804,6 +804,9 @@ export default function Publicaciones() {
   const [errorAccion, setErrorAccion] = useState("");
   const [imagenAmpliada, setImagenAmpliada] = useState(null);
 
+  // NUEVO: EL COMPOSER COMIENZA CERRADO
+  const [composerAbierto, setComposerAbierto] = useState(false);
+
   const archivoRef = useRef(null);
 
   // =========================================
@@ -1116,6 +1119,7 @@ export default function Publicaciones() {
 
       setDescripcion("");
       setArchivo(null);
+      setComposerAbierto(false);
 
       if (archivoRef.current) {
         archivoRef.current.value = "";
@@ -1196,127 +1200,173 @@ export default function Publicaciones() {
     <main className="publicaciones-page">
       {usuario && jugadorAsignado && (
         <section className="publicaciones-composer">
-          <div className="publicaciones-composer-header">
-            <div className="publicaciones-composer-icon">
-              <span>▶</span>
-            </div>
 
-            <div className="publicaciones-composer-titulo">
-              <span className="publicaciones-composer-etiqueta">
-                COMUNIDAD · LIGA4VS4
-              </span>
+          {/* BARRA DESPLEGABLE */}
+          <button
+            type="button"
+            className="publicaciones-composer-toggle"
+            onClick={() => setComposerAbierto((actual) => !actual)}
+            aria-expanded={composerAbierto}
+            style={{
+              width: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "12px",
+              padding: "18px",
+              border: "1px solid rgba(0,220,255,.35)",
+              borderRadius: "10px",
+              background: "transparent",
+              color: "#00dcff",
+              fontSize: "15px",
+              fontWeight: "800",
+              letterSpacing: "1px",
+              textAlign: "left",
+              cursor: "pointer"
+            }}
+          >
+            <span>COMPARTE TU JUGADA</span>
 
-              <h2>COMPARTE TU JUGADA</h2>
+            <span
+              style={{
+                fontSize: "18px",
+                transition: "transform .25s ease",
+                transform: composerAbierto
+                  ? "rotate(180deg)"
+                  : "rotate(0deg)"
+              }}
+            >
+              ▼
+            </span>
+          </button>
 
-              <p>
-                Publica tu mejor momento en la competición.
-              </p>
-            </div>
-          </div>
+          {/* CONTENIDO DESPLEGABLE */}
+          {composerAbierto && (
+            <div className="publicaciones-composer-contenido">
 
-          <form onSubmit={publicarJugada}>
-            <div className="publicaciones-textarea-contenedor">
-              <textarea
-                className="publicaciones-descripcion-input"
-                value={descripcion}
-                onChange={(event) => setDescripcion(event.target.value)}
-                placeholder="Describe tu jugada... (opcional)"
-                maxLength={500}
-                rows={3}
-                disabled={publicando}
-              />
+              <div className="publicaciones-composer-header">
+                <div className="publicaciones-composer-icon">
+                  <span>▶</span>
+                </div>
 
-              <div className="publicaciones-contador">
-                <span>{descripcion.length}</span>/500
+                <div className="publicaciones-composer-titulo">
+                  <span className="publicaciones-composer-etiqueta">
+                    COMUNIDAD · LIGA4VS4
+                  </span>
+
+                  <h2>COMPARTE TU JUGADA</h2>
+
+                  <p>
+                    Publica tu mejor momento en la competición.
+                  </p>
+                </div>
               </div>
-            </div>
 
-            <input
-              ref={archivoRef}
-              id="archivo-jugada"
-              className="publicaciones-archivo-input"
-              type="file"
-              accept="image/jpeg,image/png,image/webp,video/mp4"
-              onChange={seleccionarArchivo}
-              disabled={publicando}
-            />
+              <form onSubmit={publicarJugada}>
+                <div className="publicaciones-textarea-contenedor">
+                  <textarea
+                    className="publicaciones-descripcion-input"
+                    value={descripcion}
+                    onChange={(event) => setDescripcion(event.target.value)}
+                    placeholder="Describe tu jugada... (opcional)"
+                    maxLength={500}
+                    rows={3}
+                    disabled={publicando}
+                  />
 
-            <div className="publicaciones-composer-actions">
-              <label
-                className="publicaciones-seleccionar-archivo"
-                htmlFor="archivo-jugada"
-                onClick={(event) => {
-                  event.preventDefault();
-
-                  if (!publicando) {
-                    archivoRef.current?.click();
-                  }
-                }}
-              >
-                <span className="publicaciones-icono-adjuntar">＋</span>
-                <span>SELECCIONAR ARCHIVO</span>
-              </label>
-
-              <button
-                type="submit"
-                className="publicaciones-btn-publicar"
-                disabled={publicando || !archivo}
-              >
-                {publicando ? (
-                  <>
-                    <span className="publicaciones-mini-spinner" />
-                    PUBLICANDO...
-                  </>
-                ) : (
-                  <>
-                    <span>↑</span>
-                    PUBLICAR JUGADA
-                  </>
-                )}
-              </button>
-            </div>
-
-            {archivo && (
-              <div className="publicaciones-archivo-seleccionado">
-                <div className="publicaciones-archivo-icono">
-                  {archivo.type === "video/mp4" ? "▶" : "▧"}
+                  <div className="publicaciones-contador">
+                    <span>{descripcion.length}</span>/500
+                  </div>
                 </div>
 
-                <div className="publicaciones-archivo-info">
-                  <span className="publicaciones-archivo-nombre">
-                    {archivo.name}
-                  </span>
-
-                  <span className="publicaciones-archivo-peso">
-                    {formatearTamano(archivo.size)}
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  className="publicaciones-quitar-archivo"
-                  aria-label="Quitar archivo seleccionado"
-                  onClick={() => {
-                    setArchivo(null);
-
-                    if (archivoRef.current) {
-                      archivoRef.current.value = "";
-                    }
-                  }}
+                <input
+                  ref={archivoRef}
+                  id="archivo-jugada"
+                  className="publicaciones-archivo-input"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,video/mp4"
+                  onChange={seleccionarArchivo}
                   disabled={publicando}
-                >
-                  ✕
-                </button>
-              </div>
-            )}
+                />
 
-            <div className="publicaciones-limites">
-              <span>ⓘ</span>
-              IMÁGENES: MÁX. 15 MB
-              <i />
-              VIDEOS MP4: MÁX. 80 MB
+                <div className="publicaciones-composer-actions">
+                  <label
+                    className="publicaciones-seleccionar-archivo"
+                    htmlFor="archivo-jugada"
+                    onClick={(event) => {
+                      event.preventDefault();
+
+                      if (!publicando) {
+                        archivoRef.current?.click();
+                      }
+                    }}
+                  >
+                    <span className="publicaciones-icono-adjuntar">＋</span>
+                    <span>SELECCIONAR ARCHIVO</span>
+                  </label>
+
+                  <button
+                    type="submit"
+                    className="publicaciones-btn-publicar"
+                    disabled={publicando || !archivo}
+                  >
+                    {publicando ? (
+                      <>
+                        <span className="publicaciones-mini-spinner" />
+                        PUBLICANDO...
+                      </>
+                    ) : (
+                      <>
+                        <span>↑</span>
+                        PUBLICAR JUGADA
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {archivo && (
+                  <div className="publicaciones-archivo-seleccionado">
+                    <div className="publicaciones-archivo-icono">
+                      {archivo.type === "video/mp4" ? "▶" : "▧"}
+                    </div>
+
+                    <div className="publicaciones-archivo-info">
+                      <span className="publicaciones-archivo-nombre">
+                        {archivo.name}
+                      </span>
+
+                      <span className="publicaciones-archivo-peso">
+                        {formatearTamano(archivo.size)}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="publicaciones-quitar-archivo"
+                      aria-label="Quitar archivo seleccionado"
+                      onClick={() => {
+                        setArchivo(null);
+
+                        if (archivoRef.current) {
+                          archivoRef.current.value = "";
+                        }
+                      }}
+                      disabled={publicando}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                )}
+
+                <div className="publicaciones-limites">
+                  <span>ⓘ</span>
+                  IMÁGENES: MÁX. 15 MB
+                  <i />
+                  VIDEOS MP4: MÁX. 80 MB
+                </div>
+              </form>
             </div>
-          </form>
+          )}
         </section>
       )}
 
