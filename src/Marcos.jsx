@@ -60,6 +60,20 @@ export const MARCOS_DISPONIBLES = [
     descripcion: "Descargas eléctricas azules y el emblema LŞȺ.",
     categoria: "Legendario",
   },
+  {
+    id: "sharingan_sasuke",
+    nombre: "Sharingan · Sasuke",
+    descripcion: "Energía carmesí, símbolos Sharingan y aura oscura.",
+    categoria: "Premium",
+    premium: true,
+  },
+  {
+    id: "naruto_kyubi",
+    nombre: "Naruto · Kyūbi",
+    descripcion: "Chakra naranja, llamas doradas y energía del Kyūbi.",
+    categoria: "Premium",
+    premium: true,
+  },
 ];
 
 /* =========================================================
@@ -71,6 +85,8 @@ const MARCOS_BLOQUEADOS = new Set([
   "calavera_negra",
   "rosas_rojas",
   "electrico_lsa",
+  "sharingan_sasuke",
+  "naruto_kyubi",
 ]);
 
 /* =========================================================
@@ -100,6 +116,8 @@ export function MarcoAvatar({
   const decoraciones = {
     calavera_negra: ["💀", "☠", "💀", "☠"],
     rosas_rojas: ["🌹", "🌹", "🌹", "🌹", "🌹", "🌹"],
+    sharingan_sasuke: ["◉", "✦", "◉", "✧"],
+    naruto_kyubi: ["🔥", "✦", "🔥", "✧"],
   };
 
   return (
@@ -127,7 +145,6 @@ export function MarcoAvatar({
         </>
       )}
 
-      {/* DECORACIÓN DE CALAVERAS Y ROSAS */}
       {decoraciones[frameId] && (
         <div className={`marcos-decoration marcos-decoration-${frameId}`}>
           {decoraciones[frameId].map((symbol, index) => (
@@ -141,10 +158,21 @@ export function MarcoAvatar({
         </div>
       )}
 
-      {/* LETRAS LŞȺ DEL NUEVO MARCO ELÉCTRICO */}
       {frameId === "electrico_lsa" && (
         <div className="marcos-lsa-brand">
           <span>LŞȺ</span>
+        </div>
+      )}
+
+      {frameId === "sharingan_sasuke" && (
+        <div className="marcos-premium-brand marcos-sharingan-brand">
+          <span>写輪眼</span>
+        </div>
+      )}
+
+      {frameId === "naruto_kyubi" && (
+        <div className="marcos-premium-brand marcos-kyubi-brand">
+          <span>九尾</span>
         </div>
       )}
 
@@ -276,34 +304,18 @@ export default function Marcos({
     MARCOS_DISPONIBLES.find((frame) => frame.id === selectedFrame) ||
     MARCOS_DISPONIBLES[0];
 
-  /* =========================================================
-     SELECCIONAR MARCO
-     ========================================================= */
-
   const handleSelectFrame = (frame) => {
     const estaBloqueado =
       MARCOS_BLOQUEADOS.has(frame.id) &&
       !unlockedFrames.includes(frame.id);
-
-    /* -------------------------------------------------------
-       MARCO BLOQUEADO: ABRIR AVISO PERSONALIZADO
-       ------------------------------------------------------- */
 
     if (estaBloqueado) {
       setLockedFrame(frame);
       return;
     }
 
-    /* -------------------------------------------------------
-       MARCO DISPONIBLE
-       ------------------------------------------------------- */
-
     setSelectedFrame(frame.id);
-
-    // Se equipa inmediatamente al tocarlo.
     onEquip(frame.id);
-
-    // Cerramos automáticamente el catálogo.
     onClose();
   };
 
@@ -386,7 +398,9 @@ export default function Marcos({
                   type="button"
                   className={`marcos-card ${
                     isSelected ? "marcos-card-selected" : ""
-                  } ${isLocked ? "marcos-card-locked" : ""}`}
+                  } ${isLocked ? "marcos-card-locked" : ""} ${
+                    frame.premium ? "marcos-card-premium" : ""
+                  }`}
                   onClick={() => handleSelectFrame(frame)}
                   aria-label={
                     isLocked
@@ -403,9 +417,7 @@ export default function Marcos({
                     />
 
                     {isLocked && (
-                      <div className="marcos-lock-badge">
-                        🔒
-                      </div>
+                      <div className="marcos-lock-badge">🔒</div>
                     )}
                   </div>
 
@@ -415,7 +427,11 @@ export default function Marcos({
                     </div>
 
                     <div className="marcos-card-category">
-                      {isLocked ? "EXCLUSIVO" : frame.categoria}
+                      {frame.premium
+                        ? "✦ PREMIUM"
+                        : isLocked
+                          ? "EXCLUSIVO"
+                          : frame.categoria}
                     </div>
                   </div>
 
@@ -425,7 +441,7 @@ export default function Marcos({
 
                   {isLocked && (
                     <div className="marcos-locked-label">
-                      BLOQUEADO
+                      {frame.premium ? "PREMIUM" : "BLOQUEADO"}
                     </div>
                   )}
                 </button>
@@ -445,10 +461,6 @@ export default function Marcos({
           </div>
         </div>
       </div>
-
-      {/* =====================================================
-         AVISO PERSONALIZADO DE MARCO BLOQUEADO
-         ===================================================== */}
 
       {lockedFrame && (
         <div
@@ -543,6 +555,10 @@ export default function Marcos({
    ========================================================= */
 
 const MARCOS_CSS = `
+/* =========================================================
+   ESTILOS GENERALES DEL CATÁLOGO
+   ========================================================= */
+
 .marcos-overlay {
   position: fixed;
   inset: 0;
@@ -716,31 +732,17 @@ const MARCOS_CSS = `
   box-shadow: inset 0 0 15px rgba(30,160,255,.08), 0 0 13px rgba(30,160,255,.10);
 }
 
-/* =========================================================
-   MARCOS BLOQUEADOS
-   ========================================================= */
+/* MARCOS BLOQUEADOS */
 
 .marcos-card-locked {
   border-color: rgba(255, 190, 70, .20);
-  background:
-    linear-gradient(
-      135deg,
-      rgba(255, 180, 50, .035),
-      rgba(0, 0, 0, .12)
-    );
+  background: linear-gradient(135deg, rgba(255, 180, 50, .035), rgba(0, 0, 0, .12));
 }
 
 .marcos-card-locked:hover {
   border-color: rgba(255, 190, 70, .60);
-  background:
-    linear-gradient(
-      135deg,
-      rgba(255, 180, 50, .10),
-      rgba(40, 30, 10, .18)
-    );
-  box-shadow:
-    0 0 15px rgba(255, 180, 50, .08),
-    inset 0 0 15px rgba(255, 180, 50, .04);
+  background: linear-gradient(135deg, rgba(255, 180, 50, .10), rgba(40, 30, 10, .18));
+  box-shadow: 0 0 15px rgba(255, 180, 50, .08), inset 0 0 15px rgba(255, 180, 50, .04);
 }
 
 .marcos-card-locked .marcos-card-category {
@@ -852,9 +854,7 @@ const MARCOS_CSS = `
   text-transform: uppercase;
 }
 
-/* =========================================================
-   AVISO PERSONALIZADO DE MARCO BLOQUEADO
-   ========================================================= */
+/* AVISO DE MARCO BLOQUEADO */
 
 .marcos-locked-overlay {
   position: fixed;
@@ -880,13 +880,8 @@ const MARCOS_CSS = `
   color: #fff;
   border: 1px solid rgba(54, 186, 255, .55);
   border-radius: 19px;
-  background:
-    radial-gradient(ellipse at 50% 25%, rgba(0, 174, 255, .18), transparent 55%),
-    linear-gradient(145deg, #142332, #080d14 65%);
-  box-shadow:
-    0 0 25px rgba(0, 174, 255, .15),
-    0 20px 70px rgba(0, 0, 0, .8),
-    inset 0 0 25px rgba(0, 174, 255, .035);
+  background: radial-gradient(ellipse at 50% 25%, rgba(0, 174, 255, .18), transparent 55%), linear-gradient(145deg, #142332, #080d14 65%);
+  box-shadow: 0 0 25px rgba(0, 174, 255, .15), 0 20px 70px rgba(0, 0, 0, .8), inset 0 0 25px rgba(0, 174, 255, .035);
   animation: marcosLockedIn .35s cubic-bezier(.2, .8, .2, 1);
 }
 
@@ -1131,9 +1126,7 @@ const MARCOS_CSS = `
   color: #36baff;
 }
 
-/* =========================================================
-   AVATAR Y CAPAS EXTERNAS
-   ========================================================= */
+/* AVATAR Y CAPAS */
 
 .marcos-avatar {
   position: relative;
@@ -1209,9 +1202,7 @@ const MARCOS_CSS = `
   z-index: 3;
 }
 
-/* =========================================================
-   ELÉCTRICO ORIGINAL
-   ========================================================= */
+/* ELÉCTRICO */
 
 .marcos-electrico .marcos-effect-one {
   inset: 5%;
@@ -1242,9 +1233,7 @@ const MARCOS_CSS = `
   animation: marcoSpin 2.5s linear infinite;
 }
 
-/* =========================================================
-   INFERNAL
-   ========================================================= */
+/* INFERNAL */
 
 .marcos-infernal .marcos-effect-one {
   inset: 4%;
@@ -1275,9 +1264,7 @@ const MARCOS_CSS = `
   animation: marcoSpin 3s linear infinite;
 }
 
-/* =========================================================
-   NEBULOSA
-   ========================================================= */
+/* NEBULOSA */
 
 .marcos-nebulosa .marcos-effect-one {
   inset: 4%;
@@ -1307,9 +1294,7 @@ const MARCOS_CSS = `
   animation: marcoSpin 4s linear infinite;
 }
 
-/* =========================================================
-   GLACIAL
-   ========================================================= */
+/* GLACIAL */
 
 .marcos-glacial .marcos-effect-one {
   inset: 5%;
@@ -1340,9 +1325,7 @@ const MARCOS_CSS = `
   animation: marcoSpin 3.5s linear infinite;
 }
 
-/* =========================================================
-   ÉLITE
-   ========================================================= */
+/* ÉLITE */
 
 .marcos-elite .marcos-effect-one {
   inset: 4%;
@@ -1373,17 +1356,12 @@ const MARCOS_CSS = `
   animation: marcoSpin 3.8s linear infinite;
 }
 
-/* =========================================================
-   NUEVO MARCO: CALAVERA NEGRA
-   ========================================================= */
+/* CALAVERA NEGRA */
 
 .marcos-calavera_negra .marcos-effect-one {
   inset: 4%;
   border: 3px solid #aeb7c2;
-  box-shadow:
-    0 0 7px #d7dce2,
-    0 0 18px rgba(180,195,210,.65),
-    inset 0 0 12px rgba(170,180,195,.5);
+  box-shadow: 0 0 7px #d7dce2, 0 0 18px rgba(180,195,210,.65), inset 0 0 12px rgba(170,180,195,.5);
   animation: marcoSkullPulse 2s ease-in-out infinite;
 }
 
@@ -1452,17 +1430,12 @@ const MARCOS_CSS = `
   animation-delay: -2.1s;
 }
 
-/* =========================================================
-   NUEVO MARCO: ROSAS ROJAS
-   ========================================================= */
+/* ROSAS ROJAS */
 
 .marcos-rosas_rojas .marcos-effect-one {
   inset: 5%;
   border: 2px solid #ed1748;
-  box-shadow:
-    0 0 8px #ff174d,
-    0 0 19px rgba(255,25,75,.7),
-    inset 0 0 12px rgba(255,25,75,.4);
+  box-shadow: 0 0 8px #ff174d, 0 0 19px rgba(255,25,75,.7), inset 0 0 12px rgba(255,25,75,.4);
   animation: marcoRosePulse 1.8s ease-in-out infinite;
 }
 
@@ -1530,8 +1503,6 @@ const MARCOS_CSS = `
   animation-delay: -2s;
 }
 
-/* PÉTALOS EN MOVIMIENTO */
-
 .marcos-rosas_rojas::before,
 .marcos-rosas_rojas::after {
   content: "";
@@ -1557,17 +1528,12 @@ const MARCOS_CSS = `
   animation: marcoPetalTwo 4s ease-in-out infinite;
 }
 
-/* =========================================================
-   NUEVO MARCO: ELÉCTRICO LŞȺ
-   ========================================================= */
+/* ELÉCTRICO LŞȺ */
 
 .marcos-electrico_lsa .marcos-effect-one {
   inset: 4%;
   border: 2px solid #35caff;
-  box-shadow:
-    0 0 8px #00baff,
-    0 0 22px rgba(0,190,255,.95),
-    inset 0 0 14px rgba(0,190,255,.65);
+  box-shadow: 0 0 8px #00baff, 0 0 22px rgba(0,190,255,.95), inset 0 0 14px rgba(0,190,255,.65);
   animation: marcoLSAPulse .75s ease-in-out infinite;
 }
 
@@ -1595,8 +1561,6 @@ const MARCOS_CSS = `
   animation: marcoSpin 1.5s linear infinite;
 }
 
-/* RAYOS ELÉCTRICOS ALREDEDOR DEL MARCO */
-
 .marcos-electrico_lsa::before {
   content: "";
   position: absolute;
@@ -1604,26 +1568,7 @@ const MARCOS_CSS = `
   z-index: 4;
   border-radius: 50%;
   pointer-events: none;
-  background:
-    conic-gradient(
-      from 0deg,
-      transparent 0deg,
-      #baf8ff 9deg,
-      transparent 14deg,
-      transparent 45deg,
-      #00baff 52deg,
-      transparent 58deg,
-      transparent 105deg,
-      #e4fcff 112deg,
-      transparent 119deg,
-      transparent 180deg,
-      #00baff 188deg,
-      transparent 195deg,
-      transparent 270deg,
-      #a5f2ff 278deg,
-      transparent 285deg,
-      transparent 360deg
-    );
+  background: conic-gradient(from 0deg, transparent 0deg, #baf8ff 9deg, transparent 14deg, transparent 45deg, #00baff 52deg, transparent 58deg, transparent 105deg, #e4fcff 112deg, transparent 119deg, transparent 180deg, #00baff 188deg, transparent 195deg, transparent 270deg, #a5f2ff 278deg, transparent 285deg, transparent 360deg);
   mask: radial-gradient(circle, transparent 63%, #000 67%, #000 71%, transparent 75%);
   -webkit-mask: radial-gradient(circle, transparent 63%, #000 67%, #000 71%, transparent 75%);
   filter: drop-shadow(0 0 5px #00baff);
@@ -1641,8 +1586,6 @@ const MARCOS_CSS = `
   box-shadow: 0 0 12px rgba(0,190,255,.65);
   animation: marcoSpinReverse 2.8s linear infinite;
 }
-
-/* EMBLEMA LŞȺ */
 
 .marcos-lsa-brand {
   position: absolute;
@@ -1666,19 +1609,206 @@ const MARCOS_CSS = `
   line-height: 1.25;
   font-weight: 1000;
   letter-spacing: 1px;
-  text-shadow:
-    0 0 4px #fff,
-    0 0 9px #00c8ff,
-    0 0 15px #008cff;
-  box-shadow:
-    0 0 6px #00c8ff,
-    0 0 14px rgba(0,190,255,.9),
-    inset 0 0 7px rgba(0,190,255,.6);
+  text-shadow: 0 0 4px #fff, 0 0 9px #00c8ff, 0 0 15px #008cff;
+  box-shadow: 0 0 6px #00c8ff, 0 0 14px rgba(0,190,255,.9), inset 0 0 7px rgba(0,190,255,.6);
 }
 
 /* =========================================================
-   ANIMACIONES GENERALES
+   NUEVO PREMIUM: SHARINGAN SASUKE
    ========================================================= */
+
+.marcos-sharingan_sasuke .marcos-effect-one {
+  inset: 4%;
+  border: 3px solid #ff183c;
+  box-shadow: 0 0 9px #ff002f, 0 0 23px rgba(255,0,45,.85), inset 0 0 15px rgba(255,0,45,.65);
+  animation: marcoSharinganPulse 1.3s ease-in-out infinite;
+}
+
+.marcos-sharingan_sasuke .marcos-effect-two {
+  inset: -5%;
+  border: 2px dashed #a90024;
+  filter: drop-shadow(0 0 7px #ff002f);
+  animation: marcoSpin 5s linear infinite;
+}
+
+.marcos-sharingan_sasuke .marcos-effect-three {
+  inset: 12%;
+  border: 2px solid rgba(255,40,65,.8);
+  box-shadow: inset 0 0 9px rgba(255,0,45,.5);
+  animation: marcoSpinReverse 7s linear infinite;
+}
+
+.marcos-sharingan_sasuke .marcos-orbit {
+  inset: -9%;
+  border: 3px solid transparent;
+  border-top-color: #ff6478;
+  border-right-color: #a00020;
+  border-bottom-color: #ff002f;
+  filter: drop-shadow(0 0 8px #ff002f);
+  animation: marcoSpin 2.8s linear infinite;
+}
+
+.marcos-decoration-sharingan_sasuke .marcos-decoration-item {
+  font-size: calc(var(--avatar-size) * .17);
+  color: #ff203f;
+  text-shadow: 0 0 5px #ff002f, 0 0 12px #ff002f;
+  animation: marcoSharinganFloat 2.2s ease-in-out infinite;
+}
+
+.marcos-decoration-sharingan_sasuke .item-1 {
+  top: 1%;
+  left: 41%;
+}
+
+.marcos-decoration-sharingan_sasuke .item-2 {
+  top: 39%;
+  right: 0;
+  animation-delay: -.5s;
+}
+
+.marcos-decoration-sharingan_sasuke .item-3 {
+  bottom: 1%;
+  left: 41%;
+  animation-delay: -1s;
+}
+
+.marcos-decoration-sharingan_sasuke .item-4 {
+  top: 39%;
+  left: 0;
+  animation-delay: -1.5s;
+}
+
+.marcos-sharingan_sasuke::before {
+  content: "";
+  position: absolute;
+  inset: -7%;
+  z-index: 4;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(255,0,45,.9) 12deg, transparent 24deg, transparent 90deg, rgba(255,0,45,.9) 102deg, transparent 114deg, transparent 180deg, rgba(255,0,45,.9) 192deg, transparent 204deg, transparent 270deg, rgba(255,0,45,.9) 282deg, transparent 294deg);
+  mask: radial-gradient(circle, transparent 65%, #000 68%, #000 72%, transparent 76%);
+  -webkit-mask: radial-gradient(circle, transparent 65%, #000 68%, #000 72%, transparent 76%);
+  filter: drop-shadow(0 0 6px #ff002f);
+  animation: marcoSpin 4s linear infinite;
+}
+
+.marcos-sharingan-brand {
+  color: #ffb3bd;
+  border-color: rgba(255,50,80,.8);
+  background: linear-gradient(180deg, #640018, #16030a);
+  text-shadow: 0 0 5px #ff002f, 0 0 12px #ff002f;
+  box-shadow: 0 0 8px #ff002f, inset 0 0 8px rgba(255,0,45,.4);
+}
+
+/* =========================================================
+   NUEVO PREMIUM: NARUTO KYŪBI
+   ========================================================= */
+
+.marcos-naruto_kyubi .marcos-effect-one {
+  inset: 4%;
+  border: 3px solid #ff9b24;
+  box-shadow: 0 0 9px #ff7200, 0 0 24px rgba(255,115,0,.85), inset 0 0 15px rgba(255,150,0,.65);
+  animation: marcoKyubiPulse 1.1s ease-in-out infinite;
+}
+
+.marcos-naruto_kyubi .marcos-effect-two {
+  inset: -5%;
+  border: 2px dashed #ffe09a;
+  filter: drop-shadow(0 0 7px #ff8c00);
+  animation: marcoSpin 6s linear infinite;
+}
+
+.marcos-naruto_kyubi .marcos-effect-three {
+  inset: 12%;
+  border: 2px solid rgba(255,175,55,.85);
+  box-shadow: inset 0 0 10px rgba(255,120,0,.45);
+  animation: marcoSpinReverse 4s linear infinite;
+}
+
+.marcos-naruto_kyubi .marcos-orbit {
+  inset: -9%;
+  border: 3px solid transparent;
+  border-top-color: #fff0b5;
+  border-right-color: #ff7900;
+  border-bottom-color: #ffcf50;
+  filter: drop-shadow(0 0 8px #ff8c00);
+  animation: marcoSpin 2.5s linear infinite;
+}
+
+.marcos-decoration-naruto_kyubi .marcos-decoration-item {
+  font-size: calc(var(--avatar-size) * .17);
+  filter: drop-shadow(0 0 6px #ff7b00);
+  animation: marcoKyubiFloat 1.8s ease-in-out infinite;
+}
+
+.marcos-decoration-naruto_kyubi .item-1 {
+  top: 1%;
+  left: 41%;
+}
+
+.marcos-decoration-naruto_kyubi .item-2 {
+  top: 39%;
+  right: 0;
+  animation-delay: -.45s;
+}
+
+.marcos-decoration-naruto_kyubi .item-3 {
+  bottom: 1%;
+  left: 41%;
+  animation-delay: -.9s;
+}
+
+.marcos-decoration-naruto_kyubi .item-4 {
+  top: 39%;
+  left: 0;
+  animation-delay: -1.35s;
+}
+
+.marcos-naruto_kyubi::before {
+  content: "";
+  position: absolute;
+  inset: -8%;
+  z-index: 4;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0deg, #fff0b5 10deg, transparent 19deg, transparent 65deg, #ff8c00 76deg, transparent 86deg, transparent 155deg, #ffcf50 166deg, transparent 177deg, transparent 245deg, #ff8c00 256deg, transparent 267deg);
+  mask: radial-gradient(circle, transparent 65%, #000 68%, #000 72%, transparent 76%);
+  -webkit-mask: radial-gradient(circle, transparent 65%, #000 68%, #000 72%, transparent 76%);
+  filter: drop-shadow(0 0 7px #ff8c00);
+  animation: marcoSpin 3.5s linear infinite;
+}
+
+.marcos-kyubi-brand {
+  color: #fff1c0;
+  border-color: rgba(255,205,100,.9);
+  background: linear-gradient(180deg, #a94700, #401500);
+  text-shadow: 0 0 5px #ff8c00, 0 0 12px #ff8c00;
+  box-shadow: 0 0 8px #ff8c00, inset 0 0 8px rgba(255,150,0,.4);
+}
+
+/* ETIQUETAS PREMIUM */
+
+.marcos-card-premium {
+  border-color: rgba(255, 150, 45, .35);
+  background: linear-gradient(135deg, rgba(120, 45, 10, .14), rgba(0, 0, 0, .2));
+}
+
+.marcos-card-premium .marcos-card-category {
+  color: #ffb45b;
+  text-shadow: 0 0 8px rgba(255,130,20,.35);
+}
+
+.marcos-card-premium.marcos-card-locked {
+  border-color: rgba(255, 160, 50, .32);
+}
+
+.marcos-card-premium .marcos-locked-label {
+  color: #ffd18a;
+  background: rgba(110, 48, 8, .55);
+  border-color: rgba(255, 175, 75, .5);
+}
+
+/* ANIMACIONES GENERALES */
 
 @keyframes marcosFadeIn {
   from { opacity: 0; }
@@ -1686,14 +1816,8 @@ const MARCOS_CSS = `
 }
 
 @keyframes marcosModalIn {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0; transform: translateY(12px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes marcoSpin {
@@ -1707,63 +1831,29 @@ const MARCOS_CSS = `
 }
 
 @keyframes marcoElectricoPulse {
-  0%, 100% {
-    opacity: .7;
-    filter: brightness(.9);
-  }
-  50% {
-    opacity: 1;
-    filter: brightness(1.7);
-  }
+  0%, 100% { opacity: .7; filter: brightness(.9); }
+  50% { opacity: 1; filter: brightness(1.7); }
 }
 
 @keyframes marcoFirePulse {
-  from {
-    opacity: .7;
-    filter: brightness(1);
-  }
-  to {
-    opacity: 1;
-    filter: brightness(1.65);
-  }
+  from { opacity: .7; filter: brightness(1); }
+  to { opacity: 1; filter: brightness(1.65); }
 }
 
 @keyframes marcoNebulaPulse {
-  0%, 100% {
-    opacity: .7;
-    filter: hue-rotate(0deg) brightness(1);
-  }
-  50% {
-    opacity: 1;
-    filter: hue-rotate(25deg) brightness(1.5);
-  }
+  0%, 100% { opacity: .7; filter: hue-rotate(0deg) brightness(1); }
+  50% { opacity: 1; filter: hue-rotate(25deg) brightness(1.5); }
 }
 
 @keyframes marcoIcePulse {
-  0%, 100% {
-    opacity: .7;
-    filter: brightness(1);
-  }
-  50% {
-    opacity: 1;
-    filter: brightness(1.7);
-  }
+  0%, 100% { opacity: .7; filter: brightness(1); }
+  50% { opacity: 1; filter: brightness(1.7); }
 }
 
 @keyframes marcoElitePulse {
-  0%, 100% {
-    opacity: .75;
-    filter: brightness(1);
-  }
-  50% {
-    opacity: 1;
-    filter: brightness(1.55);
-  }
+  0%, 100% { opacity: .75; filter: brightness(1); }
+  50% { opacity: 1; filter: brightness(1.55); }
 }
-
-/* =========================================================
-   ANIMACIONES DE LOS NUEVOS MARCOS
-   ========================================================= */
 
 @keyframes marcoSkullPulse {
   0%, 100% {
@@ -1779,172 +1869,104 @@ const MARCOS_CSS = `
 }
 
 @keyframes marcoSkullFloat {
-  0%, 100% {
-    transform: translateY(0) rotate(-8deg) scale(.95);
-  }
-  50% {
-    transform: translateY(-4px) rotate(8deg) scale(1.12);
-  }
+  0%, 100% { transform: translateY(0) rotate(-8deg) scale(.95); }
+  50% { transform: translateY(-4px) rotate(8deg) scale(1.12); }
 }
 
 @keyframes marcoRosePulse {
-  0%, 100% {
-    opacity: .7;
-    filter: brightness(.9);
-  }
-  50% {
-    opacity: 1;
-    filter: brightness(1.65);
-  }
+  0%, 100% { opacity: .7; filter: brightness(.9); }
+  50% { opacity: 1; filter: brightness(1.65); }
 }
 
 @keyframes marcoRoseSway {
-  0%, 100% {
-    transform: rotate(-12deg) scale(.92);
-  }
-  50% {
-    transform: rotate(12deg) scale(1.13);
-  }
+  0%, 100% { transform: rotate(-12deg) scale(.92); }
+  50% { transform: rotate(12deg) scale(1.13); }
 }
 
 @keyframes marcoPetalOne {
-  0% {
-    transform: translate(0, 0) rotate(0deg);
-    opacity: .9;
-  }
-  50% {
-    transform: translate(8px, 13px) rotate(160deg);
-    opacity: .55;
-  }
-  100% {
-    transform: translate(0, 0) rotate(360deg);
-    opacity: .9;
-  }
+  0% { transform: translate(0, 0) rotate(0deg); opacity: .9; }
+  50% { transform: translate(8px, 13px) rotate(160deg); opacity: .55; }
+  100% { transform: translate(0, 0) rotate(360deg); opacity: .9; }
 }
 
 @keyframes marcoPetalTwo {
-  0% {
-    transform: translate(0, 0) rotate(0deg);
-    opacity: .8;
-  }
-  50% {
-    transform: translate(-10px, -12px) rotate(-170deg);
-    opacity: .5;
-  }
-  100% {
-    transform: translate(0, 0) rotate(-360deg);
-    opacity: .8;
-  }
+  0% { transform: translate(0, 0) rotate(0deg); opacity: .8; }
+  50% { transform: translate(-10px, -12px) rotate(-170deg); opacity: .5; }
+  100% { transform: translate(0, 0) rotate(-360deg); opacity: .8; }
 }
 
 @keyframes marcoLSAPulse {
-  0%, 100% {
-    opacity: .65;
-    filter: brightness(.9);
-  }
-  50% {
-    opacity: 1;
-    filter: brightness(2);
-  }
+  0%, 100% { opacity: .65; filter: brightness(.9); }
+  50% { opacity: 1; filter: brightness(2); }
 }
 
 @keyframes marcoLSALightning {
-  0% {
-    transform: rotate(0deg);
-    opacity: .65;
-  }
-  35% {
-    opacity: 1;
-  }
-  70% {
-    opacity: .75;
-  }
-  100% {
-    transform: rotate(360deg);
-    opacity: 1;
-  }
+  0% { transform: rotate(0deg); opacity: .65; }
+  35% { opacity: 1; }
+  70% { opacity: .75; }
+  100% { transform: rotate(360deg); opacity: 1; }
 }
 
 @keyframes marcoLSABrand {
-  0%, 100% {
-    filter: brightness(.9);
-    transform: translateX(-50%) scale(1);
-  }
-  50% {
-    filter: brightness(1.7);
-    transform: translateX(-50%) scale(1.08);
-  }
+  0%, 100% { filter: brightness(.9); transform: translateX(-50%) scale(1); }
+  50% { filter: brightness(1.7); transform: translateX(-50%) scale(1.08); }
 }
 
-/* =========================================================
-   ANIMACIÓN DEL MONITO BAILANDO
-   ========================================================= */
+/* ANIMACIONES PREMIUM */
+
+@keyframes marcoSharinganPulse {
+  0%, 100% { opacity: .7; filter: brightness(.85); }
+  50% { opacity: 1; filter: brightness(1.8); }
+}
+
+@keyframes marcoSharinganFloat {
+  0%, 100% { transform: translateY(0) rotate(-12deg) scale(.9); }
+  50% { transform: translateY(-4px) rotate(12deg) scale(1.15); }
+}
+
+@keyframes marcoKyubiPulse {
+  0%, 100% { opacity: .72; filter: brightness(.9); }
+  50% { opacity: 1; filter: brightness(1.8); }
+}
+
+@keyframes marcoKyubiFloat {
+  0%, 100% { transform: translateY(0) rotate(-10deg) scale(.9); }
+  50% { transform: translateY(-5px) rotate(10deg) scale(1.15); }
+}
+
+/* MONITO BAILANDO */
 
 @keyframes marcoMonkeyDance {
-  0%, 100% {
-    transform: rotate(-13deg) translateY(0) scale(1);
-  }
-  25% {
-    transform: rotate(13deg) translateY(-5px) scale(1.06);
-  }
-  50% {
-    transform: rotate(-13deg) translateY(0) scale(.96);
-  }
-  75% {
-    transform: rotate(13deg) translateY(-5px) scale(1.06);
-  }
+  0%, 100% { transform: rotate(-13deg) translateY(0) scale(1); }
+  25% { transform: rotate(13deg) translateY(-5px) scale(1.06); }
+  50% { transform: rotate(-13deg) translateY(0) scale(.96); }
+  75% { transform: rotate(13deg) translateY(-5px) scale(1.06); }
 }
 
 @keyframes marcoMonkeyGlow {
-  0%, 100% {
-    transform: scale(.88);
-    opacity: .55;
-  }
-  50% {
-    transform: scale(1.12);
-    opacity: 1;
-  }
+  0%, 100% { transform: scale(.88); opacity: .55; }
+  50% { transform: scale(1.12); opacity: 1; }
 }
 
 @keyframes marcoMonkeyNotes {
-  0%, 100% {
-    transform: translateY(5px) rotate(-10deg) scale(.8);
-    opacity: .45;
-  }
-  50% {
-    transform: translateY(-9px) rotate(12deg) scale(1.2);
-    opacity: 1;
-  }
+  0%, 100% { transform: translateY(5px) rotate(-10deg) scale(.8); opacity: .45; }
+  50% { transform: translateY(-9px) rotate(12deg) scale(1.2); opacity: 1; }
 }
 
 @keyframes marcoCoinBounce {
-  0%, 100% {
-    transform: translateY(0) rotate(-8deg);
-  }
-  50% {
-    transform: translateY(-4px) rotate(8deg);
-  }
+  0%, 100% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-4px) rotate(8deg); }
 }
 
 @keyframes marcosLockedIn {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(.92);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0; transform: translateY(18px) scale(.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* =========================================================
-   RESPONSIVE
-   ========================================================= */
+/* RESPONSIVE */
 
 @media (max-width: 480px) {
-  .marcos-overlay {
-    padding: 8px;
-  }
+  .marcos-overlay { padding: 8px; }
 
   .marcos-modal {
     padding: 14px;
@@ -1952,13 +1974,8 @@ const MARCOS_CSS = `
     max-height: calc(100dvh - 16px);
   }
 
-  .marcos-title {
-    font-size: 18px;
-  }
-
-  .marcos-grid {
-    gap: 7px;
-  }
+  .marcos-title { font-size: 18px; }
+  .marcos-grid { gap: 7px; }
 
   .marcos-card {
     gap: 6px;
@@ -1970,31 +1987,22 @@ const MARCOS_CSS = `
     height: 68px;
   }
 
-  .marcos-card-info {
-    padding-right: 7px;
-  }
-
-  .marcos-card-name {
-    font-size: 10px;
-  }
+  .marcos-card-info { padding-right: 7px; }
+  .marcos-card-name { font-size: 10px; }
 
   .marcos-footer {
     align-items: flex-start;
     flex-direction: column;
   }
 
-  .marcos-footer-hint {
-    text-align: left;
-  }
+  .marcos-footer-hint { text-align: left; }
 
   .marcos-locked-modal {
     max-width: 340px;
     padding: 23px 17px 16px;
   }
 
-  .marcos-locked-title {
-    font-size: 17px;
-  }
+  .marcos-locked-title { font-size: 17px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2008,6 +2016,8 @@ const MARCOS_CSS = `
   .marcos-electrico_lsa::after,
   .marcos-rosas_rojas::before,
   .marcos-rosas_rojas::after,
+  .marcos-sharingan_sasuke::before,
+  .marcos-naruto_kyubi::before,
   .marcos-monkey-emoji,
   .marcos-monkey-glow,
   .marcos-monkey-note,
