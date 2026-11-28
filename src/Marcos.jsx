@@ -46,7 +46,6 @@ export const MARCOS_DISPONIBLES = [
 
 /* =========================================================
    COMPONENTE VISUAL DEL AVATAR CON MARCO
-   Se podrá utilizar posteriormente en Actividadperfil.jsx.
    ========================================================= */
 
 export function MarcoAvatar({
@@ -57,13 +56,22 @@ export function MarcoAvatar({
 }) {
   const inicial = playerName?.trim()?.charAt(0)?.toUpperCase() || "J";
 
+  const avatarSize = Math.max(1, Number(size) || 126);
+
   return (
     <div
       className={`marcos-avatar marcos-${frameId}`}
       style={{
-        width: size,
-        height: size,
-        "--avatar-size": `${size}px`,
+        position: "relative",
+        width: `${avatarSize}px`,
+        height: `${avatarSize}px`,
+        minWidth: `${avatarSize}px`,
+        maxWidth: `${avatarSize}px`,
+        minHeight: `${avatarSize}px`,
+        maxHeight: `${avatarSize}px`,
+        flex: `0 0 ${avatarSize}px`,
+        boxSizing: "border-box",
+        "--avatar-size": `${avatarSize}px`,
       }}
     >
       {frameId !== "ninguno" && (
@@ -75,21 +83,77 @@ export function MarcoAvatar({
         </>
       )}
 
-      <div className="marcos-avatar-photo">
+      <div
+        className="marcos-avatar-photo"
+        style={{
+          position: "absolute",
+          width: "62%",
+          height: "62%",
+          minWidth: 0,
+          minHeight: 0,
+          maxWidth: "62%",
+          maxHeight: "62%",
+          left: "19%",
+          top: "19%",
+          boxSizing: "border-box",
+          borderRadius: "50%",
+          overflow: "hidden",
+          isolation: "isolate",
+          zIndex: 5,
+        }}
+      >
         {photoUrl ? (
           <img
             src={photoUrl}
             alt={`Avatar de ${playerName}`}
+            draggable="false"
             onError={(event) => {
               event.currentTarget.style.display = "none";
-              event.currentTarget.nextSibling.style.display = "flex";
+
+              const fallback = event.currentTarget.nextSibling;
+
+              if (fallback) {
+                fallback.style.display = "flex";
+              }
+            }}
+            style={{
+              position: "absolute",
+              inset: 0,
+              display: "block",
+              width: "100%",
+              height: "100%",
+              minWidth: 0,
+              minHeight: 0,
+              maxWidth: "100%",
+              maxHeight: "100%",
+              objectFit: "cover",
+              objectPosition: "center",
+              borderRadius: "50%",
+              margin: 0,
+              padding: 0,
+              boxSizing: "border-box",
             }}
           />
         ) : null}
 
         <div
           className="marcos-avatar-fallback"
-          style={{ display: photoUrl ? "none" : "flex" }}
+          style={{
+            position: "absolute",
+            inset: 0,
+            display: photoUrl ? "none" : "flex",
+            width: "100%",
+            height: "100%",
+            alignItems: "center",
+            justifyContent: "center",
+            overflow: "hidden",
+            borderRadius: "50%",
+            boxSizing: "border-box",
+            color: "#fff",
+            fontSize: `calc(var(--avatar-size) * .28)`,
+            fontWeight: 1000,
+            background: "linear-gradient(145deg, #263b50, #101923)",
+          }}
         >
           {inicial}
         </div>
@@ -163,8 +227,6 @@ export default function Marcos({
           aria-modal="true"
           aria-label="Catálogo de marcos"
         >
-          {/* ENCABEZADO */}
-
           <div className="marcos-header">
             <div>
               <div className="marcos-overline">
@@ -190,8 +252,6 @@ export default function Marcos({
             </button>
           </div>
 
-          {/* VISTA PREVIA */}
-
           <div className="marcos-preview">
             <div className="marcos-preview-label">
               VISTA PREVIA
@@ -212,8 +272,6 @@ export default function Marcos({
               {selectedData.descripcion}
             </div>
           </div>
-
-          {/* LISTA DE MARCOS */}
 
           <div className="marcos-section-heading">
             <span>ELIGE TU MARCO</span>
@@ -261,8 +319,6 @@ export default function Marcos({
               );
             })}
           </div>
-
-          {/* PIE DEL CATÁLOGO */}
 
           <div className="marcos-footer">
             <div className="marcos-selected-info">
@@ -582,7 +638,6 @@ const MARCOS_CSS = `
    ========================================================= */
 
 .marcos-avatar {
-  --avatar-size: 126px;
   position: relative;
   flex-shrink: 0;
   display: flex;
@@ -590,33 +645,50 @@ const MARCOS_CSS = `
   justify-content: center;
   isolation: isolate;
   overflow: visible;
+  box-sizing: border-box;
 }
 
 .marcos-avatar-photo {
-  position: relative;
+  position: absolute;
   z-index: 5;
   width: 62%;
   height: 62%;
+  left: 19%;
+  top: 19%;
   border-radius: 50%;
   overflow: hidden;
   background: #101923;
   border: 2px solid rgba(255,255,255,.20);
   box-shadow: 0 0 0 3px rgba(0,0,0,.75);
+  box-sizing: border-box;
 }
 
 .marcos-avatar-photo img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   display: block;
   object-fit: cover;
+  object-position: center;
   border-radius: 50%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 .marcos-avatar-fallback {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  box-sizing: border-box;
   color: #fff;
   font-size: calc(var(--avatar-size) * .28);
   font-weight: 1000;
