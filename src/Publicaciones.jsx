@@ -175,6 +175,7 @@ function PublicacionInteracciones({
 }) {
   const [reacciones, setReacciones] = useState([]);
   const [comentarios, setComentarios] = useState([]);
+  const [perfilesComentarios, setPerfilesComentarios] = useState({});
   const [textoComentario, setTextoComentario] = useState("");
   const [enviandoComentario, setEnviandoComentario] = useState(false);
   const [reaccionando, setReaccionando] = useState(false);
@@ -184,6 +185,10 @@ function PublicacionInteracciones({
   const [mostrarComentarios, setMostrarComentarios] = useState(false);
 
   const comentarioRef = useRef(null);
+
+  // =========================================
+  // ESCUCHAR REACCIONES
+  // =========================================
 
   useEffect(() => {
     if (!usuario || !publicacion?.id) {
@@ -216,6 +221,10 @@ function PublicacionInteracciones({
 
     return () => unsubscribe();
   }, [usuario, publicacion.id]);
+
+  // =========================================
+  // ESCUCHAR COMENTARIOS
+  // =========================================
 
   useEffect(() => {
     if (!usuario || !publicacion?.id) {
@@ -253,6 +262,74 @@ function PublicacionInteracciones({
 
     return () => unsubscribe();
   }, [usuario, publicacion.id]);
+
+  // =========================================
+  // ESCUCHAR PERFILES DE QUIENES COMENTAN
+  // =========================================
+
+  const uidsComentarios = [
+    ...new Set(
+      comentarios
+        .map((comentario) => comentario.uid)
+        .filter(Boolean)
+    )
+  ].sort().join("|");
+
+  useEffect(() => {
+    if (!uidsComentarios) {
+      setPerfilesComentarios({});
+      return;
+    }
+
+    let activo = true;
+    const escuchas = new Map();
+    const uids = uidsComentarios.split("|");
+
+    uids.forEach((uid) => {
+      const perfilRef = doc(db, "perfiles_publicos", uid);
+
+      const unsubscribe = onSnapshot(
+        perfilRef,
+        (snapshot) => {
+          if (!activo) return;
+
+          setPerfilesComentarios((anteriores) => {
+            const nuevos = { ...anteriores };
+
+            if (snapshot.exists()) {
+              nuevos[uid] = {
+                ...snapshot.data(),
+                uid
+              };
+            } else {
+              delete nuevos[uid];
+            }
+
+            return nuevos;
+          });
+        },
+        (error) => {
+          console.warn(
+            "Error al escuchar el perfil del comentarista:",
+            uid,
+            error
+          );
+        }
+      );
+
+      escuchas.set(uid, unsubscribe);
+    });
+
+    return () => {
+      activo = false;
+
+      escuchas.forEach((unsubscribe) => {
+        unsubscribe();
+      });
+
+      escuchas.clear();
+    };
+  }, [uidsComentarios]);
 
   const miReaccion = reacciones.find(
     (reaccion) => reaccion.uid === usuario?.uid
@@ -564,13 +641,21 @@ function PublicacionInteracciones({
                 const esAutor = comentario.uid === usuario?.uid;
                 const puedeEliminarComentario = Boolean(esAutor || esAdmin);
 
+                const perfilComentario =
+                  perfilesComentarios[comentario.uid] || null;
+
                 return (
                   <article
                     key={comentario.id}
                     className="publicacion-comentario"
                   >
                     <div className="publicacion-comentario-avatar">
-                      {obtenerIniciales(comentario.nombre || "JUGADOR")}
+                      <MarcoAvatar
+                        frameId={perfilComentario?.marcoPerfil || "ninguno"}
+                        photoUrl={perfilComentario?.fotoPerfil || ""}
+                        playerName={comentario.nombre || "JUGADOR"}
+                        size={48}
+                      />
                     </div>
 
                     <div className="publicacion-comentario-contenido">
@@ -804,7 +889,6 @@ export default function Publicaciones() {
   const [errorAccion, setErrorAccion] = useState("");
   const [imagenAmpliada, setImagenAmpliada] = useState(null);
 
-  // EL COMPOSER COMIENZA CERRADO
   const [composerAbierto, setComposerAbierto] = useState(false);
 
   const archivoRef = useRef(null);
@@ -930,8 +1014,6 @@ export default function Publicaciones() {
 
     let componenteActivo = true;
 
-    // Guardamos una suscripción independiente por cada jugador.
-    // Así podemos escuchar cambios de marco sin recargar el feed.
     const perfilesEscuchados = new Map();
 
     setCargando(true);
@@ -968,8 +1050,6 @@ export default function Publicaciones() {
 
         const uidsActuales = new Set(uids);
 
-        // Retirar la escucha de jugadores que ya no tienen
-        // publicaciones dentro del feed actual.
         for (const [uid, unsubscribePerfil] of perfilesEscuchados) {
           if (!uidsActuales.has(uid)) {
             unsubscribePerfil();
@@ -983,7 +1063,6 @@ export default function Publicaciones() {
           }
         }
 
-        // Crear una escucha en tiempo real para cada perfil.
         uids.forEach((uid) => {
           if (perfilesEscuchados.has(uid)) return;
 
@@ -1046,8 +1125,6 @@ export default function Publicaciones() {
 
       unsubscribePublicaciones();
 
-      // Desconectar todas las escuchas de perfiles al salir
-      // del componente o cambiar de sesión.
       perfilesEscuchados.forEach((unsubscribePerfil) => {
         unsubscribePerfil();
       });
@@ -1251,8 +1328,6 @@ export default function Publicaciones() {
     <main className="publicaciones-page">
       {usuario && jugadorAsignado && (
         <section className="publicaciones-composer">
-
-          {/* BARRA DESPLEGABLE */}
           <button
             type="button"
             className="publicaciones-composer-toggle"
@@ -1291,10 +1366,8 @@ export default function Publicaciones() {
             </span>
           </button>
 
-          {/* CONTENIDO DESPLEGABLE */}
           {composerAbierto && (
             <div className="publicaciones-composer-contenido">
-
               <div className="publicaciones-composer-header">
                 <div className="publicaciones-composer-icon">
                   <span>▶</span>
@@ -1510,8 +1583,6 @@ export default function Publicaciones() {
         LIGA4VS4 OFICIAL
         <span>UNA LIGA. UNA COMUNIDAD.</span>
       </footer>
-
-      {/* VISOR DE IMAGEN A PANTALLA COMPLETA */}
 
       {imagenAmpliada && (
         <div
