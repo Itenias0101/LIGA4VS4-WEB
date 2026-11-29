@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 
 /* =========================================================
@@ -74,7 +73,21 @@ export const MARCOS_DISPONIBLES = [
     categoria: "Premium",
     premium: true,
   },
+  {
+    id: "naruto_kyubi_imagen",
+    nombre: "Naruto · Kurama Chibi",
+    descripcion: "Kurama rodeando el avatar y Naruto en modo Kyūbi.",
+    categoria: "Premium",
+    premium: true,
+  },
 ];
+
+/* =========================================================
+   IMAGEN ORIGINAL DEL MARCO NARUTO KURAMA
+   ========================================================= */
+
+const NARUTO_KURAMA_FRAME_IMAGE =
+  "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhfHnecf6I-841WM11mYOT5ttVlUcCAQ6mY_bhde3ke55QwrMtP2Cuh__s5dtJE6j0cLlQcv56v-8tX3o78ATGbPm8r9CGXadMflbgO1-a6723qI7GVoC2H_EmJKFupTWj0HKb_76FUb8DTMM04dGtL_ot2qZOVBEdCDHljBV1AZxQFMql8oSZpSRza6bw/s887/1000144224.png";
 
 /* =========================================================
    MARCOS BLOQUEADOS / EXCLUSIVOS
@@ -87,6 +100,7 @@ const MARCOS_BLOQUEADOS = new Set([
   "electrico_lsa",
   "sharingan_sasuke",
   "naruto_kyubi",
+  "naruto_kyubi_imagen",
 ]);
 
 /* =========================================================
@@ -136,14 +150,15 @@ export function MarcoAvatar({
         "--avatar-size": `${avatarSize}px`,
       }}
     >
-      {frameId !== "ninguno" && (
-        <>
-          <div className="marcos-effect marcos-effect-one" />
-          <div className="marcos-effect marcos-effect-two" />
-          <div className="marcos-effect marcos-effect-three" />
-          <div className="marcos-orbit" />
-        </>
-      )}
+      {frameId !== "ninguno" &&
+        frameId !== "naruto_kyubi_imagen" && (
+          <>
+            <div className="marcos-effect marcos-effect-one" />
+            <div className="marcos-effect marcos-effect-two" />
+            <div className="marcos-effect marcos-effect-three" />
+            <div className="marcos-orbit" />
+          </>
+        )}
 
       {decoraciones[frameId] && (
         <div className={`marcos-decoration marcos-decoration-${frameId}`}>
@@ -247,6 +262,33 @@ export function MarcoAvatar({
           {inicial}
         </div>
       </div>
+
+      {/* IMAGEN ORIGINAL DEL MARCO NARUTO KURAMA */}
+      {frameId === "naruto_kyubi_imagen" && (
+        <img
+          src={NARUTO_KURAMA_FRAME_IMAGE}
+          alt="Marco Naruto y Kurama"
+          draggable="false"
+          loading="eager"
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            minWidth: 0,
+            minHeight: 0,
+            maxWidth: "100%",
+            maxHeight: "100%",
+            objectFit: "contain",
+            objectPosition: "center",
+            display: "block",
+            zIndex: 7,
+            pointerEvents: "none",
+            userSelect: "none",
+            WebkitUserDrag: "none",
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -1701,7 +1743,7 @@ const MARCOS_CSS = `
 }
 
 /* =========================================================
-   NUEVO PREMIUM: NARUTO KYŪBI
+   PREMIUM ANTERIOR: NARUTO KYŪBI
    ========================================================= */
 
 .marcos-naruto_kyubi .marcos-effect-one {
