@@ -1,0 +1,92 @@
+
+.liga-regresar {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 99999;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  min-height: 43px;
+  padding: 6px 15px 6px 7px;
+
+  color: #ffffff;
+  background: linear-gradient(135deg, #101b2c, #080d17);
+
+  border: 1px solid rgba(36, 166, 255, 0.85);
+  border-radius: 9px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 0 8px rgba(0, 153, 255, 0.22),
+    inset 0 0 10px rgba(0, 153, 255, 0.08);
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.liga-regresar:hover {
+  background: linear-gradient(135deg, #123252, #091526);
+  border-color: #42c8ff;
+
+  box-shadow:
+    0 0 12px rgba(0, 174, 255, 0.45),
+    inset 0 0 12px rgba(0, 153, 255, 0.13);
+
+  transform: translateY(-1px);
+}
+
+.liga-regresar:active {
+  transform: scale(0.96);
+}
+
+.liga-regresar-icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 29px;
+  height: 29px;
+
+  color: #42c8ff;
+  background: rgba(0, 145, 255, 0.13);
+
+  border: 1px solid rgba(66, 200, 255, 0.35);
+  border-radius: 6px;
+}
+
+.liga-regresar-icono svg {
+  width: 18px;
+  height: 18px;
+}
+
+.liga-regresar-texto {
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .liga-regresar {
+    top: 10px;
+    left: 10px;
+    min-height: 40px;
+    padding-right: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liga-regresar {
+    transition: none;
+  }
+}
