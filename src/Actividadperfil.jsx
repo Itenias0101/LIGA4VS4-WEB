@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import {
   collection,
@@ -306,6 +305,57 @@ export default function useActividadPerfil({
       setPlayerPhotoLoading(false);
     }
   };
+
+  // =========================================
+  // SINCRONIZACIÓN EN TIEMPO REAL DEL PERFIL
+  // =========================================
+
+  useEffect(() => {
+    const profileUid = selectedPlayerProfile?.uid;
+
+    if (!profileUid) return;
+
+    const profileRef = doc(db, "perfiles_publicos", profileUid);
+
+    const unsubscribe = onSnapshot(
+      profileRef,
+      (snapshot) => {
+        if (!snapshot.exists()) return;
+
+        const profile = snapshot.data();
+        const photo = String(profile.fotoPerfil || "").trim();
+
+        const updatedProfile = {
+          uid: profileUid,
+          nick: String(profile.nick || ""),
+          equipo: String(profile.equipo || ""),
+          biografia: String(profile.biografia || ""),
+          fotoPerfil: photo.startsWith("https://") ? photo : "",
+          gradientePerfil: String(profile.gradientePerfil || ""),
+          marcoPerfil: String(profile.marcoPerfil || "ninguno")
+        };
+
+        setSelectedPlayerProfile((previous) => {
+          if (previous?.uid !== profileUid) return previous;
+
+          return {
+            ...previous,
+            ...updatedProfile
+          };
+        });
+
+        setSelectedPlayerPhoto(updatedProfile.fotoPerfil);
+      },
+      (firebaseError) => {
+        console.error(
+          "Error escuchando los cambios del perfil público:",
+          firebaseError
+        );
+      }
+    );
+
+    return () => unsubscribe();
+  }, [db, selectedPlayerProfile?.uid]);
 
   const openPlayerProfile = () => {
     if (!selectedPlayerProfile) {
@@ -2843,7 +2893,6 @@ export default function useActividadPerfil({
     closePlayerMenu,
     openPlayerMenu,
     openPlayerStats,
-    openPlayerPosts,
     closePlayerView,
     toggleBiographyLike,
 
