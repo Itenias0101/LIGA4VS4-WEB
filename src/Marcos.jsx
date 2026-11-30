@@ -287,6 +287,8 @@ export function MarcoAvatar({
             pointerEvents: "none",
             userSelect: "none",
             WebkitUserDrag: "none",
+            
+                navidad: ["🎅", "🎄", "🦌", "🎁", "🔔", "❄️", "⭐", "❄️"],
           }}
         />
       )}
@@ -2384,6 +2386,244 @@ const MARCOS_CSS = `
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+/* =========================================================
+   🎄 MARCO NAVIDEÑO ANIMADO
+   ========================================================= */
+
+.marcos-navidad .marcos-effect-one {
+  inset: 3%;
+  border: 4px solid #e32636;
+  box-shadow:
+    0 0 7px #ff2638,
+    0 0 15px #ff2638,
+    0 0 25px rgba(255, 30, 50, .75),
+    inset 0 0 10px rgba(255, 30, 50, .45);
+  animation: marcoNavidadRojo 1.8s ease-in-out infinite;
+}
+
+.marcos-navidad .marcos-effect-two {
+  inset: -3%;
+  border: 3px dashed #f5d77b;
+  filter: drop-shadow(0 0 5px #ffd45c);
+  animation: marcoSpin 12s linear infinite;
+}
+
+.marcos-navidad .marcos-effect-three {
+  inset: 10%;
+  border: 2px solid rgba(30, 180, 85, .9);
+  box-shadow: 0 0 10px rgba(30, 220, 100, .6);
+  animation: marcoSpinReverse 9s linear infinite;
+}
+
+.marcos-navidad .marcos-orbit {
+  inset: -8%;
+  border: 3px solid transparent;
+  border-top-color: #fff0b5;
+  border-right-color: #e32636;
+  border-bottom-color: #28bd65;
+  border-left-color: #ffd45c;
+  filter: drop-shadow(0 0 7px #ffcf55);
+  animation: marcoSpin 5s linear infinite;
+}
+
+/* Personajes y adornos */
+
+.marcos-decoration-navidad .marcos-decoration-item {
+  position: absolute;
+  z-index: 8;
+  display: block;
+  font-size: calc(var(--avatar-size) * .19);
+  line-height: 1;
+  filter: drop-shadow(0 0 5px rgba(255, 210, 80, .85));
+  animation: marcoNavidadFloat 2.4s ease-in-out infinite;
+}
+
+/* Papá Noel */
+.marcos-decoration-navidad .item-1 {
+  top: 0%;
+  left: 17%;
+  animation-delay: -.2s;
+}
+
+/* Árbol */
+.marcos-decoration-navidad .item-2 {
+  top: 22%;
+  left: -1%;
+  animation-delay: -.6s;
+}
+
+/* Reno */
+.marcos-decoration-navidad .item-3 {
+  right: -1%;
+  bottom: 18%;
+  animation-delay: -1s;
+}
+
+/* Regalo */
+.marcos-decoration-navidad .item-4 {
+  bottom: 0%;
+  left: 17%;
+  animation-delay: -1.4s;
+}
+
+/* Campana */
+.marcos-decoration-navidad .item-5 {
+  top: 0%;
+  right: 17%;
+  animation: marcoNavidadBell 2s ease-in-out infinite;
+}
+
+/* Copos */
+.marcos-decoration-navidad .item-6 {
+  top: 45%;
+  left: -2%;
+  animation: marcoNavidadSnow 3s linear infinite;
+}
+
+.marcos-decoration-navidad .item-7 {
+  top: 45%;
+  right: -2%;
+  animation: marcoNavidadSparkle 1.5s ease-in-out infinite;
+}
+
+.marcos-decoration-navidad .item-8 {
+  bottom: 0%;
+  right: 17%;
+  animation: marcoNavidadSnow 3.5s linear infinite;
+}
+
+/* Brillo exterior */
+
+.marcos-navidad::before {
+  content: "";
+  position: absolute;
+  inset: -9%;
+  z-index: 4;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    #fff4bd 12deg,
+    transparent 24deg,
+    transparent 70deg,
+    #ff3348 82deg,
+    transparent 94deg,
+    transparent 160deg,
+    #4dff91 172deg,
+    transparent 184deg,
+    transparent 250deg,
+    #ffd45c 262deg,
+    transparent 274deg
+  );
+  mask: radial-gradient(
+    circle,
+    transparent 65%,
+    #000 68%,
+    #000 72%,
+    transparent 76%
+  );
+  -webkit-mask: radial-gradient(
+    circle,
+    transparent 65%,
+    #000 68%,
+    #000 72%,
+    transparent 76%
+  );
+  filter: drop-shadow(0 0 6px #ffd45c);
+  animation: marcoSpin 7s linear infinite;
+}
+
+/* Luces navideñas */
+
+.marcos-navidad::after {
+  content: "";
+  position: absolute;
+  inset: 1%;
+  z-index: 4;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 2px dotted rgba(255, 235, 170, .9);
+  box-shadow:
+    0 0 7px #ffe28a,
+    inset 0 0 7px rgba(255, 220, 100, .4);
+  animation: marcoNavidadLights 1.3s ease-in-out infinite alternate;
+}
+
+/* Animaciones */
+
+@keyframes marcoNavidadRojo {
+  0%, 100% {
+    filter: brightness(1);
+    box-shadow:
+      0 0 7px #ff2638,
+      0 0 15px #ff2638,
+      inset 0 0 10px rgba(255, 30, 50, .45);
+  }
+  50% {
+    filter: brightness(1.7);
+    box-shadow:
+      0 0 12px #ff5968,
+      0 0 27px #ff2638,
+      0 0 38px rgba(255, 30, 50, .65),
+      inset 0 0 15px rgba(255, 30, 50, .7);
+  }
+}
+
+@keyframes marcoNavidadFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(-8deg) scale(.95);
+  }
+  50% {
+    transform: translateY(-5px) rotate(8deg) scale(1.12);
+  }
+}
+
+@keyframes marcoNavidadBell {
+  0%, 100% { transform: rotate(-13deg); }
+  25% { transform: rotate(13deg); }
+  50% { transform: rotate(-10deg); }
+  75% { transform: rotate(10deg); }
+}
+
+@keyframes marcoNavidadSnow {
+  0% {
+    transform: translateY(-3px) rotate(0deg);
+    opacity: .5;
+  }
+  50% {
+    transform: translateY(4px) rotate(180deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-3px) rotate(360deg);
+    opacity: .5;
+  }
+}
+
+@keyframes marcoNavidadSparkle {
+  0%, 100% {
+    transform: scale(.75) rotate(0deg);
+    opacity: .5;
+  }
+  50% {
+    transform: scale(1.3) rotate(90deg);
+    opacity: 1;
+  }
+}
+
+@keyframes marcoNavidadLights {
+  from {
+    opacity: .55;
+    filter: brightness(.8);
+  }
+  to {
+    opacity: 1;
+    filter: brightness(1.8);
+  }
+}
+
+
 /* RESPONSIVE */
 
 @media (max-width: 480px) {
@@ -2465,4 +2705,3 @@ const MARCOS_CSS = `
     transition: none !important;
   }
 }
-`;
