@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import {
   collection,
@@ -1855,6 +1856,57 @@ export default function useActividadPerfil({
   // AVATAR FLOTANTE
   // =========================================
 
+  const handleOwnAvatarPointerDown = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+
+    setOwnAvatarDragStart({
+      x: event.clientX,
+      y: event.clientY,
+      left: rect.left,
+      top: rect.top
+    });
+
+    setOwnAvatarWasDragged(false);
+  };
+
+  const handleOwnAvatarPointerMove = (event) => {
+    if (!ownAvatarDragStart) return;
+
+    const dx = event.clientX - ownAvatarDragStart.x;
+    const dy = event.clientY - ownAvatarDragStart.y;
+
+    if (Math.abs(dx) + Math.abs(dy) > 5) {
+      setOwnAvatarWasDragged(true);
+    }
+
+    const left = Math.max(
+      8,
+      Math.min(
+        window.innerWidth - 68,
+        ownAvatarDragStart.left + dx
+      )
+    );
+
+    const top = Math.max(
+      8,
+      Math.min(
+        window.innerHeight - 68,
+        ownAvatarDragStart.top + dy
+      )
+    );
+
+    setOwnAvatarPosition({
+      left,
+      top
+    });
+  };
+
+  const handleOwnAvatarPointerUp = () => {
+    setOwnAvatarDragStart(null);
+  };
+
   const renderOwnFloatingAvatar = () => {
     if (!user || !showCompetitionMenu) return null;
 
@@ -1903,13 +1955,12 @@ export default function useActividadPerfil({
           zIndex: 10020,
           width: "60px",
           height: "60px",
-          padding: "3px",
+          padding: 0,
           boxSizing: "border-box",
           borderRadius: "50%",
-          border: "2px solid #00D9FF",
-          background: "#082335",
-          boxShadow:
-            "0 0 22px rgba(0,217,255,.35), 0 8px 22px rgba(0,0,0,.55)",
+          border: "none",
+          background: "transparent",
+          boxShadow: "none",
           display: "grid",
           placeItems: "center",
           cursor: ownAvatarDragStart ? "grabbing" : "grab",
