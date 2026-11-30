@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 
 /* =========================================================
@@ -81,6 +80,12 @@ export const MARCOS_DISPONIBLES = [
     categoria: "Premium",
     premium: true,
   },
+  {
+    id: "navidad",
+    nombre: "Navidad 🎄",
+    descripcion: "Marco navideño animado con detalles festivos.",
+    categoria: "Especial",
+  },
 ];
 
 /* =========================================================
@@ -89,6 +94,13 @@ export const MARCOS_DISPONIBLES = [
 
 const NARUTO_KURAMA_FRAME_IMAGE =
   "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhfHnecf6I-841WM11mYOT5ttVlUcCAQ6mY_bhde3ke55QwrMtP2Cuh__s5dtJE6j0cLlQcv56v-8tX3o78ATGbPm8r9CGXadMflbgO1-a6723qI7GVoC2H_EmJKFupTWj0HKb_76FUb8DTMM04dGtL_ot2qZOVBEdCDHljBV1AZxQFMql8oSZpSRza6bw/s887/1000144224.png";
+
+/* =========================================================
+   IMAGEN DEL MARCO NAVIDEÑO ANIMADO
+   ========================================================= */
+
+const NAVIDAD_FRAME_IMAGE =
+  "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgL9pdxE4Ui1iS51LOg8dEYK9NPnvh2mgHTxxKWdtX0xUDhBGHzruHoaZY-j2bxo1tH04nyWfZWMm1XoZZ4Gp07Qt4QvepOSLLTfsdk5r-AFzHDuGYk1mGiZhN9XVH9Ji8soIgqBvOMn6CBJALlBSIzZDeWR-aDDJWRzDCffqMQ6jsWCGf1sSa2XBenhjM/s442/1000144780.gif";
 
 /* =========================================================
    MARCOS BLOQUEADOS / EXCLUSIVOS
@@ -133,6 +145,7 @@ export function MarcoAvatar({
     rosas_rojas: ["🌹", "🌹", "🌹", "🌹", "🌹", "🌹"],
     sharingan_sasuke: ["◉", "✦", "◉", "✧"],
     naruto_kyubi: ["🔥", "✦", "🔥", "✧"],
+    navidad: ["🎅", "🎄", "🦌", "🎁", "🔔", "❄️", "⭐", "❄️"],
   };
 
   return (
@@ -152,7 +165,8 @@ export function MarcoAvatar({
       }}
     >
       {frameId !== "ninguno" &&
-        frameId !== "naruto_kyubi_imagen" && (
+        frameId !== "naruto_kyubi_imagen" &&
+        frameId !== "navidad" && (
           <>
             <div className="marcos-effect marcos-effect-one" />
             <div className="marcos-effect marcos-effect-two" />
@@ -287,8 +301,33 @@ export function MarcoAvatar({
             pointerEvents: "none",
             userSelect: "none",
             WebkitUserDrag: "none",
-            
-                navidad: ["🎅", "🎄", "🦌", "🎁", "🔔", "❄️", "⭐", "❄️"],
+          }}
+        />
+      )}
+
+      {/* MARCO NAVIDEÑO ANIMADO */}
+      {frameId === "navidad" && (
+        <img
+          src={NAVIDAD_FRAME_IMAGE}
+          alt="Marco navideño animado"
+          draggable="false"
+          loading="eager"
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            minWidth: 0,
+            minHeight: 0,
+            maxWidth: "100%",
+            maxHeight: "100%",
+            objectFit: "contain",
+            objectPosition: "center",
+            display: "block",
+            zIndex: 7,
+            pointerEvents: "none",
+            userSelect: "none",
+            WebkitUserDrag: "none",
           }}
         />
       )}
@@ -2390,6 +2429,10 @@ const MARCOS_CSS = `
    🎄 MARCO NAVIDEÑO ANIMADO
    ========================================================= */
 
+.marcos-navidad {
+  position: relative;
+}
+
 .marcos-navidad .marcos-effect-one {
   inset: 3%;
   border: 4px solid #e32636;
@@ -2623,7 +2666,6 @@ const MARCOS_CSS = `
   }
 }
 
-
 /* RESPONSIVE */
 
 @media (max-width: 480px) {
@@ -2705,3 +2747,4 @@ const MARCOS_CSS = `
     transition: none !important;
   }
 }
+`;
