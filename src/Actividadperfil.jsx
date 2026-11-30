@@ -1906,7 +1906,6 @@ export default function useActividadPerfil({
   const handleOwnAvatarPointerUp = () => {
     setOwnAvatarDragStart(null);
   };
-
 const renderOwnFloatingAvatar = () => {
   if (!user || !showCompetitionMenu) return null;
 
@@ -1933,194 +1932,260 @@ const renderOwnFloatingAvatar = () => {
   const hasEquippedFrame = frameId !== "ninguno";
 
   return (
-    <button
-      type="button"
-      className="liga4vs4-floating-avatar"
-      aria-label="Abrir mi perfil"
-      title="Mi perfil"
-      onPointerDown={handleOwnAvatarPointerDown}
-      onPointerMove={handleOwnAvatarPointerMove}
-      onPointerUp={handleOwnAvatarPointerUp}
-      onPointerCancel={handleOwnAvatarPointerUp}
-      onFocus={(event) => {
-        event.currentTarget.style.outline = "none";
-        event.currentTarget.style.border = "0";
-        event.currentTarget.style.boxShadow = "none";
-      }}
-      onClick={() => {
-        if (ownAvatarWasDragged) {
-          setOwnAvatarWasDragged(false);
-          return;
+    <>
+      <div
+        className="liga4vs4-own-floating-avatar"
+        role="button"
+        tabIndex={0}
+        aria-label="Abrir mi perfil"
+        title="Mi perfil"
+        onPointerDown={handleOwnAvatarPointerDown}
+        onPointerMove={handleOwnAvatarPointerMove}
+        onPointerUp={handleOwnAvatarPointerUp}
+        onPointerCancel={handleOwnAvatarPointerUp}
+        onClick={() => {
+          if (ownAvatarWasDragged) {
+            setOwnAvatarWasDragged(false);
+            return;
+          }
+
+          openOwnProfile();
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+
+            if (ownAvatarWasDragged) {
+              setOwnAvatarWasDragged(false);
+              return;
+            }
+
+            openOwnProfile();
+          }
+        }}
+        style={{
+          position: "fixed",
+          ...style,
+
+          zIndex: 10020,
+
+          width: "60px",
+          height: "60px",
+
+          padding: 0,
+          margin: 0,
+
+          boxSizing: "border-box",
+
+          display: "block",
+
+          border: "0",
+          outline: "0",
+          boxShadow: "none",
+
+          borderRadius: "50%",
+
+          background: "transparent",
+          backgroundColor: "transparent",
+
+          cursor: ownAvatarDragStart ? "grabbing" : "grab",
+
+          touchAction: "none",
+          userSelect: "none",
+          WebkitUserSelect: "none",
+
+          WebkitTapHighlightColor: "transparent",
+
+          appearance: "none",
+          WebkitAppearance: "none",
+
+          overflow: "visible",
+
+          animation: "ownProfileAvatarIn .45s ease-out"
+        }}
+      >
+        {hasEquippedFrame && (
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              left: "-1px",
+              top: "-1px",
+
+              width: "62px",
+              height: "62px",
+
+              padding: 0,
+              margin: 0,
+
+              border: "0",
+              outline: "0",
+              boxShadow: "none",
+
+              background: "transparent",
+
+              pointerEvents: "none",
+
+              zIndex: 0
+            }}
+          >
+            <MarcoAvatar
+              frameId={frameId}
+              photoUrl=""
+              playerName={playerName}
+              size={60}
+            />
+          </div>
+        )}
+
+        {ownProfile?.fotoPerfil ? (
+          <img
+            src={ownProfile.fotoPerfil}
+            alt=""
+            draggable="false"
+            style={{
+              position: "absolute",
+
+              left: 0,
+              top: 0,
+
+              width: "60px",
+              height: "60px",
+
+              padding: 0,
+              margin: 0,
+
+              border: "0",
+              borderWidth: 0,
+
+              outline: "0",
+
+              boxShadow: "none",
+
+              borderRadius: "50%",
+
+              objectFit: "cover",
+
+              display: "block",
+
+              background: "transparent",
+
+              pointerEvents: "none",
+
+              zIndex: 1
+            }}
+          />
+        ) : (
+          <div
+            style={{
+              position: "absolute",
+
+              left: 0,
+              top: 0,
+
+              width: "60px",
+              height: "60px",
+
+              padding: 0,
+              margin: 0,
+
+              border: "0",
+              outline: "0",
+
+              boxShadow: "none",
+
+              borderRadius: "50%",
+
+              display: "grid",
+              placeItems: "center",
+
+              color: "#fff",
+
+              fontSize: "24px",
+              fontWeight: 900,
+
+              background:
+                "linear-gradient(145deg,#0C4261,#071827)",
+
+              pointerEvents: "none",
+
+              zIndex: 1
+            }}
+          >
+            {String(playerName)
+              .slice(0, 1)
+              .toUpperCase()}
+          </div>
+        )}
+      </div>
+
+      <style>{`
+        .liga4vs4-own-floating-avatar,
+        .liga4vs4-own-floating-avatar:hover,
+        .liga4vs4-own-floating-avatar:focus,
+        .liga4vs4-own-floating-avatar:focus-visible,
+        .liga4vs4-own-floating-avatar:active {
+          border: 0 !important;
+          border-width: 0 !important;
+          border-style: none !important;
+          border-color: transparent !important;
+
+          outline: 0 !important;
+          outline-width: 0 !important;
+          outline-style: none !important;
+          outline-color: transparent !important;
+
+          box-shadow: none !important;
+
+          background: transparent !important;
+          background-color: transparent !important;
+
+          -webkit-tap-highlight-color: transparent !important;
+
+          appearance: none !important;
+          -webkit-appearance: none !important;
         }
 
-        openOwnProfile();
-      }}
-      style={{
-        position: "fixed",
-        ...style,
+        .liga4vs4-own-floating-avatar::before,
+        .liga4vs4-own-floating-avatar::after {
+          content: none !important;
+          display: none !important;
 
-        zIndex: 10020,
+          width: 0 !important;
+          height: 0 !important;
 
-        width: "60px",
-        height: "60px",
+          padding: 0 !important;
+          margin: 0 !important;
 
-        minWidth: "60px",
-        minHeight: "60px",
+          border: 0 !important;
+          outline: 0 !important;
+          box-shadow: none !important;
 
-        padding: 0,
-        margin: 0,
+          background: transparent !important;
+        }
 
-        boxSizing: "border-box",
+        .liga4vs4-own-floating-avatar img,
+        .liga4vs4-own-floating-avatar div {
+          border: 0 !important;
+          outline: 0 !important;
+          box-shadow: none !important;
+        }
 
-        border: "0",
-        borderWidth: 0,
-        borderStyle: "none",
-        borderColor: "transparent",
+        @keyframes ownProfileAvatarIn {
+          from {
+            opacity: 0;
+            transform: scale(.7);
+          }
 
-        outline: "0",
-        outlineWidth: 0,
-        outlineStyle: "none",
-        outlineColor: "transparent",
-
-        boxShadow: "none",
-
-        background: "transparent",
-        backgroundColor: "transparent",
-
-        borderRadius: "50%",
-
-        display: "grid",
-        placeItems: "center",
-
-        cursor: ownAvatarDragStart ? "grabbing" : "grab",
-
-        touchAction: "none",
-        userSelect: "none",
-        WebkitUserSelect: "none",
-        WebkitTapHighlightColor: "transparent",
-
-        appearance: "none",
-        WebkitAppearance: "none",
-
-        animation: "ownProfileAvatarIn .45s ease-out",
-
-        overflow: "visible"
-      }}
-    >
-      {hasEquippedFrame && (
-        <span
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            inset: "-1px",
-
-            zIndex: 0,
-
-            width: "62px",
-            height: "62px",
-
-            display: "grid",
-            placeItems: "center",
-
-            padding: 0,
-            margin: 0,
-
-            border: "0",
-            outline: "0",
-            boxShadow: "none",
-
-            background: "transparent",
-
-            pointerEvents: "none"
-          }}
-        >
-          <MarcoAvatar
-            frameId={frameId}
-            photoUrl=""
-            playerName={playerName}
-            size={60}
-          />
-        </span>
-      )}
-
-      {ownProfile?.fotoPerfil ? (
-        <img
-          src={ownProfile.fotoPerfil}
-          alt=""
-          draggable="false"
-          style={{
-            position: "relative",
-
-            zIndex: 1,
-
-            width: "100%",
-            height: "100%",
-
-            minWidth: "100%",
-            minHeight: "100%",
-
-            padding: 0,
-            margin: 0,
-
-            border: "0",
-            outline: "0",
-            boxShadow: "none",
-
-            borderRadius: "50%",
-
-            objectFit: "cover",
-
-            display: "block",
-
-            background: "transparent",
-
-            pointerEvents: "none",
-
-            WebkitUserDrag: "none"
-          }}
-        />
-      ) : (
-        <span
-          style={{
-            position: "relative",
-
-            zIndex: 1,
-
-            width: "100%",
-            height: "100%",
-
-            minWidth: "100%",
-            minHeight: "100%",
-
-            padding: 0,
-            margin: 0,
-
-            border: "0",
-            outline: "0",
-            boxShadow: "none",
-
-            borderRadius: "50%",
-
-            display: "grid",
-            placeItems: "center",
-
-            color: "#fff",
-
-            fontSize: "24px",
-            fontWeight: 900,
-
-            background:
-              "linear-gradient(145deg,#0C4261,#071827)",
-
-            pointerEvents: "none"
-          }}
-        >
-          {String(playerName)
-            .slice(0, 1)
-            .toUpperCase()}
-        </span>
-      )}
-
+          to {
+            opacity: 1;
+            transform: scale(1);
+          }
+        }
+      `}</style>
+    </>
+  );
+};
       <style>{`
         /*
          * =========================================================
