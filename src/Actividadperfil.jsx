@@ -1861,233 +1861,221 @@ export default function useActividadPerfil({
 // AVATAR FLOTANTE DEL PERFIL PROPIO
 // =========================================
 
-const renderOwnFloatingAvatar = () => {
-  if (!showOwnFloatingAvatar) return null;
+  const renderOwnFloatingAvatar = () => {
+    if (!user?.uid || !ownProfile) return null;
 
-  const frameId =
-    ownProfile?.marcoPerfil ||
-    perfilPropio?.marcoPerfil ||
-    "ninguno";
+    const frameId = ownProfile.marcoPerfil || "ninguno";
 
-  const playerName =
-    ownProfile?.nick ||
-    perfilPropio?.nick ||
-    user?.displayName ||
-    "J";
+    const playerName =
+      ownProfile.nick ||
+      user?.displayName ||
+      user?.email?.split("@")[0] ||
+      "J";
 
-  const photoUrl =
-    ownProfile?.fotoPerfil ||
-    perfilPropio?.fotoPerfil ||
-    user?.photoURL ||
-    "";
+    const photoUrl =
+      ownProfile.fotoPerfil ||
+      user?.photoURL ||
+      "";
 
-  return (
-    <>
-      <div
-        className="liga4vs4-own-floating-avatar"
-        onPointerDown={handleOwnAvatarPointerDown}
-        onPointerMove={handleOwnAvatarPointerMove}
-        onPointerUp={handleOwnAvatarPointerUp}
-        style={{
-          position: "fixed",
-          left: ownAvatarPosition?.x ?? 20,
-          top: ownAvatarPosition?.y ?? 100,
+    return (
+      <>
+        <div
+          className="liga4vs4-own-floating-avatar"
+          onPointerDown={handleOwnAvatarPointerDown}
+          onPointerMove={handleOwnAvatarPointerMove}
+          onPointerUp={handleOwnAvatarPointerUp}
+          onPointerCancel={handleOwnAvatarPointerUp}
+          style={{
+            position: "fixed",
+            left: ownAvatarPosition?.left ?? 20,
+            top: ownAvatarPosition?.top ?? 100,
 
-          width: "60px",
-          height: "60px",
+            width: "60px",
+            height: "60px",
 
-          padding: 0,
-          margin: 0,
+            padding: 0,
+            margin: 0,
 
-          border: 0,
-          outline: 0,
-          boxShadow: "none",
+            border: 0,
+            outline: 0,
+            boxShadow: "none",
 
-          borderRadius: "50%",
-          background: "transparent",
+            borderRadius: "50%",
+            background: "transparent",
+            overflow: "visible",
 
-          overflow: "visible",
+            cursor: "pointer",
+            touchAction: "none",
 
-          cursor: "pointer",
-          touchAction: "none",
+            WebkitTapHighlightColor: "transparent",
 
-          WebkitTapHighlightColor: "transparent",
+            zIndex: 9999,
 
-          zIndex: 9999,
+            animation: "ownProfileAvatarIn .25s ease-out"
+          }}
+        >
+          {/* FOTOGRAFÍA */}
+          {photoUrl ? (
+            <img
+              src={photoUrl}
+              alt={playerName}
+              draggable={false}
+              style={{
+                position: "absolute",
+                left: 0,
+                top: 0,
 
-          animation: "ownProfileAvatarIn .25s ease-out"
-        }}
-      >
-        {/* FOTOGRAFÍA O AVATAR */}
-        {photoUrl ? (
-          <img
-            src={photoUrl}
-            alt={playerName}
-            draggable={false}
-            style={{
-              position: "absolute",
-              left: 0,
-              top: 0,
+                width: "60px",
+                height: "60px",
 
-              width: "60px",
-              height: "60px",
+                padding: 0,
+                margin: 0,
 
-              padding: 0,
-              margin: 0,
+                border: 0,
+                outline: 0,
+                boxShadow: "none",
 
-              border: 0,
-              outline: 0,
-              boxShadow: "none",
+                borderRadius: "50%",
+                objectFit: "cover",
 
-              borderRadius: "50%",
+                pointerEvents: "none",
 
-              objectFit: "cover",
-
-              pointerEvents: "none",
-
-              zIndex: 1
-            }}
-          />
-        ) : (
-          <div
-            style={{
-              position: "absolute",
-
-              left: 0,
-              top: 0,
-
-              width: "60px",
-              height: "60px",
-
-              padding: 0,
-              margin: 0,
-
-              border: 0,
-              outline: 0,
-
-              boxShadow: "none",
-
-              borderRadius: "50%",
-
-              display: "grid",
-              placeItems: "center",
-
-              color: "#fff",
-
-              fontSize: "24px",
-              fontWeight: 900,
-
-              background:
-                "linear-gradient(145deg,#0C4261,#071827)",
-
-              pointerEvents: "none",
-
-              zIndex: 1
-            }}
-          >
-            {String(playerName)
-              .slice(0, 1)
-              .toUpperCase()}
-          </div>
-        )}
-
-        {/* MARCO POR DELANTE DE LA FOTOGRAFÍA */}
-        {frameId && frameId !== "ninguno" && (
-          <div
-            style={{
-              position: "absolute",
-
-              top: "-1px",
-              left: "-1px",
-
-              width: "62px",
-              height: "62px",
-
-              padding: 0,
-              margin: 0,
-
-              border: 0,
-              outline: 0,
-              boxShadow: "none",
-
-              overflow: "visible",
-
-              pointerEvents: "none",
-
-              zIndex: 10
-            }}
-          >
-            <MarcoAvatar
-              frameId={frameId}
-              photoUrl=""
-              playerName={playerName}
-              size={60}
+                zIndex: 1
+              }}
             />
-          </div>
-        )}
-      </div>
+          ) : (
+            <div
+              style={{
+                position: "absolute",
+                left: 0,
+                top: 0,
 
-      <style>{`
-        .liga4vs4-own-floating-avatar,
-        .liga4vs4-own-floating-avatar:hover,
-        .liga4vs4-own-floating-avatar:focus,
-        .liga4vs4-own-floating-avatar:focus-visible,
-        .liga4vs4-own-floating-avatar:active {
-          border: 0 !important;
-          border-width: 0 !important;
-          border-style: none !important;
-          border-color: transparent !important;
+                width: "60px",
+                height: "60px",
 
-          outline: 0 !important;
-          outline-width: 0 !important;
-          outline-style: none !important;
-          outline-color: transparent !important;
+                padding: 0,
+                margin: 0,
 
-          box-shadow: none !important;
+                border: 0,
+                outline: 0,
+                boxShadow: "none",
 
-          background: transparent !important;
-          background-color: transparent !important;
+                borderRadius: "50%",
 
-          -webkit-tap-highlight-color: transparent !important;
-          -webkit-focus-ring-color: transparent !important;
+                display: "grid",
+                placeItems: "center",
 
-          appearance: none !important;
-          -webkit-appearance: none !important;
-        }
+                color: "#fff",
+                fontSize: "24px",
+                fontWeight: 900,
 
-        .liga4vs4-own-floating-avatar::before,
-        .liga4vs4-own-floating-avatar::after {
-          content: none !important;
-          display: none !important;
+                background:
+                  "linear-gradient(145deg,#0C4261,#071827)",
 
-          width: 0 !important;
-          height: 0 !important;
+                pointerEvents: "none",
 
-          padding: 0 !important;
-          margin: 0 !important;
+                zIndex: 1
+              }}
+            >
+              {String(playerName).slice(0, 1).toUpperCase()}
+            </div>
+          )}
 
-          border: 0 !important;
-          outline: 0 !important;
-          box-shadow: none !important;
+          {/* MARCO DELANTE DE LA FOTOGRAFÍA */}
+          {frameId !== "ninguno" && (
+            <div
+              style={{
+                position: "absolute",
+                top: "-1px",
+                left: "-1px",
 
-          background: transparent !important;
-        }
+                width: "62px",
+                height: "62px",
 
-        @keyframes ownProfileAvatarIn {
-          from {
-            opacity: 0;
-            transform: scale(.7);
+                padding: 0,
+                margin: 0,
+
+                border: 0,
+                outline: 0,
+                boxShadow: "none",
+
+                overflow: "visible",
+                pointerEvents: "none",
+
+                zIndex: 10
+              }}
+            >
+              <MarcoAvatar
+                frameId={frameId}
+                photoUrl=""
+                playerName={playerName}
+                size={60}
+              />
+            </div>
+          )}
+        </div>
+
+        <style>{`
+          .liga4vs4-own-floating-avatar,
+          .liga4vs4-own-floating-avatar:hover,
+          .liga4vs4-own-floating-avatar:focus,
+          .liga4vs4-own-floating-avatar:focus-visible,
+          .liga4vs4-own-floating-avatar:active {
+            border: 0 !important;
+            border-width: 0 !important;
+            border-style: none !important;
+            border-color: transparent !important;
+
+            outline: 0 !important;
+            outline-width: 0 !important;
+            outline-style: none !important;
+            outline-color: transparent !important;
+
+            box-shadow: none !important;
+
+            background: transparent !important;
+            background-color: transparent !important;
+
+            -webkit-tap-highlight-color: transparent !important;
+            -webkit-focus-ring-color: transparent !important;
+
+            appearance: none !important;
+            -webkit-appearance: none !important;
           }
 
-          to {
-            opacity: 1;
-            transform: scale(1);
+          .liga4vs4-own-floating-avatar::before,
+          .liga4vs4-own-floating-avatar::after {
+            content: none !important;
+            display: none !important;
+
+            width: 0 !important;
+            height: 0 !important;
+
+            padding: 0 !important;
+            margin: 0 !important;
+
+            border: 0 !important;
+            outline: 0 !important;
+            box-shadow: none !important;
+
+            background: transparent !important;
           }
-        }
-      `}</style>
-    </>
-  );
-};
+
+          @keyframes ownProfileAvatarIn {
+            from {
+              opacity: 0;
+              transform: scale(.7);
+            }
+
+            to {
+              opacity: 1;
+              transform: scale(1);
+            }
+          }
+        `}</style>
+      </>
+    );
+  };
 
   // =========================================
   // VENTANA PERFIL DEL JUGADOR
@@ -2989,7 +2977,7 @@ const renderOwnFloatingAvatar = () => {
     closePlayerMenu,
     openPlayerMenu,
     openPlayerStats,
-    closePlayerView,p
+    closePlayerView,
     toggleBiographyLike,
 
     renderExpandedProfilePhoto,
