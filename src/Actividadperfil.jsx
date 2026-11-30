@@ -81,6 +81,9 @@ export default function useActividadPerfil({
   const [ownAvatarDragStart, setOwnAvatarDragStart] = useState(null);
   const [ownAvatarWasDragged, setOwnAvatarWasDragged] = useState(false);
 
+  // Referencia para distinguir un toque de un arrastre.
+  const ownAvatarDragMovedRef = useRef(false);
+
   // =========================================
   // CATÁLOGO Y MARCO DEL PERFIL
   // =========================================
@@ -1125,7 +1128,11 @@ export default function useActividadPerfil({
   // =========================================
 
   const handleOwnAvatarPointerDown = (event) => {
+    if (event.button !== undefined && event.button !== 0) return;
+
     const rect = event.currentTarget.getBoundingClientRect();
+
+    ownAvatarDragMovedRef.current = false;
 
     event.currentTarget.setPointerCapture?.(event.pointerId);
 
@@ -1145,9 +1152,12 @@ export default function useActividadPerfil({
     const dx = event.clientX - ownAvatarDragStart.x;
     const dy = event.clientY - ownAvatarDragStart.y;
 
-    if (Math.abs(dx) + Math.abs(dy) > 5) {
+    if (Math.abs(dx) + Math.abs(dy) > 7) {
+      ownAvatarDragMovedRef.current = true;
       setOwnAvatarWasDragged(true);
     }
+
+    if (!ownAvatarDragMovedRef.current) return;
 
     const left = Math.max(
       8,
@@ -1172,6 +1182,17 @@ export default function useActividadPerfil({
   };
 
   const handleOwnAvatarPointerUp = () => {
+    const wasDragged = ownAvatarDragMovedRef.current;
+
+    setOwnAvatarDragStart(null);
+
+    if (!wasDragged) {
+      openOwnPublicProfile();
+    }
+  };
+
+  const handleOwnAvatarPointerCancel = () => {
+    ownAvatarDragMovedRef.current = false;
     setOwnAvatarDragStart(null);
   };
 
@@ -1857,9 +1878,9 @@ export default function useActividadPerfil({
     );
   };
 
-// =========================================
-// AVATAR FLOTANTE DEL PERFIL PROPIO
-// =========================================
+  // =========================================
+  // AVATAR FLOTANTE DEL PERFIL PROPIO
+  // =========================================
 
   const renderOwnFloatingAvatar = () => {
     if (!user?.uid || !ownProfile) return null;
@@ -1884,7 +1905,7 @@ export default function useActividadPerfil({
           onPointerDown={handleOwnAvatarPointerDown}
           onPointerMove={handleOwnAvatarPointerMove}
           onPointerUp={handleOwnAvatarPointerUp}
-          onPointerCancel={handleOwnAvatarPointerUp}
+          onPointerCancel={handleOwnAvatarPointerCancel}
           style={{
             position: "fixed",
             left: ownAvatarPosition?.left ?? 20,
@@ -1914,8 +1935,14 @@ export default function useActividadPerfil({
             animation: "ownProfileAvatarIn .25s ease-out"
           }}
         >
-          {/* FOTOGRAFÍA */}
-          {photoUrl ? (
+          {frameId !== "ninguno" ? (
+            <MarcoAvatar
+              frameId={frameId}
+              photoUrl={photoUrl}
+              playerName={playerName}
+              size={60}
+            />
+          ) : photoUrl ? (
             <img
               src={photoUrl}
               alt={playerName}
@@ -1939,6 +1966,7 @@ export default function useActividadPerfil({
                 objectFit: "cover",
 
                 pointerEvents: "none",
+                userSelect: "none",
 
                 zIndex: 1
               }}
@@ -1978,39 +2006,6 @@ export default function useActividadPerfil({
               }}
             >
               {String(playerName).slice(0, 1).toUpperCase()}
-            </div>
-          )}
-
-          {/* MARCO DELANTE DE LA FOTOGRAFÍA */}
-          {frameId !== "ninguno" && (
-            <div
-              style={{
-                position: "absolute",
-                top: "-1px",
-                left: "-1px",
-
-                width: "62px",
-                height: "62px",
-
-                padding: 0,
-                margin: 0,
-
-                border: 0,
-                outline: 0,
-                boxShadow: "none",
-
-                overflow: "visible",
-                pointerEvents: "none",
-
-                zIndex: 10
-              }}
-            >
-              <MarcoAvatar
-                frameId={frameId}
-                photoUrl=""
-                playerName={playerName}
-                size={60}
-              />
             </div>
           )}
         </div>
