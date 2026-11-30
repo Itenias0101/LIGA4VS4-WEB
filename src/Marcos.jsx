@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 
 /* =========================================================
@@ -308,6 +309,9 @@ export default function Marcos({
 }) {
   const [selectedFrame, setSelectedFrame] = useState(currentFrame);
   const [lockedFrame, setLockedFrame] = useState(null);
+  const [confirmFrame, setConfirmFrame] = useState(null);
+  const [savingFrame, setSavingFrame] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   const unlockedFrames = Array.isArray(marcosDesbloqueados)
     ? marcosDesbloqueados.filter((id) => typeof id === "string")
@@ -317,6 +321,9 @@ export default function Marcos({
     if (open) {
       setSelectedFrame(currentFrame || "ninguno");
       setLockedFrame(null);
+      setConfirmFrame(null);
+      setSavingFrame(false);
+      setSaveError("");
     }
   }, [open, currentFrame]);
 
@@ -325,7 +332,12 @@ export default function Marcos({
 
     const handleEscape = (event) => {
       if (event.key === "Escape") {
-        if (lockedFrame) {
+        if (savingFrame) return;
+
+        if (confirmFrame) {
+          setConfirmFrame(null);
+          setSaveError("");
+        } else if (lockedFrame) {
           setLockedFrame(null);
         } else {
           onClose();
@@ -338,7 +350,7 @@ export default function Marcos({
     return () => {
       document.removeEventListener("keydown", handleEscape);
     };
-  }, [open, onClose, lockedFrame]);
+  }, [open, onClose, lockedFrame, confirmFrame, savingFrame]);
 
   if (!open) return null;
 
@@ -356,9 +368,34 @@ export default function Marcos({
       return;
     }
 
+    // Solo selecciona el marco y abre la ventana de confirmación.
+    // Aquí todavía NO se ejecuta ninguna escritura en Firebase.
     setSelectedFrame(frame.id);
-    onEquip(frame.id);
-    onClose();
+    setConfirmFrame(frame);
+    setSaveError("");
+  };
+
+  const handleConfirmFrame = async () => {
+    if (!confirmFrame || savingFrame) return;
+
+    setSavingFrame(true);
+    setSaveError("");
+
+    try {
+      // Espera a que termine la función de guardado del componente padre.
+      await onEquip(confirmFrame.id);
+
+      setSelectedFrame(confirmFrame.id);
+      setConfirmFrame(null);
+      onClose();
+    } catch (error) {
+      console.error("Error confirmando el cambio de marco:", error);
+      setSaveError(
+        "NO SE PUDO COMPLETAR EL CAMBIO. INTÉNTALO NUEVAMENTE."
+      );
+    } finally {
+      setSavingFrame(false);
+    }
   };
 
   return (
@@ -366,7 +403,13 @@ export default function Marcos({
       <div
         className="marcos-overlay"
         onMouseDown={(event) => {
-          if (event.target === event.currentTarget) onClose();
+          if (
+            event.target === event.currentTarget &&
+            !confirmFrame &&
+            !savingFrame
+          ) {
+            onClose();
+          }
         }}
       >
         <div
@@ -395,6 +438,7 @@ export default function Marcos({
               onClick={onClose}
               aria-label="Cerrar catálogo"
               type="button"
+              disabled={savingFrame}
             >
               ×
             </button>
@@ -447,8 +491,9 @@ export default function Marcos({
                   aria-label={
                     isLocked
                       ? `${frame.nombre}, marco bloqueado`
-                      : `Equipar ${frame.nombre}`
+                      : `Previsualizar ${frame.nombre}`
                   }
+                  disabled={savingFrame}
                 >
                   <div className="marcos-card-preview">
                     <MarcoAvatar
@@ -498,11 +543,123 @@ export default function Marcos({
             </div>
 
             <div className="marcos-footer-hint">
-              Toca un marco para equiparlo
+              Toca un marco para ver su vista previa
             </div>
           </div>
         </div>
       </div>
+
+      {/* =====================================================
+         VENTANA DE CONFIRMACIÓN Y PREVIEW
+         ===================================================== */}
+
+      {confirmFrame && (
+        <div
+          className="marcos-confirm-overlay"
+          onMouseDown={(event) => {
+            if (
+              event.target === event.currentTarget &&
+              !savingFrame
+            ) {
+              setConfirmFrame(null);
+              setSaveError("");
+            }
+          }}
+        >
+          <div
+            className="marcos-confirm-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Confirmar cambio de marco"
+          >
+            <button
+              type="button"
+              className="marcos-confirm-close"
+              onClick={() => {
+                if (savingFrame) return;
+                setConfirmFrame(null);
+                setSaveError("");
+              }}
+              aria-label="Cancelar"
+              disabled={savingFrame}
+            >
+              ×
+            </button>
+
+            <div className="marcos-confirm-overline">
+              VISTA PREVIA DEL CAMBIO
+            </div>
+
+            <h3 className="marcos-confirm-title">
+              ¿QUIERES EQUIPAR ESTE <span>MARCO?</span>
+            </h3>
+
+            <div className="marcos-confirm-avatar">
+              <MarcoAvatar
+                frameId={confirmFrame.id}
+                photoUrl={photoUrl}
+                playerName={playerName}
+                size={174}
+              />
+            </div>
+
+            <div className="marcos-confirm-player">
+              {playerName || "JUGADOR"}
+            </div>
+
+            <div className="marcos-confirm-frame-name">
+              {confirmFrame.nombre}
+            </div>
+
+            <p className="marcos-confirm-description">
+              {confirmFrame.descripcion}
+            </p>
+
+            {saveError && (
+              <div className="marcos-confirm-error">
+                {saveError}
+              </div>
+            )}
+
+            <button
+              type="button"
+              className="marcos-confirm-button"
+              onClick={handleConfirmFrame}
+              disabled={savingFrame}
+            >
+              {savingFrame ? (
+                <>
+                  <span className="marcos-confirm-spinner" />
+                  GUARDANDO MARCO...
+                </>
+              ) : (
+                "CAMBIAR MARCO"
+              )}
+            </button>
+
+            <button
+              type="button"
+              className="marcos-confirm-cancel"
+              onClick={() => {
+                if (savingFrame) return;
+                setConfirmFrame(null);
+                setSaveError("");
+              }}
+              disabled={savingFrame}
+            >
+              CANCELAR
+            </button>
+
+            <div className="marcos-confirm-note">
+              El cambio se aplicará al confirmar.
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =====================================================
+         AVISO DE MARCO BLOQUEADO
+         ===================================================== */}
 
       {lockedFrame && (
         <div
@@ -689,6 +846,11 @@ const MARCOS_CSS = `
   border-color: rgba(255,70,70,.5);
 }
 
+.marcos-close:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
 .marcos-preview {
   min-height: 218px;
   padding: 16px 10px 13px;
@@ -772,6 +934,11 @@ const MARCOS_CSS = `
   border-color: #36baff;
   background: rgba(25,145,220,.13);
   box-shadow: inset 0 0 15px rgba(30,160,255,.08), 0 0 13px rgba(30,160,255,.10);
+}
+
+.marcos-card:disabled {
+  opacity: .6;
+  cursor: wait;
 }
 
 /* MARCOS BLOQUEADOS */
@@ -894,6 +1061,219 @@ const MARCOS_CSS = `
   letter-spacing: .8px;
   text-align: right;
   text-transform: uppercase;
+}
+
+/* =========================================================
+   NUEVA VENTANA DE CONFIRMACIÓN
+   ========================================================= */
+
+.marcos-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, .78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: marcosFadeIn .18s ease;
+}
+
+.marcos-confirm-modal {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 25px 20px 19px;
+  text-align: center;
+  color: #fff;
+  border: 1px solid rgba(54,186,255,.48);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(0,174,255,.16), transparent 55%),
+    linear-gradient(145deg, #142332, #080c12 70%);
+  box-shadow:
+    0 0 25px rgba(0,174,255,.12),
+    0 20px 70px rgba(0,0,0,.85),
+    inset 0 0 25px rgba(0,174,255,.035);
+  animation: marcosConfirmIn .25s cubic-bezier(.2,.8,.2,1);
+  scrollbar-width: thin;
+  scrollbar-color: #2677a8 #10151d;
+}
+
+.marcos-confirm-modal::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #38c5ff, transparent);
+  box-shadow: 0 0 12px #00aeff;
+}
+
+.marcos-confirm-close {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 29px;
+  height: 29px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 8px;
+  color: #fff;
+  background: rgba(255,255,255,.06);
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.marcos-confirm-close:disabled {
+  opacity: .4;
+  cursor: wait;
+}
+
+.marcos-confirm-overline {
+  color: #55caff;
+  font-size: 9px;
+  font-weight: 1000;
+  letter-spacing: 2px;
+}
+
+.marcos-confirm-title {
+  margin: 12px 0 0;
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 1000;
+  letter-spacing: .7px;
+}
+
+.marcos-confirm-title span {
+  color: #42c5ff;
+  text-shadow: 0 0 12px rgba(0,174,255,.5);
+}
+
+.marcos-confirm-avatar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 195px;
+  margin: 8px 0 0;
+  overflow: visible;
+  background: radial-gradient(circle, rgba(0,174,255,.10), transparent 68%);
+}
+
+.marcos-confirm-player {
+  margin-top: 5px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 1000;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+}
+
+.marcos-confirm-frame-name {
+  display: inline-block;
+  margin-top: 9px;
+  padding: 6px 13px;
+  border: 1px solid rgba(54,186,255,.35);
+  border-radius: 7px;
+  color: #67d0ff;
+  background: rgba(0,150,220,.10);
+  font-size: 11px;
+  font-weight: 1000;
+  letter-spacing: .8px;
+}
+
+.marcos-confirm-description {
+  margin: 10px 0 15px;
+  color: #91a6b8;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.marcos-confirm-button {
+  width: 100%;
+  min-height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid rgba(115,220,255,.85);
+  border-radius: 9px;
+  color: #fff;
+  background: linear-gradient(135deg, #078ac7, #07517e);
+  box-shadow: 0 0 16px rgba(0,174,255,.22), inset 0 0 10px rgba(255,255,255,.06);
+  font-size: 11px;
+  font-weight: 1000;
+  letter-spacing: 1.3px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.marcos-confirm-button:hover:not(:disabled) {
+  filter: brightness(1.2);
+  box-shadow: 0 0 23px rgba(0,174,255,.4);
+  transform: translateY(-1px);
+}
+
+.marcos-confirm-button:disabled {
+  opacity: .7;
+  cursor: wait;
+}
+
+.marcos-confirm-cancel {
+  width: 100%;
+  margin-top: 9px;
+  padding: 10px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 8px;
+  color: #a6b5c3;
+  background: rgba(255,255,255,.045);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.marcos-confirm-cancel:hover:not(:disabled) {
+  color: #fff;
+  background: rgba(255,255,255,.09);
+}
+
+.marcos-confirm-cancel:disabled {
+  opacity: .4;
+  cursor: wait;
+}
+
+.marcos-confirm-note {
+  margin-top: 12px;
+  color: #61798d;
+  font-size: 8px;
+  letter-spacing: .6px;
+}
+
+.marcos-confirm-error {
+  margin: 0 0 12px;
+  padding: 9px;
+  border: 1px solid rgba(255,90,90,.35);
+  border-radius: 7px;
+  color: #ffaaaa;
+  background: rgba(180,30,30,.12);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.marcos-confirm-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255,255,255,.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: marcoConfirmSpin .7s linear infinite;
 }
 
 /* AVISO DE MARCO BLOQUEADO */
@@ -1655,9 +2035,7 @@ const MARCOS_CSS = `
   box-shadow: 0 0 6px #00c8ff, 0 0 14px rgba(0,190,255,.9), inset 0 0 7px rgba(0,190,255,.6);
 }
 
-/* =========================================================
-   NUEVO PREMIUM: SHARINGAN SASUKE
-   ========================================================= */
+/* SHARINGAN SASUKE */
 
 .marcos-sharingan_sasuke .marcos-effect-one {
   inset: 4%;
@@ -1742,9 +2120,7 @@ const MARCOS_CSS = `
   box-shadow: 0 0 8px #ff002f, inset 0 0 8px rgba(255,0,45,.4);
 }
 
-/* =========================================================
-   PREMIUM ANTERIOR: NARUTO KYŪBI
-   ========================================================= */
+/* NARUTO KYŪBI */
 
 .marcos-naruto_kyubi .marcos-effect-one {
   inset: 4%;
@@ -1844,12 +2220,6 @@ const MARCOS_CSS = `
   border-color: rgba(255, 160, 50, .32);
 }
 
-.marcos-card-premium .marcos-locked-label {
-  color: #ffd18a;
-  background: rgba(110, 48, 8, .55);
-  border-color: rgba(255, 175, 75, .5);
-}
-
 /* ANIMACIONES GENERALES */
 
 @keyframes marcosFadeIn {
@@ -1860,6 +2230,15 @@ const MARCOS_CSS = `
 @keyframes marcosModalIn {
   from { opacity: 0; transform: translateY(12px) scale(.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes marcosConfirmIn {
+  from { opacity: 0; transform: translateY(12px) scale(.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes marcoConfirmSpin {
+  to { transform: rotate(360deg); }
 }
 
 @keyframes marcoSpin {
@@ -2039,6 +2418,19 @@ const MARCOS_CSS = `
 
   .marcos-footer-hint { text-align: left; }
 
+  .marcos-confirm-modal {
+    max-width: 330px;
+    padding: 23px 16px 17px;
+  }
+
+  .marcos-confirm-title {
+    font-size: 14px;
+  }
+
+  .marcos-confirm-avatar {
+    min-height: 180px;
+  }
+
   .marcos-locked-modal {
     max-width: 340px;
     padding: 23px 17px 16px;
@@ -2064,7 +2456,8 @@ const MARCOS_CSS = `
   .marcos-monkey-glow,
   .marcos-monkey-note,
   .marcos-monkey-star,
-  .marcos-coin-icon {
+  .marcos-coin-icon,
+  .marcos-confirm-spinner {
     animation: none !important;
   }
 
