@@ -1851,147 +1851,149 @@ export default function useActividadPerfil({
     );
   };
 
-  // =========================================
-  // AVATAR FLOTANTE
-  // =========================================
 
-  const renderOwnFloatingAvatar = () => {
-    if (!user || !showCompetitionMenu) return null;
+// =========================================
+// AVATAR FLOTANTE
+// =========================================
 
-    const style = ownAvatarPosition
-      ? {
-          left: `${ownAvatarPosition.left}px`,
-          top: `${ownAvatarPosition.top}px`,
-          right: "auto",
-          bottom: "auto"
+const renderOwnFloatingAvatar = () => {
+  if (!user || !showCompetitionMenu) return null;
+
+  const style = ownAvatarPosition
+    ? {
+        left: `${ownAvatarPosition.left}px`,
+        top: `${ownAvatarPosition.top}px`,
+        right: "auto",
+        bottom: "auto"
+      }
+    : {
+        right: "16px",
+        bottom: "82px"
+      };
+
+  const frameId = ownProfile?.marcoPerfil || "ninguno";
+
+  const playerName =
+    ownProfile?.nick ||
+    user.displayName ||
+    user.email ||
+    "JUGADOR";
+
+  const hasEquippedFrame = frameId !== "ninguno";
+
+  return (
+    <button
+      type="button"
+      aria-label="Abrir mi perfil"
+      title="Mi perfil"
+      onPointerDown={handleOwnAvatarPointerDown}
+      onPointerMove={handleOwnAvatarPointerMove}
+      onPointerUp={handleOwnAvatarPointerUp}
+      onPointerCancel={handleOwnAvatarPointerUp}
+      onClick={() => {
+        if (ownAvatarWasDragged) {
+          setOwnAvatarWasDragged(false);
+          return;
         }
-      : {
-          right: "16px",
-          bottom: "82px"
-        };
 
-    const frameId = ownProfile?.marcoPerfil || "ninguno";
-
-    const playerName =
-      ownProfile?.nick ||
-      user.displayName ||
-      user.email ||
-      "JUGADOR";
-
-    const hasEquippedFrame = frameId !== "ninguno";
-
-    return (
-      <button
-        type="button"
-        aria-label="Abrir mi perfil"
-        title="Mi perfil"
-        onPointerDown={handleOwnAvatarPointerDown}
-        onPointerMove={handleOwnAvatarPointerMove}
-        onPointerUp={handleOwnAvatarPointerUp}
-        onPointerCancel={handleOwnAvatarPointerUp}
-        onClick={() => {
-          if (ownAvatarWasDragged) {
-            setOwnAvatarWasDragged(false);
-            return;
-          }
-
-          openOwnProfile();
-        }}
-        style={{
-          position: "fixed",
-          ...style,
-          zIndex: 10020,
-          width: "60px",
-          height: "60px",
-          padding: "3px",
-          boxSizing: "border-box",
-          borderRadius: "50%",
-          border: "2px solid #00D9FF",
-          background: "#082335",
-          boxShadow:
-            "0 0 22px rgba(0,217,255,.35), 0 8px 22px rgba(0,0,0,.55)",
-          display: "grid",
-          placeItems: "center",
-          cursor: ownAvatarDragStart ? "grabbing" : "grab",
-          touchAction: "none",
-          userSelect: "none",
-          animation: "ownProfileAvatarIn .45s ease-out",
-          overflow: "visible"
-        }}
-      >
-        {hasEquippedFrame && (
-          <span
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              inset: "-1px",
-              zIndex: 0,
-              display: "grid",
-              placeItems: "center",
-              pointerEvents: "none"
-            }}
-          >
-            <MarcoAvatar
-              frameId={frameId}
-              photoUrl=""
-              playerName={playerName}
-              size={60}
-            />
-          </span>
-        )}
-
-        {ownProfile?.fotoPerfil ? (
-          <img
-            src={ownProfile.fotoPerfil}
-            alt=""
-            draggable="false"
-            style={{
-              position: "relative",
-              zIndex: 1,
-              width: "100%",
-              height: "100%",
-              borderRadius: "50%",
-              objectFit: "cover",
-              pointerEvents: "none"
-            }}
+        openOwnProfile();
+      }}
+      style={{
+        position: "fixed",
+        ...style,
+        zIndex: 10020,
+        width: "60px",
+        height: "60px",
+        padding: "3px",
+        boxSizing: "border-box",
+        borderRadius: "50%",
+        border: "none",
+        background: "#082335",
+        boxShadow:
+          "0 0 22px rgba(0,217,255,.35), 0 8px 22px rgba(0,0,0,.55)",
+        display: "grid",
+        placeItems: "center",
+        cursor: ownAvatarDragStart ? "grabbing" : "grab",
+        touchAction: "none",
+        userSelect: "none",
+        animation: "ownProfileAvatarIn .45s ease-out",
+        overflow: "visible"
+      }}
+    >
+      {hasEquippedFrame && (
+        <span
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            inset: "-1px",
+            zIndex: 0,
+            display: "grid",
+            placeItems: "center",
+            pointerEvents: "none"
+          }}
+        >
+          <MarcoAvatar
+            frameId={frameId}
+            photoUrl=""
+            playerName={playerName}
+            size={60}
           />
-        ) : (
-          <span
-            style={{
-              position: "relative",
-              zIndex: 1,
-              width: "100%",
-              height: "100%",
-              borderRadius: "50%",
-              display: "grid",
-              placeItems: "center",
-              color: "#fff",
-              fontSize: "24px",
-              fontWeight: 900,
-              background: "linear-gradient(145deg,#0C4261,#071827)"
-            }}
-          >
-            {String(playerName)
-              .slice(0, 1)
-              .toUpperCase()}
-          </span>
-        )}
+        </span>
+      )}
 
-        <style>{`
-          @keyframes ownProfileAvatarIn {
-            from {
-              opacity: 0;
-              transform: scale(.7);
-            }
-            to {
-              opacity: 1;
-              transform: scale(1);
-            }
+      {ownProfile?.fotoPerfil ? (
+        <img
+          src={ownProfile.fotoPerfil}
+          alt=""
+          draggable="false"
+          style={{
+            position: "relative",
+            zIndex: 1,
+            width: "100%",
+            height: "100%",
+            borderRadius: "50%",
+            objectFit: "cover",
+            pointerEvents: "none"
+          }}
+        />
+      ) : (
+        <span
+          style={{
+            position: "relative",
+            zIndex: 1,
+            width: "100%",
+            height: "100%",
+            borderRadius: "50%",
+            display: "grid",
+            placeItems: "center",
+            color: "#fff",
+            fontSize: "24px",
+            fontWeight: 900,
+            background: "linear-gradient(145deg,#0C4261,#071827)"
+          }}
+        >
+          {String(playerName)
+            .slice(0, 1)
+            .toUpperCase()}
+        </span>
+      )}
+
+      <style>{`
+        @keyframes ownProfileAvatarIn {
+          from {
+            opacity: 0;
+            transform: scale(.7);
           }
-        `}</style>
-      </button>
-    );
-  };
+          to {
+            opacity: 1;
+            transform: scale(1);
+          }
+        }
+      `}</style>
+    </button>
+  );
+};
+
 
   // =========================================
   // VENTANA PERFIL DEL JUGADOR
@@ -2291,8 +2293,7 @@ export default function useActividadPerfil({
           display: "grid",
           placeItems: "center"
         }}
-      >
-        <MarcoAvatar
+              <MarcoAvatar
           frameId={selectedPlayerProfile?.marcoPerfil || "ninguno"}
           photoUrl={selectedPlayerProfile?.fotoPerfil || ""}
           playerName={
