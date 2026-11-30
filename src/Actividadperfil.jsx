@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import {
   collection,
@@ -81,8 +82,9 @@ export default function useActividadPerfil({
   const [ownAvatarDragStart, setOwnAvatarDragStart] = useState(null);
   const [ownAvatarWasDragged, setOwnAvatarWasDragged] = useState(false);
 
-  // Referencia para distinguir un toque de un arrastre.
+  // Referencias para distinguir toque y arrastre.
   const ownAvatarDragMovedRef = useRef(false);
+  const ownAvatarIgnoreClickRef = useRef(false);
 
   // =========================================
   // CATÁLOGO Y MARCO DEL PERFIL
@@ -1133,6 +1135,7 @@ export default function useActividadPerfil({
     const rect = event.currentTarget.getBoundingClientRect();
 
     ownAvatarDragMovedRef.current = false;
+    ownAvatarIgnoreClickRef.current = false;
 
     event.currentTarget.setPointerCapture?.(event.pointerId);
 
@@ -1186,14 +1189,27 @@ export default function useActividadPerfil({
 
     setOwnAvatarDragStart(null);
 
-    if (!wasDragged) {
-      openOwnProfile();
+    if (wasDragged) {
+      // Evita que el clic generado al terminar el arrastre
+      // abra accidentalmente el perfil.
+      ownAvatarIgnoreClickRef.current = true;
     }
   };
 
   const handleOwnAvatarPointerCancel = () => {
     ownAvatarDragMovedRef.current = false;
+    ownAvatarIgnoreClickRef.current = false;
     setOwnAvatarDragStart(null);
+  };
+
+  const handleOwnAvatarClick = () => {
+    if (ownAvatarIgnoreClickRef.current) {
+      ownAvatarIgnoreClickRef.current = false;
+      ownAvatarDragMovedRef.current = false;
+      return;
+    }
+
+    openOwnProfile();
   };
 
   // =========================================
@@ -1902,10 +1918,20 @@ export default function useActividadPerfil({
       <>
         <div
           className="liga4vs4-own-floating-avatar"
+          role="button"
+          tabIndex={0}
+          aria-label="Abrir mi perfil"
           onPointerDown={handleOwnAvatarPointerDown}
           onPointerMove={handleOwnAvatarPointerMove}
           onPointerUp={handleOwnAvatarPointerUp}
           onPointerCancel={handleOwnAvatarPointerCancel}
+          onClick={handleOwnAvatarClick}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              openOwnProfile();
+            }
+          }}
           style={{
             position: "fixed",
             left: ownAvatarPosition?.left ?? 20,
