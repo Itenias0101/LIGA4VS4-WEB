@@ -1652,3 +1652,25 @@ footer p {
     font-size: 8px;
   }
 }
+/* ========================================
+   ELIMINAR BORDE EXTERIOR DEL AVATAR FLOTANTE
+======================================== */
+
+button[aria-label="Abrir mi perfil"],
+button[title="Abrir mi perfil"],
+.own-floating-avatar {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+button[aria-label="Abrir mi perfil"]::before,
+button[aria-label="Abrir mi perfil"]::after,
+button[title="Abrir mi perfil"]::before,
+button[title="Abrir mi perfil"]::after,
+.own-floating-avatar::before,
+.own-floating-avatar::after {
+  content: none !important;
+  display: none !important;
+}
