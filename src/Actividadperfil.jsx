@@ -1187,7 +1187,7 @@ export default function useActividadPerfil({
     setOwnAvatarDragStart(null);
 
     if (!wasDragged) {
-      openOwnPublicProfile();
+      openOwnProfile();
     }
   };
 
