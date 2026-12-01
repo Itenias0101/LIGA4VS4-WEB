@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import "./WelcomeScreen.css";
 import { signOut } from "firebase/auth";
@@ -526,11 +525,11 @@ const menuItems = [
 ];
 
 const bottomItems = [
-  { id: "inicio", label: "INICIO", icon: "⌂" },
   { id: "clasificacion", label: "CLASIFICACIÓN", icon: "🏆" },
   { id: "proximos", label: "PRÓXIMOS", icon: "⚔️" },
   { id: "resultados", label: "RESULTADOS", icon: "📊" },
-  { id: "equipos", label: "EQUIPOS", icon: "🛡️" }
+  { id: "equipos", label: "EQUIPOS", icon: "🛡️" },
+  { id: "publicaciones", label: "JUGADAS DESTACADAS", icon: "🎥" }
 ];
 
 const sectionNames = {
@@ -1431,10 +1430,10 @@ export default function App() {
                                 : renderSectionPlaceholder()}
 
               <nav className="web-bottom-navigation">
-                {bottomItems.map((item) => (
+                {bottomItems.map((item, index) => (
                   <button
                     key={item.id}
-                    className={activeSection === item.id && !playerView ? "active" : ""}
+                    className={`bottom-nav-item bottom-nav-item-${index + 1} ${activeSection === item.id && !playerView ? "active" : ""}`}
                     onClick={() => navigateTo(item.id)}
                   >
                     <span>{item.icon}</span>
