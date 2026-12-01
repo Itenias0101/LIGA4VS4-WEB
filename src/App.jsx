@@ -525,6 +525,7 @@ const menuItems = [
 ];
 
 const bottomItems = [
+  { id: "inicio", label: "INICIO", icon: "🏠" },
   { id: "clasificacion", label: "CLASIFICACIÓN", icon: "🏆" },
   { id: "proximos", label: "PRÓXIMOS", icon: "⚔️" },
   { id: "resultados", label: "RESULTADOS", icon: "📊" },
@@ -533,6 +534,7 @@ const bottomItems = [
 ];
 
 const sectionNames = {
+  inicio: "INICIO",
   clasificacion: "CLASIFICACIÓN",
   proximos: "PRÓXIMOS ENFRENTAMIENTOS",
   resultados: "ÚLTIMOS RESULTADOS",
