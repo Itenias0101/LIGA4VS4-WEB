@@ -1934,8 +1934,8 @@ export default function useActividadPerfil({
           }}
           style={{
             position: "fixed",
-            left: ownAvatarPosition?.left ?? 20,
-            top: ownAvatarPosition?.top ?? 100,
+            left: ownAvatarPosition?.left ?? "calc(50% - 30px)",
+            top: ownAvatarPosition?.top ?? "calc(100vh - 142px)",
 
             width: "60px",
             height: "60px",
