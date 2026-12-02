@@ -48,81 +48,296 @@ button:disabled {
 
 /* ========================================
    ENCABEZADO GENERAL
+   DISEÑO DEL ENCABEZADO
 ======================================== */
 
 .header,
 .logged-header,
 .welcome-header {
-  min-height: 85px;
-  padding: 16px 7%;
+  position: relative;
+  z-index: 20;
+
+  min-height: 78px;
+  padding: 10px 5.5%;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
-  border-bottom: 1px solid #1b354a;
-  background: rgba(5, 10, 18, 0.97);
+  gap: 18px;
+
+  border-bottom: 1px solid rgba(0, 217, 255, 0.24);
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(7, 17, 27, 0.99) 0%,
+      rgba(4, 10, 17, 0.98) 100%
+    );
+
+  box-shadow:
+    0 5px 22px rgba(0, 0, 0, 0.32),
+    inset 0 -1px 0 rgba(0, 217, 255, 0.05);
+
+  overflow: hidden;
+}
+
+/* Línea tecnológica superior */
+
+.header::before,
+.logged-header::before,
+.welcome-header::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      rgba(0, 217, 255, 0.7),
+      rgba(0, 217, 255, 0.2),
+      transparent
+    );
+
+  box-shadow:
+    0 0 9px rgba(0, 217, 255, 0.28);
+
+  pointer-events: none;
+}
+
+/* Brillo inferior */
+
+.header::after,
+.logged-header::after,
+.welcome-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent 4%,
+      rgba(0, 217, 255, 0.28) 25%,
+      rgba(0, 217, 255, 0.7) 50%,
+      rgba(0, 217, 255, 0.28) 75%,
+      transparent 96%
+    );
+
+  pointer-events: none;
 }
 
 .brand {
+  position: relative;
+  z-index: 1;
+
+  min-width: 0;
+
   display: flex;
   align-items: center;
-  gap: 13px;
-}
-
-.brand-icon {
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, #00d9ff, #075a9c);
-  color: #06101b;
-  font-family: 'Orbitron', sans-serif;
-  font-weight: 900;
-  font-size: 19px;
-  border-radius: 10px;
-  box-shadow: 0 0 22px #00bfff55;
-}
-
-.brand h1 {
-  font-family: 'Orbitron', sans-serif;
-  font-size: 19px;
-  letter-spacing: 1px;
-}
-
-.brand p {
-  color: #00cfff;
-  font-size: 11px;
-  letter-spacing: 3px;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
   gap: 12px;
 }
 
-.login-button {
-  padding: 11px 20px;
-  color: #00d9ff;
-  background: transparent;
-  border: 1px solid #00bce8;
-  border-radius: 5px;
+/* LOGO L4 */
+
+.brand-icon {
+  position: relative;
+
+  width: 47px;
+  height: 47px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border: 1px solid rgba(0, 217, 255, 0.85);
+  border-radius: 9px;
+
+  background:
+    linear-gradient(
+      145deg,
+      #00D9FF 0%,
+      #087DB7 55%,
+      #064C79 100%
+    );
+
+  color: #04101A;
+
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: -1px;
+
+  box-shadow:
+    0 0 16px rgba(0, 217, 255, 0.22),
+    inset 0 0 12px rgba(255, 255, 255, 0.12);
+
+  text-shadow: none;
+
+  transform: skew(-2deg);
+}
+
+/* Detalle interno del L4 */
+
+.brand-icon::before {
+  content: "";
+
+  position: absolute;
+  inset: 4px;
+
+  border: 1px solid rgba(4, 16, 26, 0.35);
+  border-radius: 6px;
+
+  pointer-events: none;
+}
+
+.brand-icon::after {
+  content: "";
+
+  position: absolute;
+
+  top: 5px;
+  left: 8px;
+
+  width: 15px;
+  height: 1px;
+
+  background: rgba(255, 255, 255, 0.55);
+
+  box-shadow:
+    0 0 5px rgba(255, 255, 255, 0.35);
+
+  pointer-events: none;
+}
+
+.brand > div {
+  min-width: 0;
+}
+
+.brand h1 {
+  color: #F1F8FF;
+
+  font-family: 'Orbitron', sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+
+  line-height: 1.05;
+
+  letter-spacing: 1.5px;
+
+  white-space: nowrap;
+
+  text-shadow:
+    0 0 12px rgba(0, 217, 255, 0.10);
+}
+
+.brand p {
+  margin-top: 4px;
+
+  color: #00D9FF;
+
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 10px;
   font-weight: 700;
+
+  line-height: 1;
+
+  letter-spacing: 2.8px;
+
+  white-space: nowrap;
+
+  text-shadow:
+    0 0 9px rgba(0, 217, 255, 0.22);
+}
+
+.header-actions {
+  position: relative;
+  z-index: 1;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.login-button {
+  position: relative;
+
+  min-height: 39px;
+  padding: 9px 17px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #00D9FF;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(8, 28, 41, 0.85),
+      rgba(4, 14, 22, 0.95)
+    );
+
+  border: 1px solid rgba(0, 217, 255, 0.62);
+  border-radius: 5px;
+
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+
   letter-spacing: 1px;
-  transition: 0.2s;
+
+  box-shadow:
+    0 0 10px rgba(0, 217, 255, 0.06),
+    inset 0 0 8px rgba(0, 217, 255, 0.035);
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
 .login-button:hover {
-  background: #00bce8;
-  color: #07101b;
+  background:
+    linear-gradient(
+      135deg,
+      #00D9FF,
+      #0876BB
+    );
+
+  border-color: #00D9FF;
+
+  color: #06101A;
+
+  box-shadow:
+    0 0 17px rgba(0, 217, 255, 0.25);
+
+  transform: translateY(-1px);
+}
+
+.login-button:active {
+  transform: translateY(0) scale(0.98);
 }
 
 .user-email {
   max-width: 220px;
   overflow: hidden;
   text-overflow: ellipsis;
+
   color: #9dcce0;
+
   font-size: 15px;
 }
 
@@ -1054,15 +1269,11 @@ button:disabled {
   animation: bottomNavigationIn 0.7s cubic-bezier(.2,.8,.2,1) both;
 }
 
-/* Ocultar barra de desplazamiento */
-
 .web-bottom-navigation::-webkit-scrollbar {
   display: none;
   width: 0;
   height: 0;
 }
-
-/* Línea tecnológica superior */
 
 .web-bottom-navigation::before {
   content: "";
@@ -1090,8 +1301,6 @@ button:disabled {
   animation: bottomTechLine 4s ease-in-out infinite;
 }
 
-/* Brillo que recorre la barra */
-
 .web-bottom-navigation::after {
   content: "";
   position: absolute;
@@ -1113,9 +1322,6 @@ button:disabled {
   animation: bottomNavigationScan 7s linear infinite;
   pointer-events: none;
 }
-
-/* Cada botón ocupa exactamente una quinta parte visible.
-   El sexto queda fuera de pantalla y se alcanza deslizando. */
 
 .web-bottom-navigation button {
   position: relative;
@@ -1164,8 +1370,6 @@ button:disabled {
   animation: bottomNavItemIn 0.55s cubic-bezier(.2,.8,.2,1) both;
 }
 
-/* Línea inferior de cada botón */
-
 .web-bottom-navigation button::before {
   content: "";
   position: absolute;
@@ -1184,8 +1388,6 @@ button:disabled {
   opacity: 0.45;
   transition: 0.25s ease;
 }
-
-/* Esquina tecnológica */
 
 .web-bottom-navigation button::after {
   content: "";
@@ -1254,13 +1456,6 @@ button:disabled {
     text-shadow 0.25s ease;
 }
 
-/* ========================================
-   ZOOM AL TOCAR
-======================================== */
-
-/* El icono crece ligeramente mientras se mantiene
-   presionado y vuelve a su tamaño al soltarlo. */
-
 .web-bottom-navigation button:active > span {
   transform: translateY(-1px) scale(1.18);
   filter:
@@ -1273,9 +1468,6 @@ button:disabled {
     filter 0.12s ease;
 }
 
-/* Si el botón activo recibe el toque,
-   el zoom manual tiene prioridad sobre la animación. */
-
 .web-bottom-navigation button.active:active > span {
   animation: none;
 
@@ -1287,8 +1479,6 @@ button:disabled {
     drop-shadow(0 0 7px rgba(0, 217, 255, 0.9))
     drop-shadow(0 0 14px rgba(0, 217, 255, 0.4));
 }
-
-/* Estado activo */
 
 .web-bottom-navigation button.active {
   color: #00D9FF;
@@ -1357,8 +1547,6 @@ button:disabled {
     0 0 7px rgba(0, 217, 255, 0.65);
 }
 
-/* Efecto hover */
-
 .web-bottom-navigation button:hover {
   color: #00D9FF;
 
@@ -1395,8 +1583,6 @@ button:disabled {
 .web-bottom-navigation button:active {
   transform: translateY(0) scale(0.98);
 }
-
-/* Entrada escalonada de los seis botones */
 
 .web-bottom-navigation button:nth-child(1) {
   animation-delay: 0.08s;
@@ -1873,8 +2059,9 @@ footer p {
   .header,
   .logged-header,
   .welcome-header {
-    min-height: 70px;
-    padding: 12px 14px;
+    min-height: 68px;
+    padding: 9px 12px;
+    gap: 10px;
   }
 
   .brand {
@@ -1882,17 +2069,26 @@ footer p {
   }
 
   .brand-icon {
-    width: 42px;
-    height: 42px;
+    width: 41px;
+    height: 41px;
+    border-radius: 8px;
+    font-size: 16px;
+  }
+
+  .brand-icon::before {
+    inset: 3px;
+    border-radius: 5px;
   }
 
   .brand h1 {
-    font-size: 15px;
+    font-size: 14px;
+    letter-spacing: 1px;
   }
 
   .brand p {
-    font-size: 9px;
-    letter-spacing: 2px;
+    margin-top: 3px;
+    font-size: 8px;
+    letter-spacing: 1.8px;
   }
 
   .header-actions {
@@ -1900,8 +2096,10 @@ footer p {
   }
 
   .login-button {
-    padding: 10px 12px;
-    font-size: 10px;
+    min-height: 35px;
+    padding: 8px 10px;
+    font-size: 8px;
+    letter-spacing: 0.8px;
   }
 
   .user-email {
@@ -2084,16 +2282,24 @@ footer p {
 
 @media (max-width: 360px) {
   .brand h1 {
-    font-size: 13px;
+    font-size: 12px;
   }
 
   .brand p {
-    letter-spacing: 1px;
+    font-size: 7px;
+    letter-spacing: 1.2px;
+  }
+
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 15px;
   }
 
   .login-button {
-    padding: 9px 8px;
-    font-size: 9px;
+    min-height: 33px;
+    padding: 8px 8px;
+    font-size: 7px;
   }
 
   .competition-menu {
