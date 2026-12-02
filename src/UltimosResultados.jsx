@@ -719,9 +719,9 @@ export default function UltimosResultados({
       flex-direction: column;
       justify-content: center;
       width: 100%;
-      height: 104px;
-      min-height: 104px;
-      padding: 5px 8px;
+      height: 98px;
+      min-height: 98px;
+      padding: 4px 8px;
       text-align: left;
       border: 1px solid rgba(0,217,255,.30);
       border-radius: 15px;
@@ -763,13 +763,14 @@ export default function UltimosResultados({
       line-height: 1;
       height: 10px;
       margin-bottom: 1px;
+      flex-shrink: 0;
     }
 
     .ur-enfrentamiento {
       display: grid;
       grid-template-columns:
         minmax(0,1fr)
-        118px
+        112px
         minmax(0,1fr);
       align-items: center;
       width: 100%;
@@ -796,8 +797,8 @@ export default function UltimosResultados({
 
     .ur-escudo-posicion {
       position: relative;
-      width: 78px;
-      height: 78px;
+      width: 82px;
+      height: 82px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -867,10 +868,11 @@ export default function UltimosResultados({
       display: flex;
       justify-content: center;
       align-items: center;
-      height: 9px;
+      height: 8px;
       margin-top: 1px;
       padding: 0;
       border: 0;
+      flex-shrink: 0;
     }
 
     .ur-estado {
@@ -1215,9 +1217,9 @@ export default function UltimosResultados({
       }
 
       .ur-partido {
-        height: 98px;
-        min-height: 98px;
-        padding: 4px 6px;
+        height: 94px;
+        min-height: 94px;
+        padding: 3px 6px;
         border-radius: 13px;
       }
 
@@ -1229,8 +1231,8 @@ export default function UltimosResultados({
       }
 
       .ur-escudo-posicion {
-        width: 71px;
-        height: 71px;
+        width: 76px;
+        height: 76px;
       }
 
       .ur-marcador {
@@ -1254,27 +1256,29 @@ export default function UltimosResultados({
         display: flex;
         flex-direction: column;
         gap: 7px;
+        width: 100%;
       }
 
       .ur-partido {
-        height: 118px;
-        min-height: 118px;
+        width: 100%;
+        height: 112px;
+        min-height: 112px;
       }
 
       .ur-escudo-posicion {
-        width: 90px;
-        height: 90px;
+        width: 88px;
+        height: 88px;
       }
 
       .ur-enfrentamiento {
         grid-template-columns:
           minmax(0,1fr)
-          145px
+          135px
           minmax(0,1fr);
       }
 
       .ur-marcador {
-        font-size: 35px;
+        font-size: 34px;
       }
     }
   `;
