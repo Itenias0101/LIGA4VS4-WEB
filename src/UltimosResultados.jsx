@@ -403,27 +403,6 @@ function calcularEstadisticasJugador(detalles, nombre) {
   };
 }
 
-/* =========================================
-   FRASE SEGÚN MARCADOR
-========================================= */
-
-function obtenerFraseResultado(marcador1, marcador2) {
-  const clave = `${numeroEntero(marcador1)}-${numeroEntero(
-    marcador2
-  )}`;
-
-  const frases = {
-    "3-0": "CASI ME GANAS 🫢",
-    "3-1": "QUIZÁS CON MÁS PRÁCTICA 😏",
-    "3-2": "NI PORQUE TE DEJE GANAR 2 😏🔥",
-    "2-3": "CASI TE GANO 😅",
-    "1-3": "HOY NO FUE EL DÍA 😬",
-    "0-3": "EL HUESO 💀",
-  };
-
-  return frases[clave] || "";
-}
-
 export default function UltimosResultados({
   matches = [],
   matchesLoading = false,
@@ -730,7 +709,7 @@ export default function UltimosResultados({
     .ur-lista {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 5px;
       width: 100%;
     }
 
@@ -740,17 +719,17 @@ export default function UltimosResultados({
       flex-direction: column;
       justify-content: center;
       width: 100%;
-      height: 145px;
-      min-height: 145px;
-      padding: 7px 9px 6px;
+      height: 104px;
+      min-height: 104px;
+      padding: 5px 8px;
       text-align: left;
-      border: 1px solid rgba(0,217,255,.34);
-      border-radius: 17px;
+      border: 1px solid rgba(0,217,255,.30);
+      border-radius: 15px;
       background:
         radial-gradient(
           circle at 50% 50%,
-          rgba(0,217,255,.11),
-          transparent 52%
+          rgba(0,217,255,.08),
+          transparent 48%
         ),
         linear-gradient(
           145deg,
@@ -765,33 +744,32 @@ export default function UltimosResultados({
         border-color .15s,
         box-shadow .15s;
       box-shadow:
-        inset 0 0 20px rgba(0,0,0,.18);
+        inset 0 0 18px rgba(0,0,0,.18);
     }
 
     .ur-partido:active {
       transform: scale(.985);
       border-color: ${COLORES.cian};
       box-shadow:
-        0 0 18px rgba(0,217,255,.25);
+        0 0 15px rgba(0,217,255,.22);
     }
 
     .ur-partido-jornada {
       text-align: center;
       color: ${COLORES.cian};
-      font-size: 9px;
+      font-size: 8px;
       font-weight: 1000;
-      letter-spacing: 1.2px;
+      letter-spacing: 1px;
       line-height: 1;
-      height: 12px;
+      height: 10px;
       margin-bottom: 1px;
-      flex-shrink: 0;
     }
 
     .ur-enfrentamiento {
       display: grid;
       grid-template-columns:
         minmax(0,1fr)
-        125px
+        118px
         minmax(0,1fr);
       align-items: center;
       width: 100%;
@@ -816,14 +794,10 @@ export default function UltimosResultados({
       height: 100%;
     }
 
-    /* ================================
-       LOGOS GRANDES
-    ================================ */
-
     .ur-escudo-posicion {
       position: relative;
-      width: 100px;
-      height: 100px;
+      width: 78px;
+      height: 78px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -831,7 +805,7 @@ export default function UltimosResultados({
       overflow: visible;
       filter:
         drop-shadow(
-          0 0 10px rgba(0,217,255,.18)
+          0 0 8px rgba(0,217,255,.15)
         );
     }
 
@@ -849,11 +823,9 @@ export default function UltimosResultados({
       align-items: center;
       justify-content: center;
       color: ${COLORES.cian};
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 1000;
     }
-
-    /* NOMBRES DE EQUIPOS OCULTOS */
 
     .ur-equipo-nombre {
       display: none;
@@ -863,75 +835,50 @@ export default function UltimosResultados({
       display: none;
     }
 
-    /* ================================
-       MARCADOR
-    ================================ */
-
     .ur-marcador {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       color: white;
-      font-size: 35px;
+      font-size: 31px;
       line-height: .9;
       font-weight: 1000;
       white-space: nowrap;
       text-shadow:
-        0 0 12px rgba(0,217,255,.20);
+        0 0 10px rgba(0,217,255,.18);
     }
 
     .ur-separador {
       color: #718696;
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 800;
     }
 
-    /* ================================
-       FRASE
-    ================================ */
-
     .ur-frase {
-      width: 100%;
-      margin-top: 8px;
-      text-align: center;
-      color: ${COLORES.cian};
-      font-size: 8.5px;
-      line-height: 1.05;
-      font-weight: 1000;
-      letter-spacing: .3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      text-shadow:
-        0 0 8px rgba(0,217,255,.18);
+      display: none;
     }
 
     .ur-etiqueta-resultado {
       display: none;
     }
 
-    /* ================================
-       PIE
-    ================================ */
-
     .ur-pie-partido {
       display: flex;
       justify-content: center;
       align-items: center;
-      height: 10px;
-      margin-top: 2px;
+      height: 9px;
+      margin-top: 1px;
       padding: 0;
       border: 0;
-      flex-shrink: 0;
     }
 
     .ur-estado {
       color: ${COLORES.verde};
-      font-size: 7.5px;
+      font-size: 7px;
       line-height: 1;
       font-weight: 1000;
-      letter-spacing: .8px;
+      letter-spacing: .7px;
     }
 
     .ur-detalle-link {
@@ -947,7 +894,7 @@ export default function UltimosResultados({
       border: 1px solid ${COLORES.borde};
       border-radius: 12px;
       padding: 9px;
-      margin-top: 8px;
+      margin-top: 7px;
     }
 
     .ur-filtro-superior {
@@ -1264,41 +1211,36 @@ export default function UltimosResultados({
       }
 
       .ur-lista {
-        gap: 6px;
+        gap: 4px;
       }
 
       .ur-partido {
-        height: 136px;
-        min-height: 136px;
-        padding: 6px 6px 5px;
-        border-radius: 15px;
+        height: 98px;
+        min-height: 98px;
+        padding: 4px 6px;
+        border-radius: 13px;
       }
 
       .ur-enfrentamiento {
         grid-template-columns:
           minmax(0,1fr)
-          108px
+          105px
           minmax(0,1fr);
       }
 
       .ur-escudo-posicion {
-        width: 91px;
-        height: 91px;
+        width: 71px;
+        height: 71px;
       }
 
       .ur-marcador {
-        font-size: 31px;
-      }
-
-      .ur-frase {
-        font-size: 7px;
-        margin-top: 7px;
+        font-size: 27px;
       }
     }
 
     /* ================================
        TABLET / PC
-       SIEMPRE VERTICALES
+       SIGUEN VERTICALES
     ================================ */
 
     @media (min-width: 700px) {
@@ -1311,33 +1253,28 @@ export default function UltimosResultados({
       .ur-lista {
         display: flex;
         flex-direction: column;
-        gap: 9px;
+        gap: 7px;
       }
 
       .ur-partido {
-        height: 160px;
-        min-height: 160px;
+        height: 118px;
+        min-height: 118px;
       }
 
       .ur-escudo-posicion {
-        width: 112px;
-        height: 112px;
+        width: 90px;
+        height: 90px;
       }
 
       .ur-enfrentamiento {
         grid-template-columns:
           minmax(0,1fr)
-          155px
+          145px
           minmax(0,1fr);
       }
 
       .ur-marcador {
-        font-size: 38px;
-      }
-
-      .ur-frase {
-        font-size: 9px;
-        margin-top: 9px;
+        font-size: 35px;
       }
     }
   `;
@@ -1622,11 +1559,6 @@ export default function UltimosResultados({
       ) : (
         <div className="ur-lista">
           {partidosVisibles.map((partido) => {
-            const frase = obtenerFraseResultado(
-              partido._marcador1,
-              partido._marcador2
-            );
-
             return (
               <button
                 className="ur-partido"
@@ -1661,12 +1593,6 @@ export default function UltimosResultados({
                         {partido._marcador2}
                       </span>
                     </div>
-
-                    {frase && (
-                      <div className="ur-frase">
-                        {frase}
-                      </div>
-                    )}
                   </div>
 
                   <div className="ur-equipo">
