@@ -1921,7 +1921,7 @@ export default function App() {
               alt="Santa Claus LIGA4VS4"
               style={{
                 width: "auto",
-                height: "285px",
+                height: "145px",
                 maxWidth: "none",
                 objectFit: "contain",
                 objectPosition: "center top",
