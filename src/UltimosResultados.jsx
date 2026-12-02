@@ -971,23 +971,27 @@ export default function UltimosResultados({
 }
 
 /* =========================================
-   NUEVO DISEÑO PRINCIPAL DE RESULTADOS
+   DISEÑO COMPACTO DE RESULTADOS
+   3 RESULTADOS EN LA MISMA PANTALLA
 ========================================= */
 
 .ur-lista {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  gap: 8px;
   width: 100%;
+  align-items: stretch;
 }
 
 .ur-partido {
   position: relative;
   width: 100%;
-  min-height: 355px;
-  padding: 18px 12px 15px;
+  min-width: 0;
+  min-height: 205px;
+  padding: 10px 6px 8px;
   border: 1px solid rgba(0, 217, 255, .28);
-  border-radius: 24px;
+  border-radius: 17px;
   background:
     radial-gradient(
       circle at 50% 48%,
@@ -1015,7 +1019,7 @@ export default function UltimosResultados({
   overflow: hidden;
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.04),
-    0 15px 40px rgba(0,0,0,.32);
+    0 8px 22px rgba(0,0,0,.28);
   transition:
     transform .2s ease,
     border-color .2s ease,
@@ -1048,76 +1052,37 @@ export default function UltimosResultados({
   z-index: 2;
   text-align: center;
   color: rgba(169,189,204,.78);
-  font-size: 10px;
+  font-size: 7px;
   line-height: 1;
   font-weight: 1000;
-  letter-spacing: 1.7px;
-  margin-bottom: 13px;
+  letter-spacing: .8px;
+  margin-bottom: 7px;
+  white-space: nowrap;
 }
 
 .ur-hero-superior {
   position: relative;
   z-index: 3;
-  display: grid;
-  grid-template-columns:
-    minmax(82px, .85fr)
-    minmax(130px, 1.5fr)
-    minmax(82px, .85fr);
-  align-items: center;
-  gap: 7px;
+  display: flex;
+  justify-content: center;
   width: 100%;
 }
 
 .ur-hero-etiqueta {
-  min-height: 50px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 9px 7px;
-  border-radius: 13px;
-  font-size: 10px;
-  line-height: 1.15;
-  font-weight: 1000;
-  letter-spacing: 1.25px;
-}
-
-.ur-hero-etiqueta-ganador {
-  color: #4c3200;
-  background:
-    linear-gradient(
-      145deg,
-      #ffe37a,
-      #ffc629
-    );
-  box-shadow:
-    0 0 20px rgba(255,205,50,.23);
-  border: 1px solid #ffe28a;
-}
-
-.ur-hero-etiqueta-perdedor {
-  color: #ffffff;
-  background:
-    linear-gradient(
-      145deg,
-      #f13d5a,
-      #bd1735
-    );
-  box-shadow:
-    0 0 20px rgba(241,61,90,.18);
-  border: 1px solid rgba(255,116,136,.35);
+  display: none;
 }
 
 .ur-hero-burbuja {
   position: relative;
-  min-height: 82px;
+  width: 100%;
+  min-height: 35px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 12px 8px 15px;
-  border: 2px solid ${COLORES.cian};
-  border-radius: 17px;
+  padding: 5px 3px;
+  border: 1px solid ${COLORES.cian};
+  border-radius: 9px;
   background:
     linear-gradient(
       145deg,
@@ -1125,41 +1090,36 @@ export default function UltimosResultados({
       rgba(7,20,32,.98)
     );
   box-shadow:
-    0 0 18px rgba(0,217,255,.18),
-    inset 0 0 20px rgba(0,217,255,.025);
+    0 0 10px rgba(0,217,255,.13),
+    inset 0 0 12px rgba(0,217,255,.025);
 }
 
 .ur-hero-burbuja::after {
   content: "";
   position: absolute;
-  bottom: -13px;
+  bottom: -6px;
   left: 50%;
-  width: 22px;
-  height: 22px;
+  width: 9px;
+  height: 9px;
   transform: translateX(-50%) rotate(45deg);
   background: #091725;
-  border-right: 2px solid ${COLORES.cian};
-  border-bottom: 2px solid ${COLORES.cian};
+  border-right: 1px solid ${COLORES.cian};
+  border-bottom: 1px solid ${COLORES.cian};
 }
 
 .ur-hero-burbuja-texto {
   color: #ffffff;
-  font-size: 13px;
-  line-height: 1.1;
+  font-size: 7px;
+  line-height: 1.05;
   font-weight: 1000;
-  letter-spacing: .7px;
+  letter-spacing: .2px;
   text-align: center;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .ur-hero-burbuja-equipo {
-  color: ${COLORES.cian};
-  font-size: 17px;
-  line-height: 1.1;
-  font-weight: 1000;
-  margin-top: 9px;
-  text-align: center;
-  overflow-wrap: anywhere;
+  display: none;
 }
 
 .ur-hero-enfrentamiento {
@@ -1168,26 +1128,30 @@ export default function UltimosResultados({
   display: grid;
   grid-template-columns:
     minmax(0,1fr)
-    minmax(95px,.8fr)
+    minmax(32px,.75fr)
     minmax(0,1fr);
   align-items: center;
-  gap: 5px;
-  margin-top: 24px;
+  gap: 2px;
+  margin-top: 11px;
 }
 
 .ur-hero-equipo {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   min-width: 0;
   text-align: center;
 }
 
+.ur-hero-equipo-nombre,
+.ur-hero-medalla-texto {
+  display: none;
+}
+
 .ur-hero-escudo-wrap {
   position: relative;
-  width: 122px;
-  height: 122px;
+  width: 53px;
+  height: 53px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1201,12 +1165,12 @@ export default function UltimosResultados({
   object-fit: contain;
   display: block;
   filter:
-    drop-shadow(0 0 13px rgba(0,217,255,.15));
+    drop-shadow(0 0 8px rgba(0,217,255,.15));
 }
 
 .ur-hero-escudo-fallback {
-  width: 92px;
-  height: 92px;
+  width: 43px;
+  height: 43px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -1217,50 +1181,10 @@ export default function UltimosResultados({
       #17314a,
       #07121d
     );
-  border: 2px solid rgba(0,217,255,.55);
+  border: 1px solid rgba(0,217,255,.55);
   color: ${COLORES.cian};
-  font-size: 25px;
+  font-size: 13px;
   font-weight: 1000;
-}
-
-.ur-hero-equipo-nombre {
-  max-width: 100%;
-  min-height: 25px;
-  margin-top: 8px;
-  color: #ffffff;
-  font-size: 15px;
-  line-height: 1.05;
-  font-weight: 1000;
-  letter-spacing: .8px;
-  overflow-wrap: anywhere;
-}
-
-.ur-hero-equipo-ganador
-  .ur-hero-equipo-nombre {
-  color: ${COLORES.cian};
-}
-
-.ur-hero-equipo-perdedor
-  .ur-hero-equipo-nombre {
-  color: #ffffff;
-}
-
-.ur-hero-medalla-texto {
-  margin-top: 5px;
-  font-size: 10px;
-  line-height: 1;
-  font-weight: 1000;
-  letter-spacing: 1px;
-}
-
-.ur-hero-equipo-ganador
-  .ur-hero-medalla-texto {
-  color: ${COLORES.dorado};
-}
-
-.ur-hero-equipo-perdedor
-  .ur-hero-medalla-texto {
-  color: #ff526c;
 }
 
 .ur-hero-marcador {
@@ -1275,58 +1199,59 @@ export default function UltimosResultados({
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 2px;
   white-space: nowrap;
-  font-size: 52px;
+  font-size: 27px;
   line-height: .95;
   font-weight: 1000;
-  letter-spacing: -2px;
+  letter-spacing: -1px;
 }
 
 .ur-hero-score-ganador {
   color: ${COLORES.cian};
   text-shadow:
-    0 0 18px rgba(0,217,255,.28);
+    0 0 10px rgba(0,217,255,.28);
 }
 
 .ur-hero-score-perdedor {
   color: #ff3c5b;
   text-shadow:
-    0 0 18px rgba(255,60,91,.2);
+    0 0 10px rgba(255,60,91,.2);
 }
 
 .ur-hero-score-separador {
   color: rgba(210,225,235,.8);
-  font-size: 30px;
+  font-size: 16px;
   font-weight: 900;
   letter-spacing: 0;
 }
 
 .ur-hero-resultado {
   color: #aebdca;
-  font-size: 9px;
+  font-size: 5px;
   line-height: 1;
   font-weight: 1000;
-  letter-spacing: 2px;
-  margin-top: 8px;
+  letter-spacing: .7px;
+  margin-top: 4px;
+  white-space: nowrap;
 }
 
 .ur-hero-finalizado {
   position: relative;
   z-index: 2;
-  margin-top: 17px;
+  margin-top: 10px;
   text-align: center;
   color: ${COLORES.verde};
-  font-size: 11px;
+  font-size: 6px;
   line-height: 1;
   font-weight: 1000;
-  letter-spacing: 2px;
+  letter-spacing: 1px;
 }
 
 .ur-hero-finalizado::before {
   content: "●";
-  margin-right: 6px;
-  font-size: 9px;
+  margin-right: 3px;
+  font-size: 5px;
 }
 
 .ur-pie-partido {
@@ -1335,19 +1260,19 @@ export default function UltimosResultados({
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 8px;
-  margin-top: 13px;
-  padding-top: 11px;
+  margin-top: 8px;
+  padding-top: 7px;
   border-top: 1px solid rgba(140,165,185,.14);
 }
 
 .ur-detalle-link {
   color: rgba(0,217,255,.82);
-  font-size: 9px;
+  font-size: 6px;
   line-height: 1;
   font-weight: 1000;
-  letter-spacing: 1px;
+  letter-spacing: .4px;
   text-align: center;
+  white-space: nowrap;
 }
 
 /* =========================================
@@ -1364,7 +1289,7 @@ FILTRO
   border: 1px solid ${COLORES.borde};
   border-radius: 14px;
   padding: 12px;
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 .ur-filtro-superior {
@@ -1716,89 +1641,104 @@ MÓVILES PEQUEÑOS
 @media (max-width: 380px) {
 
   .ur-contenedor {
-    padding-top: 8px;
+    padding:
+      7px 6px 20px;
+  }
+
+  .ur-lista {
+    grid-template-columns:
+      repeat(3, minmax(0,1fr));
+    gap: 5px;
   }
 
   .ur-partido {
-    min-height: 335px;
+    min-height: 190px;
     padding:
-      15px 8px 13px;
-    border-radius: 20px;
+      8px 3px 7px;
+    border-radius: 14px;
   }
 
-  .ur-hero-superior {
-    grid-template-columns:
-      minmax(67px,.8fr)
-      minmax(112px,1.5fr)
-      minmax(67px,.8fr);
-    gap: 4px;
-  }
-
-  .ur-hero-etiqueta {
-    min-height: 45px;
-    padding: 7px 4px;
-    font-size: 8px;
+  .ur-partido-jornada {
+    font-size: 5.5px;
+    letter-spacing: .35px;
+    margin-bottom: 6px;
   }
 
   .ur-hero-burbuja {
-    min-height: 73px;
-    padding:
-      9px 5px 12px;
+    min-height: 32px;
+    padding: 4px 2px;
   }
 
   .ur-hero-burbuja-texto {
-    font-size: 11px;
-  }
-
-  .ur-hero-burbuja-equipo {
-    font-size: 14px;
-    margin-top: 7px;
+    font-size: 5.5px;
   }
 
   .ur-hero-enfrentamiento {
     grid-template-columns:
       minmax(0,1fr)
-      minmax(82px,.8fr)
+      minmax(27px,.7fr)
       minmax(0,1fr);
-    margin-top: 22px;
+    gap: 1px;
+    margin-top: 10px;
   }
 
   .ur-hero-escudo-wrap {
-    width: 92px;
-    height: 92px;
+    width: 47px;
+    height: 47px;
   }
 
   .ur-hero-escudo-fallback {
-    width: 70px;
-    height: 70px;
-    font-size: 20px;
-  }
-
-  .ur-hero-equipo-nombre {
-    font-size: 12px;
-    margin-top: 6px;
-  }
-
-  .ur-hero-medalla-texto {
-    font-size: 8px;
+    width: 38px;
+    height: 38px;
+    font-size: 11px;
   }
 
   .ur-hero-score {
-    font-size: 40px;
-    gap: 5px;
+    font-size: 23px;
+    gap: 1px;
   }
 
   .ur-hero-score-separador {
-    font-size: 23px;
+    font-size: 13px;
+  }
+
+  .ur-hero-resultado {
+    font-size: 4.5px;
+    margin-top: 3px;
   }
 
   .ur-hero-finalizado {
-    margin-top: 13px;
-    font-size: 9px;
+    margin-top: 8px;
+    font-size: 5px;
+    letter-spacing: .6px;
   }
 
   .ur-detalle-link {
-    font-size: 8px;
+    font-size: 5px;
+    letter-spacing: .2px;
+  }
+
+  .ur-pie-partido {
+    margin-top: 6px;
+    padding-top: 5px;
+  }
+
+  .ur-filtro {
+    margin-top: 9px;
+    padding: 10px;
+  }
+
+  .ur-filtro-titulo {
+    font-size: 12px;
+  }
+
+  .ur-filtro-cantidad {
+    font-size: 10px;
+  }
+
+  .ur-select {
+    min-height: 39px;
+    font-size: 12px;
   }
 
   .ur-mapa-card {
@@ -1840,23 +1780,54 @@ PANTALLAS GRANDES
   }
 
   .ur-lista {
-    display: grid;
     grid-template-columns:
-      repeat(2,minmax(0,1fr));
-    gap: 16px;
+      repeat(3,minmax(0,1fr));
+    gap: 12px;
   }
 
   .ur-partido {
-    min-height: 390px;
+    min-height: 245px;
+    padding: 12px 8px 10px;
+  }
+
+  .ur-partido-jornada {
+    font-size: 8px;
+  }
+
+  .ur-hero-burbuja {
+    min-height: 42px;
+  }
+
+  .ur-hero-burbuja-texto {
+    font-size: 8px;
+  }
+
+  .ur-hero-enfrentamiento {
+    grid-template-columns:
+      minmax(0,1fr)
+      minmax(45px,.8fr)
+      minmax(0,1fr);
   }
 
   .ur-hero-escudo-wrap {
-    width: 135px;
-    height: 135px;
+    width: 70px;
+    height: 70px;
   }
 
   .ur-hero-score {
-    font-size: 58px;
+    font-size: 34px;
+  }
+
+  .ur-hero-score-separador {
+    font-size: 20px;
+  }
+
+  .ur-hero-finalizado {
+    font-size: 7px;
+  }
+
+  .ur-detalle-link {
+    font-size: 7px;
   }
 
   .ur-mapa-card {
@@ -2237,7 +2208,7 @@ PANTALLAS GRANDES
   }
 
   /* =========================================
-  VISTA PRINCIPAL: NUEVO DISEÑO
+  VISTA PRINCIPAL
   ========================================= */
 
   return (
@@ -2314,7 +2285,6 @@ PANTALLAS GRANDES
                   </div>
 
                   <div className="ur-hero-superior">
-
                     <div className="ur-hero-etiqueta ur-hero-etiqueta-ganador">
                       🏆 GANADOR
                     </div>
@@ -2332,13 +2302,10 @@ PANTALLAS GRANDES
                     <div className="ur-hero-etiqueta ur-hero-etiqueta-perdedor">
                       DERROTADO
                     </div>
-
                   </div>
 
                   <div className="ur-hero-enfrentamiento">
-
                     <div className="ur-hero-equipo ur-hero-equipo-ganador">
-
                       {renderEscudoGrande(
                         ganador
                       )}
@@ -2350,13 +2317,10 @@ PANTALLAS GRANDES
                       <div className="ur-hero-medalla-texto">
                         🏆 VICTORIA
                       </div>
-
                     </div>
 
                     <div className="ur-hero-marcador">
-
                       <div className="ur-hero-score">
-
                         <span className="ur-hero-score-ganador">
                           {
                             marcadorGanador
@@ -2372,17 +2336,14 @@ PANTALLAS GRANDES
                             marcadorPerdedor
                           }
                         </span>
-
                       </div>
 
                       <div className="ur-hero-resultado">
                         RESULTADO FINAL
                       </div>
-
                     </div>
 
                     <div className="ur-hero-equipo ur-hero-equipo-perdedor">
-
                       {renderEscudoGrande(
                         perdedor
                       )}
@@ -2394,9 +2355,7 @@ PANTALLAS GRANDES
                       <div className="ur-hero-medalla-texto">
                         DERROTA
                       </div>
-
                     </div>
-
                   </div>
 
                   <div className="ur-hero-finalizado">
@@ -2409,7 +2368,6 @@ PANTALLAS GRANDES
                       DETALLE ›
                     </span>
                   </div>
-
                 </button>
               );
             }
@@ -2457,4 +2415,3 @@ PANTALLAS GRANDES
       </div>
     </div>
   );
-}
