@@ -87,14 +87,21 @@ const normalizeTeam = (name) => {
   const normalized = normalizeText(name);
 
   switch (normalized) {
-    case "ETERNITY": return "ETERNITY";
-    case "2D": return "2D";
-    case "KINGS": return "KINGS";
+    case "ETERNITY":
+      return "ETERNITY";
+    case "2D":
+      return "2D";
+    case "KINGS":
+      return "KINGS";
     case "LYCORIS":
-    case "LYCORYS": return "Lycoris";
-    case "THEBUTCHERS": return "THE BUTCHERS";
-    case "NOMERCY": return "NoMercy";
-    default: return String(name || "").trim();
+    case "LYCORYS":
+      return "Lycoris";
+    case "THEBUTCHERS":
+      return "THE BUTCHERS";
+    case "NOMERCY":
+      return "NoMercy";
+    default:
+      return String(name || "").trim();
   }
 };
 
@@ -114,8 +121,11 @@ const parseNumber = (value) => {
   const clean = String(value ?? "")
     .trim()
     .replace(",", ".");
+
   if (!clean) return 0;
+
   const number = Number(clean);
+
   return Number.isFinite(number) ? number : 0;
 };
 
@@ -130,6 +140,7 @@ const formatNotificationDate = (timestamp) => {
 
   try {
     const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+
     return date.toLocaleString("es-PE", {
       day: "2-digit",
       month: "2-digit",
@@ -147,6 +158,7 @@ const formatPostDate = (timestamp) => {
 
   try {
     const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+
     return date.toLocaleString("es-PE", {
       day: "2-digit",
       month: "long",
@@ -176,29 +188,32 @@ const detectCSVSeparator = (text) => {
   let bestScore = -1;
 
   separators.forEach((separator) => {
-    const counts = lines.map((line) => {
-      let count = 0;
-      let insideQuotes = false;
+    const counts = lines
+      .map((line) => {
+        let count = 0;
+        let insideQuotes = false;
 
-      for (let i = 0; i < line.length; i += 1) {
-        const char = line[i];
-        const next = line[i + 1];
+        for (let i = 0; i < line.length; i += 1) {
+          const char = line[i];
+          const next = line[i + 1];
 
-        if (char === '"' && insideQuotes && next === '"') {
-          i += 1;
-        } else if (char === '"') {
-          insideQuotes = !insideQuotes;
-        } else if (char === separator && !insideQuotes) {
-          count += 1;
+          if (char === '"' && insideQuotes && next === '"') {
+            i += 1;
+          } else if (char === '"') {
+            insideQuotes = !insideQuotes;
+          } else if (char === separator && !insideQuotes) {
+            count += 1;
+          }
         }
-      }
 
-      return count;
-    }).filter((count) => count > 0);
+        return count;
+      })
+      .filter((count) => count > 0);
 
     if (counts.length === 0) return;
 
     const frequency = new Map();
+
     counts.forEach((count) => {
       frequency.set(count, (frequency.get(count) || 0) + 1);
     });
@@ -219,9 +234,11 @@ const detectCSVSeparator = (text) => {
 const parseCSV = (text, separator = null) => {
   const source = String(text || "").replace(/^\uFEFF/, "");
   const rows = [];
+
   let row = [];
   let value = "";
   let insideQuotes = false;
+
   const delimiter = separator || detectCSVSeparator(source);
 
   for (let i = 0; i < source.length; i += 1) {
@@ -238,6 +255,7 @@ const parseCSV = (text, separator = null) => {
       value = "";
     } else if ((char === "\n" || char === "\r") && !insideQuotes) {
       if (char === "\r" && next === "\n") i += 1;
+
       row.push(value.trim());
 
       if (row.some((cell) => cell !== "")) {
@@ -252,6 +270,7 @@ const parseCSV = (text, separator = null) => {
   }
 
   row.push(value.trim());
+
   if (row.some((cell) => cell !== "")) {
     rows.push(row);
   }
@@ -266,8 +285,11 @@ const findHeaderIndex = (headers, candidates) =>
 
 const parseScore = (value) => {
   const clean = String(value ?? "").trim();
+
   if (clean === "") return null;
+
   const number = Number(clean);
+
   return Number.isInteger(number) ? number : null;
 };
 
@@ -292,17 +314,40 @@ const isFinishedMatch = (match) => {
 
 const parseMatchesCSV = (csvText) => {
   const rows = parseCSV(csvText);
+
   if (rows.length < 2) return [];
 
   const headers = rows[0];
 
-  const jornadaIndex = findHeaderIndex(headers, ["JORNADA", "FECHA", "MATCHDAY"]);
-  const team1Index = findHeaderIndex(headers, ["EQUIPO1", "EQUIPOA", "LOCAL", "TEAM1"]);
-  const score1Index = findHeaderIndex(headers, ["PUNTOS1", "PUNTAJE1", "MARCADOR1", "SCORE1"]);
-  const team2Index = findHeaderIndex(headers, ["EQUIPO2", "EQUIPOB", "VISITANTE", "TEAM2"]);
-  const score2Index = findHeaderIndex(headers, ["PUNTOS2", "PUNTAJE2", "MARCADOR2", "SCORE2"]);
+  const jornadaIndex = findHeaderIndex(
+    headers,
+    ["JORNADA", "FECHA", "MATCHDAY"]
+  );
 
-  const recognized = jornadaIndex >= 0 && team1Index >= 0 && team2Index >= 0;
+  const team1Index = findHeaderIndex(
+    headers,
+    ["EQUIPO1", "EQUIPOA", "LOCAL", "TEAM1"]
+  );
+
+  const score1Index = findHeaderIndex(
+    headers,
+    ["PUNTOS1", "PUNTAJE1", "MARCADOR1", "SCORE1"]
+  );
+
+  const team2Index = findHeaderIndex(
+    headers,
+    ["EQUIPO2", "EQUIPOB", "VISITANTE", "TEAM2"]
+  );
+
+  const score2Index = findHeaderIndex(
+    headers,
+    ["PUNTOS2", "PUNTAJE2", "MARCADOR2", "SCORE2"]
+  );
+
+  const recognized =
+    jornadaIndex >= 0 &&
+    team1Index >= 0 &&
+    team2Index >= 0;
 
   const indexes = recognized
     ? {
@@ -312,36 +357,64 @@ const parseMatchesCSV = (csvText) => {
         team2: team2Index,
         score2: score2Index
       }
-    : { jornada: 0, team1: 1, score1: 2, team2: 3, score2: 4 };
+    : {
+        jornada: 0,
+        team1: 1,
+        score1: 2,
+        team2: 3,
+        score2: 4
+      };
 
-  return rows.slice(1)
+  return rows
+    .slice(1)
     .map((row) => ({
       jornada: row[indexes.jornada] || "",
       team1: normalizeTeam(row[indexes.team1]),
-      score1: indexes.score1 >= 0 ? row[indexes.score1] || "" : "",
+      score1:
+        indexes.score1 >= 0
+          ? row[indexes.score1] || ""
+          : "",
       team2: normalizeTeam(row[indexes.team2]),
-      score2: indexes.score2 >= 0 ? row[indexes.score2] || "" : ""
+      score2:
+        indexes.score2 >= 0
+          ? row[indexes.score2] || ""
+          : ""
     }))
-    .filter((match) => match.jornada && match.team1 && match.team2);
+    .filter(
+      (match) =>
+        match.jornada &&
+        match.team1 &&
+        match.team2
+    );
 };
 
 const getCurrentMatchday = (matches) => {
   const groups = [];
 
   matches.forEach((match) => {
-    let group = groups.find((item) => item.jornada === match.jornada);
+    let group = groups.find(
+      (item) => item.jornada === match.jornada
+    );
 
     if (!group) {
-      group = { jornada: match.jornada, matches: [] };
+      group = {
+        jornada: match.jornada,
+        matches: []
+      };
+
       groups.push(group);
     }
 
     group.matches.push(match);
   });
 
-  return groups.find((group) =>
-    group.matches.some((match) => !isFinishedMatch(match))
-  ) || null;
+  return (
+    groups.find((group) =>
+      group.matches.some(
+        (match) => !isFinishedMatch(match)
+      )
+    ) || null
+  );
 };
 
 // =========================================
@@ -353,7 +426,10 @@ const parsePlayersCSV = (csvText) => {
   const rows = parseCSV(csvText, separator);
 
   if (rows.length === 0) {
-    console.warn("[LIGA4VS4] El CSV de jugadores llegó vacío.");
+    console.warn(
+      "[LIGA4VS4] El CSV de jugadores llegó vacío."
+    );
+
     return [];
   }
 
@@ -364,13 +440,23 @@ const parsePlayersCSV = (csvText) => {
     "PLAYER",
     "USUARIO"
   ];
-  const teamHeaders = ["EQUIPO", "TEAM", "CLUB"];
+
+  const teamHeaders = [
+    "EQUIPO",
+    "TEAM",
+    "CLUB"
+  ];
 
   const headerIndex = rows.findIndex((row) => {
     const headers = row.map(normalizeHeader);
+
     return (
-      headers.some((header) => playerHeaders.includes(header)) &&
-      headers.some((header) => teamHeaders.includes(header))
+      headers.some((header) =>
+        playerHeaders.includes(header)
+      ) &&
+      headers.some((header) =>
+        teamHeaders.includes(header)
+      )
     );
   });
 
@@ -380,17 +466,31 @@ const parsePlayersCSV = (csvText) => {
   let headerFound = false;
 
   if (headerIndex >= 0) {
-    const headers = rows[headerIndex].map(normalizeHeader);
-    playerIndex = headers.findIndex((header) => playerHeaders.includes(header));
-    teamIndex = headers.findIndex((header) => teamHeaders.includes(header));
+    const headers =
+      rows[headerIndex].map(normalizeHeader);
+
+    playerIndex = headers.findIndex((header) =>
+      playerHeaders.includes(header)
+    );
+
+    teamIndex = headers.findIndex((header) =>
+      teamHeaders.includes(header)
+    );
+
     dataStartIndex = headerIndex + 1;
     headerFound = true;
   }
 
-  const parsedPlayers = rows.slice(dataStartIndex)
+  const parsedPlayers = rows
+    .slice(dataStartIndex)
     .map((row) => {
-      const rawPlayer = String(row[playerIndex] || "").trim();
-      const rawTeam = String(row[teamIndex] || "").trim();
+      const rawPlayer = String(
+        row[playerIndex] || ""
+      ).trim();
+
+      const rawTeam = String(
+        row[teamIndex] || ""
+      ).trim();
 
       return {
         team: normalizeTeam(rawTeam),
@@ -398,27 +498,57 @@ const parsePlayersCSV = (csvText) => {
       };
     })
     .filter((item) => {
-      const normalizedPlayer = normalizeHeader(item.player);
-      const normalizedTeam = normalizeHeader(item.team);
+      const normalizedPlayer =
+        normalizeHeader(item.player);
+
+      const normalizedTeam =
+        normalizeHeader(item.team);
 
       return (
         item.player.length > 0 &&
         item.team.length > 0 &&
-        !["VACANTE", "PORDEFINIR", "JUGADOR", "NICK", "NOMBRE", "PLAYER", "USUARIO"].includes(normalizedPlayer) &&
-        !["EQUIPO", "TEAM", "CLUB"].includes(normalizedTeam)
+        ![
+          "VACANTE",
+          "PORDEFINIR",
+          "JUGADOR",
+          "NICK",
+          "NOMBRE",
+          "PLAYER",
+          "USUARIO"
+        ].includes(normalizedPlayer) &&
+        ![
+          "EQUIPO",
+          "TEAM",
+          "CLUB"
+        ].includes(normalizedTeam)
       );
     });
 
-  console.info("[LIGA4VS4] Diagnóstico CSV de jugadores:", {
-    separador: separator === "\t" ? "TAB" : separator,
-    filasDetectadas: rows.length,
-    encabezadoEncontrado: headerFound,
-    filaEncabezado: headerFound ? headerIndex + 1 : "No encontrado, usando columnas 1 y 2",
-    columnaJugador: playerIndex + 1,
-    columnaEquipo: teamIndex + 1,
-    jugadoresDetectados: parsedPlayers.length,
-    equiposDetectados: [...new Set(parsedPlayers.map((item) => item.team))]
-  });
+  console.info(
+    "[LIGA4VS4] Diagnóstico CSV de jugadores:",
+    {
+      separador:
+        separator === "\t"
+          ? "TAB"
+          : separator,
+      filasDetectadas: rows.length,
+      encabezadoEncontrado: headerFound,
+      filaEncabezado: headerFound
+        ? headerIndex + 1
+        : "No encontrado, usando columnas 1 y 2",
+      columnaJugador: playerIndex + 1,
+      columnaEquipo: teamIndex + 1,
+      jugadoresDetectados:
+        parsedPlayers.length,
+      equiposDetectados: [
+        ...new Set(
+          parsedPlayers.map(
+            (item) => item.team
+          )
+        )
+      ]
+    }
+  );
 
   return parsedPlayers;
 };
@@ -429,53 +559,130 @@ const parsePlayersCSV = (csvText) => {
 
 const parsePlayerStatsCSV = (csvText) => {
   const rows = parseCSV(csvText);
+
   if (!rows.length) return [];
 
   const headerIndex = rows.findIndex((row) => {
-    const normalized = row.map(normalizeHeader);
-    return normalized.includes("JUGADOR") && normalized.includes("EQUIPO");
+    const normalized =
+      row.map(normalizeHeader);
+
+    return (
+      normalized.includes("JUGADOR") &&
+      normalized.includes("EQUIPO")
+    );
   });
 
   if (headerIndex < 0) {
-    throw new Error("No se encontraron las columnas JUGADOR y EQUIPO en el CSV.");
+    throw new Error(
+      "No se encontraron las columnas JUGADOR y EQUIPO en el CSV."
+    );
   }
 
-  const headers = rows[headerIndex].map(normalizeHeader);
+  const headers =
+    rows[headerIndex].map(normalizeHeader);
 
   const indexes = {
-    player: findHeaderIndex(headers, ["JUGADOR"]),
-    team: findHeaderIndex(headers, ["EQUIPO"]),
-    maps: findHeaderIndex(headers, ["MAPAS", "MAPASJUGADOS", "PARTIDOS"]),
-    kills: findHeaderIndex(headers, ["BAJAS", "KILLS"]),
-    deaths: findHeaderIndex(headers, ["MUERTES", "DEATHS"]),
-    assists: findHeaderIndex(headers, ["ASISTENCIAS", "ASSISTS"]),
-    kd: findHeaderIndex(headers, ["KDGLOBAL", "KD", "KDR"]),
-    wins: findHeaderIndex(headers, ["MAPASGANADOS", "GANADOS"]),
-    losses: findHeaderIndex(headers, ["MAPASPERDIDOS", "PERDIDOS"])
+    player: findHeaderIndex(
+      headers,
+      ["JUGADOR"]
+    ),
+    team: findHeaderIndex(
+      headers,
+      ["EQUIPO"]
+    ),
+    maps: findHeaderIndex(
+      headers,
+      ["MAPAS", "MAPASJUGADOS", "PARTIDOS"]
+    ),
+    kills: findHeaderIndex(
+      headers,
+      ["BAJAS", "KILLS"]
+    ),
+    deaths: findHeaderIndex(
+      headers,
+      ["MUERTES", "DEATHS"]
+    ),
+    assists: findHeaderIndex(
+      headers,
+      ["ASISTENCIAS", "ASSISTS"]
+    ),
+    kd: findHeaderIndex(
+      headers,
+      ["KDGLOBAL", "KD", "KDR"]
+    ),
+    wins: findHeaderIndex(
+      headers,
+      ["MAPASGANADOS", "GANADOS"]
+    ),
+    losses: findHeaderIndex(
+      headers,
+      ["MAPASPERDIDOS", "PERDIDOS"]
+    )
   };
 
-  return rows.slice(headerIndex + 1)
+  return rows
+    .slice(headerIndex + 1)
     .map((row) => {
-      const player = String(row[indexes.player] || "").trim();
-      const team = String(row[indexes.team] || "").trim();
-      const kills = parseNumber(indexes.kills >= 0 ? row[indexes.kills] : 0);
-      const deaths = parseNumber(indexes.deaths >= 0 ? row[indexes.deaths] : 0);
-      const assists = parseNumber(indexes.assists >= 0 ? row[indexes.assists] : 0);
-      const kdValue = indexes.kd >= 0 ? row[indexes.kd] : "";
-      const maps = indexes.maps >= 0 ? parseNumber(row[indexes.maps]) : 0;
-      const wins = indexes.wins >= 0 ? parseNumber(row[indexes.wins]) : 0;
-      const losses = indexes.losses >= 0 ? parseNumber(row[indexes.losses]) : 0;
+      const player = String(
+        row[indexes.player] || ""
+      ).trim();
+
+      const team = String(
+        row[indexes.team] || ""
+      ).trim();
+
+      const kills = parseNumber(
+        indexes.kills >= 0
+          ? row[indexes.kills]
+          : 0
+      );
+
+      const deaths = parseNumber(
+        indexes.deaths >= 0
+          ? row[indexes.deaths]
+          : 0
+      );
+
+      const assists = parseNumber(
+        indexes.assists >= 0
+          ? row[indexes.assists]
+          : 0
+      );
+
+      const kdValue =
+        indexes.kd >= 0
+          ? row[indexes.kd]
+          : "";
+
+      const maps =
+        indexes.maps >= 0
+          ? parseNumber(row[indexes.maps])
+          : 0;
+
+      const wins =
+        indexes.wins >= 0
+          ? parseNumber(row[indexes.wins])
+          : 0;
+
+      const losses =
+        indexes.losses >= 0
+          ? parseNumber(row[indexes.losses])
+          : 0;
 
       return {
         player,
-        normalizedPlayer: normalizeNick(player),
+        normalizedPlayer:
+          normalizeNick(player),
         team: normalizeTeam(team),
         kills,
         deaths,
         assists,
-        kd: String(kdValue || "").trim() !== ""
-          ? parseNumber(kdValue)
-          : deaths > 0 ? kills / deaths : kills,
+        kd:
+          String(kdValue || "").trim() !== ""
+            ? parseNumber(kdValue)
+            : deaths > 0
+              ? kills / deaths
+              : kills,
         maps,
         wins,
         losses,
@@ -487,16 +694,26 @@ const parsePlayerStatsCSV = (csvText) => {
     .filter((item) => item.player);
 };
 
-const getPlayerStats = (allStats, nick) => {
-  const normalizedNick = normalizeNick(nick);
-  const ranking = [...allStats].sort((a, b) =>
-    b.kills - a.kills ||
-    b.kd - a.kd ||
-    a.normalizedPlayer.localeCompare(b.normalizedPlayer)
+const getPlayerStats = (
+  allStats,
+  nick
+) => {
+  const normalizedNickValue =
+    normalizeNick(nick);
+
+  const ranking = [...allStats].sort(
+    (a, b) =>
+      b.kills - a.kills ||
+      b.kd - a.kd ||
+      a.normalizedPlayer.localeCompare(
+        b.normalizedPlayer
+      )
   );
 
   const index = ranking.findIndex(
-    (item) => item.normalizedPlayer === normalizedNick
+    (item) =>
+      item.normalizedPlayer ===
+      normalizedNickValue
   );
 
   if (index < 0) return null;
@@ -505,9 +722,11 @@ const getPlayerStats = (allStats, nick) => {
     ...ranking[index],
     ranking: index + 1,
     totalPlayers: ranking.length,
-    winRate: ranking[index].maps > 0
-      ? (ranking[index].wins * 100) / ranking[index].maps
-      : 0
+    winRate:
+      ranking[index].maps > 0
+        ? (ranking[index].wins * 100) /
+          ranking[index].maps
+        : 0
   };
 };
 
@@ -516,21 +735,84 @@ const getPlayerStats = (allStats, nick) => {
 // =========================================
 
 const menuItems = [
-  { id: "clasificacion", number: "01", title: "CLASIFICACIÓN", icon: "🏆" },
-  { id: "proximos", number: "02", title: "PRÓXIMOS ENFRENTAMIENTOS", icon: "⚔️" },
-  { id: "resultados", number: "03", title: "ÚLTIMOS RESULTADOS", icon: "📊" },
-  { id: "equipos", number: "04", title: "EQUIPOS", icon: "🛡️" },
-  { id: "jornadas", number: "05", title: "JORNADAS", icon: "📅" },
-  { id: "publicaciones", number: "06", title: "JUGADAS DESTACADAS", icon: "🎥" }
+  {
+    id: "clasificacion",
+    number: "01",
+    title: "CLASIFICACIÓN",
+    icon: "🏆"
+  },
+  {
+    id: "proximos",
+    number: "02",
+    title: "PRÓXIMOS ENFRENTAMIENTOS",
+    icon: "⚔️"
+  },
+  {
+    id: "resultados",
+    number: "03",
+    title: "ÚLTIMOS RESULTADOS",
+    icon: "📊"
+  },
+  {
+    id: "equipos",
+    number: "04",
+    title: "EQUIPOS",
+    icon: "🛡️"
+  },
+  {
+    id: "jornadas",
+    number: "05",
+    title: "JORNADAS",
+    icon: "📅"
+  },
+  {
+    id: "publicaciones",
+    number: "06",
+    title: "JUGADAS DESTACADAS",
+    icon: "🎥"
+  }
 ];
 
+// =========================================
+// BARRA INFERIOR
+// =========================================
+// IMPORTANTE:
+// Son 6 botones en total.
+// Visualmente se mostrarán 5.
+// El sexto queda desplazado a la derecha
+// y la barra podrá deslizarse horizontalmente.
+
 const bottomItems = [
-  { id: "inicio", label: "INICIO", icon: "🏠" },
-  { id: "clasificacion", label: "CLASIFICACIÓN", icon: "🏆" },
-  { id: "proximos", label: "PRÓXIMOS", icon: "⚔️" },
-  { id: "resultados", label: "RESULTADOS", icon: "📊" },
-  { id: "equipos", label: "EQUIPOS", icon: "🛡️" },
-  { id: "publicaciones", label: "JUGADAS DESTACADAS", icon: "🎥" }
+  {
+    id: "inicio",
+    label: "INICIO",
+    icon: "🏠"
+  },
+  {
+    id: "clasificacion",
+    label: "CLASIFICACIÓN",
+    icon: "🏆"
+  },
+  {
+    id: "proximos",
+    label: "PRÓXIMOS",
+    icon: "⚔️"
+  },
+  {
+    id: "resultados",
+    label: "RESULTADOS",
+    icon: "📊"
+  },
+  {
+    id: "equipos",
+    label: "EQUIPOS",
+    icon: "🛡️"
+  },
+  {
+    id: "publicaciones",
+    label: "JUGADAS DESTACADAS",
+    icon: "🎥"
+  }
 ];
 
 const sectionNames = {
@@ -556,47 +838,88 @@ export default function App() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const [activeSection, setActiveSection] = useState("inicio");
-  const [showCompetitionMenu, setShowCompetitionMenu] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [activeSection, setActiveSection] =
+    useState("inicio");
 
-  const [announcement, setAnnouncement] = useState({ active: false, message: "" });
+  const [showCompetitionMenu, setShowCompetitionMenu] =
+    useState(false);
+
+  const [notificationsOpen, setNotificationsOpen] =
+    useState(false);
+
+  const [announcement, setAnnouncement] =
+    useState({
+      active: false,
+      message: ""
+    });
+
   const [matches, setMatches] = useState([]);
   const [players, setPlayers] = useState([]);
-  const [matchesLoading, setMatchesLoading] = useState(true);
-  const [matchesError, setMatchesError] = useState("");
-  const [playersLoading, setPlayersLoading] = useState(true);
-  const [playersError, setPlayersError] = useState("");
 
-  const [expandedTeams, setExpandedTeams] = useState({});
-  const [expandedTeam, setExpandedTeam] = useState(null);
+  const [matchesLoading, setMatchesLoading] =
+    useState(true);
+
+  const [matchesError, setMatchesError] =
+    useState("");
+
+  const [playersLoading, setPlayersLoading] =
+    useState(true);
+
+  const [playersError, setPlayersError] =
+    useState("");
+
+  const [expandedTeams, setExpandedTeams] =
+    useState({});
+
+  const [expandedTeam, setExpandedTeam] =
+    useState(null);
 
   // =========================================
   // BARRA DE AVISOS FIRESTORE
   // =========================================
 
   useEffect(() => {
-    const announcementRef = doc(db, "configuracion", "barra_avisos");
+    const announcementRef = doc(
+      db,
+      "configuracion",
+      "barra_avisos"
+    );
 
     const unsubscribe = onSnapshot(
       announcementRef,
       (snapshot) => {
         if (!snapshot.exists()) {
-          setAnnouncement({ active: false, message: "" });
+          setAnnouncement({
+            active: false,
+            message: ""
+          });
+
           return;
         }
 
         const data = snapshot.data();
-        const text = String(data.mensaje || "").trim();
+
+        const text = String(
+          data.mensaje || ""
+        ).trim();
 
         setAnnouncement({
-          active: data.activo === true && text.length > 0,
+          active:
+            data.activo === true &&
+            text.length > 0,
           message: text
         });
       },
       (firebaseError) => {
-        console.error("Error al escuchar la barra de avisos:", firebaseError);
-        setAnnouncement({ active: false, message: "" });
+        console.error(
+          "Error al escuchar la barra de avisos:",
+          firebaseError
+        );
+
+        setAnnouncement({
+          active: false,
+          message: ""
+        });
       }
     );
 
@@ -612,69 +935,110 @@ export default function App() {
 
     const loadMatches = async () => {
       try {
-        const response = await fetch(MATCHES_CSV_URL, { cache: "no-store" });
+        const response = await fetch(
+          MATCHES_CSV_URL,
+          {
+            cache: "no-store"
+          }
+        );
 
         if (!response.ok) {
-          throw new Error(`Google Sheets respondió ${response.status} al cargar enfrentamientos.`);
+          throw new Error(
+            `Google Sheets respondió ${response.status} al cargar enfrentamientos.`
+          );
         }
 
-        const csvText = await response.text();
-        const parsedMatches = parseMatchesCSV(csvText);
+        const csvText =
+          await response.text();
+
+        const parsedMatches =
+          parseMatchesCSV(csvText);
 
         if (!mounted) return;
 
         setMatches(parsedMatches);
         setMatchesError("");
-        console.info("[LIGA4VS4] Enfrentamientos cargados:", parsedMatches.length);
+
+        console.info(
+          "[LIGA4VS4] Enfrentamientos cargados:",
+          parsedMatches.length
+        );
       } catch (err) {
-        console.error("[LIGA4VS4] Error cargando enfrentamientos:", err);
+        console.error(
+          "[LIGA4VS4] Error cargando enfrentamientos:",
+          err
+        );
 
         if (!mounted) return;
 
         setMatchesError(
-          err.message || "No se pudieron cargar los enfrentamientos desde Google Sheets."
+          err.message ||
+            "No se pudieron cargar los enfrentamientos desde Google Sheets."
         );
       } finally {
-        if (mounted) setMatchesLoading(false);
+        if (mounted) {
+          setMatchesLoading(false);
+        }
       }
     };
 
     const loadPlayers = async () => {
       try {
-        const response = await fetch(PLAYERS_CSV_URL, { cache: "no-store" });
+        const response = await fetch(
+          PLAYERS_CSV_URL,
+          {
+            cache: "no-store"
+          }
+        );
 
         if (!response.ok) {
-          throw new Error(`Google Sheets respondió ${response.status} al cargar jugadores.`);
+          throw new Error(
+            `Google Sheets respondió ${response.status} al cargar jugadores.`
+          );
         }
 
-        const csvText = await response.text();
+        const csvText =
+          await response.text();
 
         if (!csvText.trim()) {
-          throw new Error("Google Sheets entregó un CSV de jugadores vacío.");
+          throw new Error(
+            "Google Sheets entregó un CSV de jugadores vacío."
+          );
         }
 
-        const parsedPlayers = parsePlayersCSV(csvText);
+        const parsedPlayers =
+          parsePlayersCSV(csvText);
 
         if (!mounted) return;
 
         setPlayers(parsedPlayers);
+
         setPlayersError(
           parsedPlayers.length === 0
             ? "El CSV se descargó, pero no se reconocieron jugadores. Revisa que las columnas sean JUGADOR y EQUIPO o que los datos estén en las columnas 1 y 2."
             : ""
         );
 
-        console.info("[LIGA4VS4] Plantilla de jugadores cargada:", parsedPlayers.length);
+        console.info(
+          "[LIGA4VS4] Plantilla de jugadores cargada:",
+          parsedPlayers.length
+        );
       } catch (err) {
-        console.error("[LIGA4VS4] Error cargando jugadores:", err);
+        console.error(
+          "[LIGA4VS4] Error cargando jugadores:",
+          err
+        );
 
         if (!mounted) return;
 
         setPlayersError(
-          err.message || "No se pudieron cargar los jugadores desde Google Sheets."
+          err.message ||
+            "No se pudieron cargar los jugadores desde Google Sheets."
         );
       } finally {
-        if (mounted) setPlayersLoading(false);
+        if (mounted) {
+          setPlayersLoading(false);
+        }
       }
     };
 
@@ -684,7 +1048,12 @@ export default function App() {
     };
 
     loadAll();
-    const interval = window.setInterval(loadAll, REFRESH_INTERVAL);
+
+    const interval =
+      window.setInterval(
+        loadAll,
+        REFRESH_INTERVAL
+      );
 
     return () => {
       mounted = false;
@@ -692,36 +1061,55 @@ export default function App() {
     };
   }, []);
 
-  const currentMatchday = getCurrentMatchday(matches);
+  const currentMatchday =
+    getCurrentMatchday(matches);
 
   const toggleTeamRoster = (team) => {
-    setExpandedTeams((previous) => ({
-      ...previous,
-      [team]: !previous[team]
-    }));
+    setExpandedTeams(
+      (previous) => ({
+        ...previous,
+        [team]: !previous[team]
+      })
+    );
   };
 
   const getPlayersForTeam = (team) =>
     players.filter(
-      (player) => normalizeText(player.team) === normalizeText(team)
+      (player) =>
+        normalizeText(player.team) ===
+        normalizeText(team)
     );
 
   const toggleCompetitionTeam = (team) => {
-    setExpandedTeam((previous) => previous === team ? null : team);
+    setExpandedTeam(
+      (previous) =>
+        previous === team
+          ? null
+          : team
+    );
   };
 
   // =========================================
   // NOTIFICACIONES
   // =========================================
 
-  const [notifications, setNotifications] = useState([]);
-  const [notificationsLoading, setNotificationsLoading] = useState(false);
-  const [notificationError, setNotificationError] = useState("");
-  const [notificationAction, setNotificationAction] = useState(false);
+  const [notifications, setNotifications] =
+    useState([]);
 
-  const unreadNotifications = notifications.filter(
-    (notification) => notification.leida !== true
-  ).length;
+  const [notificationsLoading, setNotificationsLoading] =
+    useState(false);
+
+  const [notificationError, setNotificationError] =
+    useState("");
+
+  const [notificationAction, setNotificationAction] =
+    useState(false);
+
+  const unreadNotifications =
+    notifications.filter(
+      (notification) =>
+        notification.leida !== true
+    ).length;
 
   useEffect(() => {
     if (!user) {
@@ -734,108 +1122,217 @@ export default function App() {
     setNotificationsLoading(true);
     setNotificationError("");
 
-    const notificationsRef = collection(db, "jugadores", user.uid, "notificaciones");
-    const notificationsQuery = query(notificationsRef, orderBy("createdAt", "desc"));
+    const notificationsRef =
+      collection(
+        db,
+        "jugadores",
+        user.uid,
+        "notificaciones"
+      );
 
-    const unsubscribe = onSnapshot(
-      notificationsQuery,
-      (snapshot) => {
-        const notificationList = snapshot.docs.map((notificationDoc) => ({
-          id: notificationDoc.id,
-          ...notificationDoc.data()
-        }));
+    const notificationsQuery =
+      query(
+        notificationsRef,
+        orderBy(
+          "createdAt",
+          "desc"
+        )
+      );
 
-        setNotifications(notificationList);
-        setNotificationsLoading(false);
-        setNotificationError("");
-      },
-      (firebaseError) => {
-        console.error("Error al cargar las notificaciones:", firebaseError);
-        setNotificationsLoading(false);
-        setNotificationError("No se pudieron cargar las notificaciones.");
-      }
-    );
+    const unsubscribe =
+      onSnapshot(
+        notificationsQuery,
+        (snapshot) => {
+          const notificationList =
+            snapshot.docs.map(
+              (notificationDoc) => ({
+                id: notificationDoc.id,
+                ...notificationDoc.data()
+              })
+            );
+
+          setNotifications(
+            notificationList
+          );
+
+          setNotificationsLoading(false);
+          setNotificationError("");
+        },
+        (firebaseError) => {
+          console.error(
+            "Error al cargar las notificaciones:",
+            firebaseError
+          );
+
+          setNotificationsLoading(false);
+
+          setNotificationError(
+            "No se pudieron cargar las notificaciones."
+          );
+        }
+      );
 
     return () => unsubscribe();
   }, [user]);
 
-  const markNotificationAsRead = async (notification) => {
-    if (notification.leida === true || notificationAction || !user) return;
-
-    try {
-      const notificationRef = doc(
-        db,
-        "jugadores",
-        user.uid,
-        "notificaciones",
-        notification.id
-      );
-
-      await updateDoc(notificationRef, {
-        leida: true,
-        leidaAt: serverTimestamp()
-      });
-    } catch (err) {
-      console.error("Error al marcar notificación:", err);
-      setNotificationError("No se pudo marcar la notificación como leída.");
-    }
-  };
-
-  const deleteNotification = async (notificationId) => {
-    if (notificationAction || !user) return;
-    if (!window.confirm("¿Deseas eliminar esta notificación?")) return;
-
-    setNotificationAction(true);
-    setNotificationError("");
-
-    try {
-      await deleteDoc(doc(
-        db,
-        "jugadores",
-        user.uid,
-        "notificaciones",
-        notificationId
-      ));
-    } catch (err) {
-      console.error("Error al eliminar notificación:", err);
-      setNotificationError("No se pudo eliminar la notificación.");
-    } finally {
-      setNotificationAction(false);
-    }
-  };
-
-  const deleteAllNotifications = async () => {
-    if (notifications.length === 0 || notificationAction || !user) return;
-
-    if (!window.confirm(
-      "¿Deseas eliminar todas tus notificaciones? Esta acción no se puede deshacer."
-    )) return;
-
-    setNotificationAction(true);
-    setNotificationError("");
-
-    try {
-      const notificationsRef = collection(db, "jugadores", user.uid, "notificaciones");
-      const chunks = [];
-
-      for (let i = 0; i < notifications.length; i += 450) {
-        chunks.push(notifications.slice(i, i + 450));
+  const markNotificationAsRead =
+    async (notification) => {
+      if (
+        notification.leida === true ||
+        notificationAction ||
+        !user
+      ) {
+        return;
       }
 
-      for (const chunk of chunks) {
-        const batch = writeBatch(db);
-        chunk.forEach((notification) => {
-          batch.delete(doc(notificationsRef, notification.id));
-        });
-        await batch.commit();
+      try {
+        const notificationRef =
+          doc(
+            db,
+            "jugadores",
+            user.uid,
+            "notificaciones",
+            notification.id
+          );
+
+        await updateDoc(
+          notificationRef,
+          {
+            leida: true,
+            leidaAt: serverTimestamp()
+          }
+        );
+      } catch (err) {
+        console.error(
+          "Error al marcar notificación:",
+          err
+        );
+
+        setNotificationError(
+          "No se pudo marcar la notificación como leída."
+        );
       }
-    } catch (err) {
-      console.error("Error al eliminar todas las notificaciones:", err);
-      setNotificationError("No se pudieron eliminar todas las notificaciones.");
-    } finally {
-      setNotificationAction(false);
-    }
-  };
+    };
+
+  const deleteNotification =
+    async (notificationId) => {
+      if (
+        notificationAction ||
+        !user
+      ) {
+        return;
+      }
+
+      if (
+        !window.confirm(
+          "¿Deseas eliminar esta notificación?"
+        )
+      ) {
+        return;
+      }
+
+      setNotificationAction(true);
+      setNotificationError("");
+
+      try {
+        await deleteDoc(
+          doc(
+            db,
+            "jugadores",
+            user.uid,
+            "notificaciones",
+            notificationId
+          )
+        );
+      } catch (err) {
+        console.error(
+          "Error al eliminar notificación:",
+          err
+        );
+
+        setNotificationError(
+          "No se pudo eliminar la notificación."
+        );
+      } finally {
+        setNotificationAction(false);
+      }
+    };
+
+  const deleteAllNotifications =
+    async () => {
+      if (
+        notifications.length === 0 ||
+        notificationAction ||
+        !user
+      ) {
+        return;
+      }
+
+      if (
+        !window.confirm(
+          "¿Deseas eliminar todas tus notificaciones? Esta acción no se puede deshacer."
+        )
+      ) {
+        return;
+      }
+
+      setNotificationAction(true);
+      setNotificationError("");
+
+      try {
+        const notificationsRef =
+          collection(
+            db,
+            "jugadores",
+            user.uid,
+            "notificaciones"
+          );
+
+        const chunks = [];
+
+        for (
+          let i = 0;
+          i < notifications.length;
+          i += 450
+        ) {
+          chunks.push(
+            notifications.slice(
+              i,
+              i + 450
+            )
+          );
+        }
+
+        for (const chunk of chunks) {
+          const batch =
+            writeBatch(db);
+
+          chunk.forEach(
+            (notification) => {
+              batch.delete(
+                doc(
+                  notificationsRef,
+                  notification.id
+                )
+              );
+            }
+          );
+
+          await batch.commit();
+        }
+      } catch (err) {
+        console.error(
+          "Error al eliminar todas las notificaciones:",
+          err
+        );
+
+        setNotificationError(
+          "No se pudieron eliminar todas las notificaciones."
+        );
+      } finally {
+        setNotificationAction(false);
+      }
+    };
 
   // =========================================
   // CONTROL DE AUTENTICACIÓN
@@ -847,429 +1344,767 @@ export default function App() {
     setError("");
   };
 
-  const handleAuthUserChange = React.useCallback((currentUser) => {
-    setUser(currentUser);
-    setLoading(false);
-  }, []);
+  const handleAuthUserChange =
+    React.useCallback(
+      (currentUser) => {
+        setUser(currentUser);
+        setLoading(false);
+      },
+      []
+    );
 
   // =========================================
   // PERFILES Y ACTIVIDAD
   // =========================================
 
-  const perfil = useActividadPerfil({
-    user,
-    db,
-    setError,
-    openMode,
-    showCompetitionMenu,
-    formatNumber,
-    formatPostDate,
-    STATS_CSV_URL,
-    parsePlayerStatsCSV,
-    getPlayerStats
-  });
+  const perfil =
+    useActividadPerfil({
+      user,
+      db,
+      setError,
+      openMode,
+      showCompetitionMenu,
+      formatNumber,
+      formatPostDate,
+      STATS_CSV_URL,
+      parsePlayerStatsCSV,
+      getPlayerStats
+    });
 
   const {
-    ownProfile, ownProfileLoading, ownProfileOpen, ownProfileError, ownProfileMessage,
-    ownBiographyDraft, ownBiographyEditing, ownProfileSaving, ownPhotoUploading,
-    ownGradientSaving, ownAvatarPosition, ownAvatarDragStart, ownAvatarWasDragged,
-    selectedPlayer, selectedPlayerPhoto, playerPhotoLoading, playerPhotoStatus,
-    selectedPlayerProfile, biographyLikes, biographyLiked, biographyLikeBusy,
-    expandedProfilePhoto, playerView, playerStats, statsLoading, statsError,
-    playerPosts, postsLoading, postsError,
-    resetOwnProfile, closePlayerMenu, openPlayerMenu, openPlayerStats,
-    openPlayerPosts, closePlayerView, toggleBiographyLike,
-    renderExpandedProfilePhoto, renderOwnProfile, renderOwnFloatingAvatar,
-    renderPlayerMenu, renderPlayerProfile, renderPlayerStats, renderPlayerPosts
+    ownProfile,
+    ownProfileLoading,
+    ownProfileOpen,
+    ownProfileError,
+    ownProfileMessage,
+    ownBiographyDraft,
+    ownBiographyEditing,
+    ownProfileSaving,
+    ownPhotoUploading,
+    ownGradientSaving,
+    ownAvatarPosition,
+    ownAvatarDragStart,
+    ownAvatarWasDragged,
+    selectedPlayer,
+    selectedPlayerPhoto,
+    playerPhotoLoading,
+    playerPhotoStatus,
+    selectedPlayerProfile,
+    biographyLikes,
+    biographyLiked,
+    biographyLikeBusy,
+    expandedProfilePhoto,
+    playerView,
+    playerStats,
+    statsLoading,
+    statsError,
+    playerPosts,
+    postsLoading,
+    postsError,
+    resetOwnProfile,
+    closePlayerMenu,
+    openPlayerMenu,
+    openPlayerStats,
+    openPlayerPosts,
+    closePlayerView,
+    toggleBiographyLike,
+    renderExpandedProfilePhoto,
+    renderOwnProfile,
+    renderOwnFloatingAvatar,
+    renderPlayerMenu,
+    renderPlayerProfile,
+    renderPlayerStats,
+    renderPlayerPosts
   } = perfil;
 
   // =========================================
   // CERRAR SESIÓN
   // =========================================
 
-  const handleLogout = async () => {
-    try {
-      await signOut(auth);
+  const handleLogout =
+    async () => {
+      try {
+        await signOut(auth);
 
-      setMode(null);
+        setMode(null);
+        setActiveSection("inicio");
+        setShowCompetitionMenu(false);
+        setNotificationsOpen(false);
+        setNotifications([]);
+        setMessage(
+          "Has cerrado sesión correctamente."
+        );
+        setError("");
+
+        resetOwnProfile();
+      } catch (err) {
+        console.error(
+          "Error al cerrar sesión:",
+          err
+        );
+
+        setError(
+          "No se pudo cerrar la sesión. Inténtalo nuevamente."
+        );
+      }
+    };
+
+  // =========================================
+  // ENTRAR AL CAMPEONATO
+  // =========================================
+
+  const enterChampionship =
+    () => {
+      if (!user) {
+        openMode("login");
+        return;
+      }
+
+      setShowCompetitionMenu(true);
       setActiveSection("inicio");
-      setShowCompetitionMenu(false);
       setNotificationsOpen(false);
-      setNotifications([]);
-      setMessage("Has cerrado sesión correctamente.");
-      setError("");
 
-      resetOwnProfile();
-    } catch (err) {
-      console.error("Error al cerrar sesión:", err);
-      setError("No se pudo cerrar la sesión. Inténtalo nuevamente.");
-    }
-  };
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    };
 
-  const enterChampionship = () => {
-    if (!user) {
-      openMode("login");
-      return;
-    }
+  // =========================================
+  // NAVEGACIÓN
+  // =========================================
 
-    setShowCompetitionMenu(true);
-    setActiveSection("inicio");
-    setNotificationsOpen(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  const navigateTo =
+    (section) => {
+      setActiveSection(section);
 
-  const navigateTo = (section) => {
-    setActiveSection(section);
-    setShowCompetitionMenu(true);
-    setNotificationsOpen(false);
-    setExpandedTeam(null);
-    closePlayerView();
+      setShowCompetitionMenu(true);
+      setNotificationsOpen(false);
+      setExpandedTeam(null);
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+      closePlayerView();
 
-  const returnToWelcome = () => {
-    setShowCompetitionMenu(false);
-    setActiveSection("inicio");
-    setNotificationsOpen(false);
-    setExpandedTeam(null);
-    closePlayerView();
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    };
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  const returnToWelcome =
+    () => {
+      setShowCompetitionMenu(false);
+      setActiveSection("inicio");
+      setNotificationsOpen(false);
+      setExpandedTeam(null);
+
+      closePlayerView();
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    };
 
   // =========================================
   // PANEL NOTIFICACIONES
   // =========================================
 
-  const renderNotifications = () => (
-    <div className="menu-notifications-panel">
-      <div className="notifications-heading">
-        <div>
-          <h3>NOTIFICACIONES</h3>
-          <p>CENTRO DE AVISOS</p>
+  const renderNotifications =
+    () => (
+      <div className="menu-notifications-panel">
+        <div className="notifications-heading">
+          <div>
+            <h3>
+              NOTIFICACIONES
+            </h3>
+
+            <p>
+              CENTRO DE AVISOS
+            </p>
+          </div>
+
+          <button
+            onClick={() =>
+              setNotificationsOpen(false)
+            }
+            aria-label="Cerrar notificaciones"
+          >
+            ✕
+          </button>
         </div>
 
-        <button onClick={() => setNotificationsOpen(false)} aria-label="Cerrar notificaciones">
-          ✕
-        </button>
-      </div>
+        <div
+          style={{
+            height: "2px",
+            background:
+              "linear-gradient(90deg, #00D9FF, transparent)",
+            margin: "10px 0"
+          }}
+        />
 
-      <div style={{
-        height: "2px",
-        background: "linear-gradient(90deg, #00D9FF, transparent)",
-        margin: "10px 0"
-      }} />
-
-      <div style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: "10px",
-        gap: "8px"
-      }}>
-        <span style={{ color: "#8EA6BA", fontSize: "11px", fontWeight: "700" }}>
-          {unreadNotifications} SIN LEER
-        </span>
-
-        {notifications.length > 0 && (
-          <button
-            type="button"
-            onClick={deleteAllNotifications}
-            disabled={notificationAction}
+        <div
+          style={{
+            display: "flex",
+            justifyContent:
+              "space-between",
+            alignItems: "center",
+            marginBottom: "10px",
+            gap: "8px"
+          }}
+        >
+          <span
             style={{
-              background: "transparent",
-              border: "none",
-              color: "#FF6677",
-              fontSize: "10px",
-              fontWeight: "700",
-              cursor: "pointer",
-              padding: "4px"
+              color: "#8EA6BA",
+              fontSize: "11px",
+              fontWeight: "700"
             }}
           >
-            ELIMINAR TODAS
-          </button>
-        )}
-      </div>
+            {unreadNotifications} SIN LEER
+          </span>
 
-      <div className="notifications-list">
-        {notificationsLoading && (
-          <div className="notifications-empty">CARGANDO NOTIFICACIONES...</div>
-        )}
-
-        {!notificationsLoading && !notificationError && notifications.length === 0 && (
-          <div className="notifications-empty">
-            No tienes notificaciones todavía.
-          </div>
-        )}
-
-        {notifications.map((notification) => {
-          const unread = notification.leida !== true;
-
-          return (
-            <article
-              key={notification.id}
-              onClick={() => markNotificationAsRead(notification)}
-              className={`notification-item ${unread ? "unread" : ""}`}
+          {notifications.length >
+            0 && (
+            <button
+              type="button"
+              onClick={
+                deleteAllNotifications
+              }
+              disabled={
+                notificationAction
+              }
+              style={{
+                background:
+                  "transparent",
+                border: "none",
+                color: "#FF6677",
+                fontSize: "10px",
+                fontWeight: "700",
+                cursor: "pointer",
+                padding: "4px"
+              }}
             >
-              <div className="notification-item-content">
-                <div className="notification-item-title">
-                  {unread && <span className="notification-unread-dot" />}
-                  <strong>{notification.titulo || "AVISO DE LIGA4VS4"}</strong>
-                </div>
+              ELIMINAR TODAS
+            </button>
+          )}
+        </div>
 
-                <p>{notification.mensaje || ""}</p>
-                <small>{formatNotificationDate(notification.createdAt)}</small>
+        <div className="notifications-list">
+          {notificationsLoading && (
+            <div className="notifications-empty">
+              CARGANDO NOTIFICACIONES...
+            </div>
+          )}
 
-                {unread && (
-                  <div className="notification-read-hint">
-                    TOCA PARA MARCAR COMO LEÍDA
-                  </div>
-                )}
+          {!notificationsLoading &&
+            !notificationError &&
+            notifications.length ===
+              0 && (
+              <div className="notifications-empty">
+                No tienes
+                notificaciones
+                todavía.
               </div>
+            )}
 
-              <button
-                type="button"
-                aria-label="Eliminar notificación"
-                disabled={notificationAction}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  deleteNotification(notification.id);
-                }}
-                className="notification-delete"
-              >
-                ×
-              </button>
-            </article>
-          );
-        })}
+          {notifications.map(
+            (notification) => {
+              const unread =
+                notification.leida !==
+                true;
+
+              return (
+                <article
+                  key={
+                    notification.id
+                  }
+                  onClick={() =>
+                    markNotificationAsRead(
+                      notification
+                    )
+                  }
+                  className={`notification-item ${
+                    unread
+                      ? "unread"
+                      : ""
+                  }`}
+                >
+                  <div className="notification-item-content">
+                    <div className="notification-item-title">
+                      {unread && (
+                        <span className="notification-unread-dot" />
+                      )}
+
+                      <strong>
+                        {notification.titulo ||
+                          "AVISO DE LIGA4VS4"}
+                      </strong>
+                    </div>
+
+                    <p>
+                      {notification.mensaje ||
+                        ""}
+                    </p>
+
+                    <small>
+                      {formatNotificationDate(
+                        notification.createdAt
+                      )}
+                    </small>
+
+                    {unread && (
+                      <div className="notification-read-hint">
+                        TOCA PARA MARCAR COMO LEÍDA
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    aria-label="Eliminar notificación"
+                    disabled={
+                      notificationAction
+                    }
+                    onClick={(event) => {
+                      event.stopPropagation();
+
+                      deleteNotification(
+                        notification.id
+                      );
+                    }}
+                    className="notification-delete"
+                  >
+                    ×
+                  </button>
+                </article>
+              );
+            }
+          )}
+        </div>
+
+        {notificationError && (
+          <p className="notification-error">
+            {notificationError}
+          </p>
+        )}
+
+        <div className="notifications-footer">
+          LIGA 4VS4 • SISTEMA DE AVISOS
+        </div>
       </div>
-
-      {notificationError && (
-        <p className="notification-error">{notificationError}</p>
-      )}
-
-      <div className="notifications-footer">
-        LIGA 4VS4 • SISTEMA DE AVISOS
-      </div>
-    </div>
-  );
+    );
 
   // =========================================
   // TARJETA DE EQUIPO
   // =========================================
 
-  const renderTeamRoster = (team) => {
-    const teamPlayers = getPlayersForTeam(team);
-    const shield = getTeamShield(team);
-    const isExpanded = expandedTeam === team;
+  const renderTeamRoster =
+    (team) => {
+      const teamPlayers =
+        getPlayersForTeam(team);
 
-    return (
-      <article
-        className={`teams-card ${isExpanded ? "expanded" : ""}`}
-        key={team}
-        onClick={() => toggleCompetitionTeam(team)}
-        aria-expanded={isExpanded}
-      >
-        <div className="teams-card-top">
-          <div className="teams-shield-wrap">
-            {shield ? (
-              <img
-                src={shield}
-                alt={`Escudo ${team}`}
-                className="teams-shield"
-                onError={(event) => {
-                  event.currentTarget.style.display = "none";
-                }}
-              />
-            ) : (
-              <span className="teams-shield-fallback">
-                {normalizeText(team).slice(0, 2)}
-              </span>
-            )}
+      const shield =
+        getTeamShield(team);
+
+      const isExpanded =
+        expandedTeam === team;
+
+      return (
+        <article
+          className={`teams-card ${
+            isExpanded
+              ? "expanded"
+              : ""
+          }`}
+          key={team}
+          onClick={() =>
+            toggleCompetitionTeam(
+              team
+            )
+          }
+          aria-expanded={
+            isExpanded
+          }
+        >
+          <div className="teams-card-top">
+            <div className="teams-shield-wrap">
+              {shield ? (
+                <img
+                  src={shield}
+                  alt={`Escudo ${team}`}
+                  className="teams-shield"
+                  onError={(
+                    event
+                  ) => {
+                    event.currentTarget.style.display =
+                      "none";
+                  }}
+                />
+              ) : (
+                <span className="teams-shield-fallback">
+                  {normalizeText(
+                    team
+                  ).slice(0, 2)}
+                </span>
+              )}
+            </div>
+
+            <h3 className="teams-name">
+              {team}
+            </h3>
+
+            <button
+              type="button"
+              className="teams-toggle-button"
+              onClick={(
+                event
+              ) => {
+                event.stopPropagation();
+
+                toggleCompetitionTeam(
+                  team
+                );
+              }}
+              aria-expanded={
+                isExpanded
+              }
+            >
+              VER PLANTILLA{" "}
+              <strong>
+                {isExpanded
+                  ? "−"
+                  : "+"}
+              </strong>
+            </button>
           </div>
 
-          <h3 className="teams-name">{team}</h3>
-
-          <button
-            type="button"
-            className="teams-toggle-button"
-            onClick={(event) => {
-              event.stopPropagation();
-              toggleCompetitionTeam(team);
-            }}
-            aria-expanded={isExpanded}
-          >
-            VER PLANTILLA <strong>{isExpanded ? "−" : "+"}</strong>
-          </button>
-        </div>
-
-        {isExpanded && (
-          <div className="teams-roster" onClick={(event) => event.stopPropagation()}>
-            {teamPlayers.length === 0 ? (
-              <>
-                <div className="teams-player-row">
-                  <span className="teams-player-number">01</span>
-                  <span className="teams-player-name">POR DEFINIR</span>
-                </div>
-                <p className="teams-empty-roster">SIN MÁS JUGADORES ASIGNADOS</p>
-              </>
-            ) : (
-              <>
-                {teamPlayers.map((player, index) => (
-                  <button
-                    type="button"
-                    className={`teams-player-row ${index === 0 ? "team-captain" : ""}`}
-                    key={`${team}-${player.player}-${index}`}
-                    onClick={() => openPlayerMenu(player.player)}
-                  >
+          {isExpanded && (
+            <div
+              className="teams-roster"
+              onClick={(event) =>
+                event.stopPropagation()
+              }
+            >
+              {teamPlayers.length ===
+              0 ? (
+                <>
+                  <div className="teams-player-row">
                     <span className="teams-player-number">
-                      {String(index + 1).padStart(2, "0")}
+                      01
                     </span>
 
-                    <span className="teams-player-name">{player.player}</span>
+                    <span className="teams-player-name">
+                      POR DEFINIR
+                    </span>
+                  </div>
 
-                    {index === 0 && (
-                      <span className="teams-captain-label">(CAPITÁN)</span>
-                    )}
-                  </button>
-                ))}
+                  <p className="teams-empty-roster">
+                    SIN MÁS JUGADORES
+                    ASIGNADOS
+                  </p>
+                </>
+              ) : (
+                <>
+                  {teamPlayers.map(
+                    (
+                      player,
+                      index
+                    ) => (
+                      <button
+                        type="button"
+                        className={`teams-player-row ${
+                          index ===
+                          0
+                            ? "team-captain"
+                            : ""
+                        }`}
+                        key={`${team}-${player.player}-${index}`}
+                        onClick={() =>
+                          openPlayerMenu(
+                            player.player
+                          )
+                        }
+                      >
+                        <span className="teams-player-number">
+                          {String(
+                            index + 1
+                          ).padStart(
+                            2,
+                            "0"
+                          )}
+                        </span>
 
-                {teamPlayers.length === 1 && (
-                  <p className="teams-empty-roster">SIN MÁS JUGADORES ASIGNADOS</p>
-                )}
-              </>
-            )}
-          </div>
-        )}
-      </article>
-    );
-  };
+                        <span className="teams-player-name">
+                          {
+                            player.player
+                          }
+                        </span>
+
+                        {index ===
+                          0 && (
+                          <span className="teams-captain-label">
+                            (CAPITÁN)
+                          </span>
+                        )}
+                      </button>
+                    )
+                  )}
+
+                  {teamPlayers.length ===
+                    1 && (
+                    <p className="teams-empty-roster">
+                      SIN MÁS JUGADORES
+                      ASIGNADOS
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+        </article>
+      );
+    };
 
   // =========================================
   // MENÚ PRINCIPAL
   // =========================================
 
-  const renderMenu = () => (
-    <section className="competition-menu">
-      <div className="menu-top">
-        <div className="menu-sponsor">
-          <span>PRESENTED BY</span>
-          <h2>LØs_ȺmigØs</h2>
+  const renderMenu =
+    () => (
+      <section className="competition-menu">
+        <div className="menu-top">
+          <div className="menu-sponsor">
+            <span>
+              PRESENTED BY
+            </span>
+
+            <h2>
+              LØs_ȺmigØs
+            </h2>
+          </div>
+
+          <button
+            className="menu-notifications"
+            onClick={() =>
+              setNotificationsOpen(
+                (previous) =>
+                  !previous
+              )
+            }
+            aria-label="Abrir notificaciones"
+            style={{
+              position: "relative"
+            }}
+          >
+            🔔
+
+            {unreadNotifications >
+              0 && (
+              <span className="notification-counter">
+                {unreadNotifications >
+                99
+                  ? "99+"
+                  : unreadNotifications}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {notificationsOpen &&
+          renderNotifications()}
+
+        <div className="menu-section-heading">
+          CENTRO DE COMPETICIÓN
+        </div>
+
+        <div className="competition-grid">
+          {menuItems.map(
+            (item) => (
+              <button
+                key={item.id}
+                className="competition-card"
+                onClick={() =>
+                  navigateTo(
+                    item.id
+                  )
+                }
+              >
+                <span className="competition-card-number">
+                  {item.number}
+                </span>
+
+                <span className="competition-card-icon">
+                  {item.icon}
+                </span>
+
+                <span className="competition-card-title">
+                  {item.title}
+                </span>
+              </button>
+            )
+          )}
+        </div>
+
+        <div className="championship-status">
+          <span className="championship-status-dot" />
+
+          <span>
+            CAMPEONATO EN CURSO
+          </span>
+        </div>
+
+        <div className="menu-footer">
+          LIGA 4VS4 - 2026
         </div>
 
         <button
-          className="menu-notifications"
-          onClick={() => setNotificationsOpen((previous) => !previous)}
-          aria-label="Abrir notificaciones"
-          style={{ position: "relative" }}
+          type="button"
+          className="return-welcome-button"
+          onClick={
+            returnToWelcome
+          }
         >
-          🔔
-          {unreadNotifications > 0 && (
-            <span className="notification-counter">
-              {unreadNotifications > 99 ? "99+" : unreadNotifications}
-            </span>
-          )}
+          VOLVER A LA PANTALLA
+          PRINCIPAL
         </button>
-      </div>
-
-      {notificationsOpen && renderNotifications()}
-
-      <div className="menu-section-heading">CENTRO DE COMPETICIÓN</div>
-
-      <div className="competition-grid">
-        {menuItems.map((item) => (
-          <button
-            key={item.id}
-            className="competition-card"
-            onClick={() => navigateTo(item.id)}
-          >
-            <span className="competition-card-number">{item.number}</span>
-            <span className="competition-card-icon">{item.icon}</span>
-            <span className="competition-card-title">{item.title}</span>
-          </button>
-        ))}
-      </div>
-
-      <div className="championship-status">
-        <span className="championship-status-dot" />
-        <span>CAMPEONATO EN CURSO</span>
-      </div>
-
-      <div className="menu-footer">LIGA 4VS4 - 2026</div>
-
-      <button type="button" className="return-welcome-button" onClick={returnToWelcome}>
-        VOLVER A LA PANTALLA PRINCIPAL
-      </button>
-    </section>
-  );
+      </section>
+    );
 
   // =========================================
   // PANTALLA EQUIPOS
   // =========================================
 
-  const renderTeams = () => (
-    <section className="teams-screen">
-      {playersLoading && players.length === 0 ? (
-        <div className="teams-loading">
-          <span className="matches-spinner" />
-          <p>CARGANDO PLANTILLAS...</p>
-        </div>
-      ) : (
-        <>
-          {playersError && (
-            <div className="matches-state matches-error" style={{ marginBottom: "14px" }}>
-              <p>{playersError}</p>
-              <small style={{ display: "block", marginTop: "8px", color: "#AABBCB" }}>
-                Revisa la consola del navegador para ver el diagnóstico del CSV.
-              </small>
-              <button
-                type="button"
-                className="primary-button"
-                style={{ marginTop: "12px" }}
-                onClick={() => window.location.reload()}
-              >
-                REINTENTAR CARGA
-              </button>
-            </div>
-          )}
+  const renderTeams =
+    () => (
+      <section className="teams-screen">
+        {playersLoading &&
+        players.length === 0 ? (
+          <div className="teams-loading">
+            <span className="matches-spinner" />
 
-          {!playersError && players.length > 0 && (
-            <p style={{
-              color: "#8EA6BA",
-              fontSize: "11px",
-              textAlign: "center",
-              margin: "0 0 12px"
-            }}>
-              {players.length} JUGADORES REGISTRADOS
+            <p>
+              CARGANDO
+              PLANTILLAS...
             </p>
-          )}
-
-          <div className="teams-grid">
-            {TEAMS.map((team) => renderTeamRoster(team))}
           </div>
-        </>
-      )}
-    </section>
-  );
+        ) : (
+          <>
+            {playersError && (
+              <div
+                className="matches-state matches-error"
+                style={{
+                  marginBottom:
+                    "14px"
+                }}
+              >
+                <p>
+                  {playersError}
+                </p>
+
+                <small
+                  style={{
+                    display:
+                      "block",
+                    marginTop:
+                      "8px",
+                    color:
+                      "#AABBCB"
+                  }}
+                >
+                  Revisa la
+                  consola del
+                  navegador para
+                  ver el
+                  diagnóstico del
+                  CSV.
+                </small>
+
+                <button
+                  type="button"
+                  className="primary-button"
+                  style={{
+                    marginTop:
+                      "12px"
+                  }}
+                  onClick={() =>
+                    window.location.reload()
+                  }
+                >
+                  REINTENTAR
+                  CARGA
+                </button>
+              </div>
+            )}
+
+            {!playersError &&
+              players.length >
+                0 && (
+                <p
+                  style={{
+                    color:
+                      "#8EA6BA",
+                    fontSize:
+                      "11px",
+                    textAlign:
+                      "center",
+                    margin:
+                      "0 0 12px"
+                  }}
+                >
+                  {
+                    players.length
+                  }{" "}
+                  JUGADORES
+                  REGISTRADOS
+                </p>
+              )}
+
+            <div className="teams-grid">
+              {TEAMS.map(
+                (team) =>
+                  renderTeamRoster(
+                    team
+                  )
+              )}
+            </div>
+          </>
+        )}
+      </section>
+    );
 
   // =========================================
   // APARTADOS PROVISIONALES
   // =========================================
 
-  const renderSectionPlaceholder = () => (
-    <section className="web-section-placeholder">
-      <span className="placeholder-label">CENTRO DE COMPETICIÓN</span>
-      <h2>{sectionNames[activeSection]}</h2>
-      <p>
-        Este apartado se está preparando para conectarlo con los mismos datos
-        de la aplicación Android.
-      </p>
-      <button className="primary-button" onClick={() => navigateTo("inicio")}>
-        VOLVER AL MENÚ
-      </button>
-    </section>
-  );
+  const renderSectionPlaceholder =
+    () => (
+      <section className="web-section-placeholder">
+        <span className="placeholder-label">
+          CENTRO DE COMPETICIÓN
+        </span>
+
+        <h2>
+          {sectionNames[
+            activeSection
+          ]}
+        </h2>
+
+        <p>
+          Este apartado se está
+          preparando para conectarlo
+          con los mismos datos de la
+          aplicación Android.
+        </p>
+
+        <button
+          className="primary-button"
+          onClick={() =>
+            navigateTo("inicio")
+          }
+        >
+          VOLVER AL MENÚ
+        </button>
+      </section>
+    );
 
   // =========================================
   // INTERFAZ
@@ -1279,46 +2114,93 @@ export default function App() {
     <main className="app">
 
       <AndroidBackHandler
-        showCompetitionMenu={showCompetitionMenu}
-        activeSection={activeSection}
-        playerView={playerView}
-        notificationsOpen={notificationsOpen}
-        closePlayerView={closePlayerView}
-        setActiveSection={setActiveSection}
-        setShowCompetitionMenu={setShowCompetitionMenu}
-        setNotificationsOpen={setNotificationsOpen}
+        showCompetitionMenu={
+          showCompetitionMenu
+        }
+        activeSection={
+          activeSection
+        }
+        playerView={
+          playerView
+        }
+        notificationsOpen={
+          notificationsOpen
+        }
+        closePlayerView={
+          closePlayerView
+        }
+        setActiveSection={
+          setActiveSection
+        }
+        setShowCompetitionMenu={
+          setShowCompetitionMenu
+        }
+        setNotificationsOpen={
+          setNotificationsOpen
+        }
       />
 
       <InicioSesion
         mode={mode}
-        onModeChange={setMode}
-        onUserChange={handleAuthUserChange}
+        onModeChange={
+          setMode
+        }
+        onUserChange={
+          handleAuthUserChange
+        }
       />
 
       {loading ? (
         <div className="loading-screen">
-          <span className="brand-icon">L4</span>
-          <p>CARGANDO LIGA4VS4...</p>
+          <span className="brand-icon">
+            L4
+          </span>
+
+          <p>
+            CARGANDO
+            LIGA4VS4...
+          </p>
         </div>
       ) : (
         <>
           {!showCompetitionMenu && (
             <header className="welcome-header">
               <div className="brand">
-                <span className="brand-icon">L4</span>
+                <span className="brand-icon">
+                  L4
+                </span>
+
                 <div>
-                  <h1>LIGA4VS4</h1>
-                  <p>COMPETICIÓN OFICIAL</p>
+                  <h1>
+                    LIGA4VS4
+                  </h1>
+
+                  <p>
+                    COMPETICIÓN
+                    OFICIAL
+                  </p>
                 </div>
               </div>
 
               <div className="header-actions">
                 {user ? (
-                  <button className="login-button" onClick={handleLogout}>
+                  <button
+                    className="login-button"
+                    onClick={
+                      handleLogout
+                    }
+                  >
                     CERRAR SESIÓN
                   </button>
                 ) : (
-                  <button className="login-button" onClick={() => openMode("login")}>
+                  <button
+                    className="login-button"
+                    onClick={() =>
+                      openMode(
+                        "login"
+                      )
+                    }
+                  >
                     INICIAR SESIÓN
                   </button>
                 )}
@@ -1326,122 +2208,265 @@ export default function App() {
             </header>
           )}
 
-          {showCompetitionMenu && user && (
-            <header className="logged-header">
-              <div className="brand">
-                <span className="brand-icon">L4</span>
-                <div>
-                  <h1>LIGA4VS4</h1>
-                  <p>COMPETICIÓN OFICIAL</p>
-                </div>
-              </div>
+          {showCompetitionMenu &&
+            user && (
+              <header className="logged-header">
+                <div className="brand">
+                  <span className="brand-icon">
+                    L4
+                  </span>
 
-              <button className="login-button" onClick={handleLogout}>
-                CERRAR SESIÓN
-              </button>
-            </header>
-          )}
+                  <div>
+                    <h1>
+                      LIGA4VS4
+                    </h1>
+
+                    <p>
+                      COMPETICIÓN
+                      OFICIAL
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  className="login-button"
+                  onClick={
+                    handleLogout
+                  }
+                >
+                  CERRAR SESIÓN
+                </button>
+              </header>
+            )}
 
           {!showCompetitionMenu ? (
             <>
               <WelcomeScreen
-                announcement={announcement}
-                matchesLoading={matchesLoading}
-                matchesError={matchesError}
-                currentMatchday={currentMatchday}
-                isFinishedMatch={isFinishedMatch}
-                getTeamShield={getTeamShield}
-                normalizeText={normalizeText}
-                expandedTeams={expandedTeams}
-                toggleTeamRoster={toggleTeamRoster}
-                playersLoading={playersLoading}
-                players={players}
-                getPlayersForTeam={getPlayersForTeam}
-                playersError={playersError}
+                announcement={
+                  announcement
+                }
+                matchesLoading={
+                  matchesLoading
+                }
+                matchesError={
+                  matchesError
+                }
+                currentMatchday={
+                  currentMatchday
+                }
+                isFinishedMatch={
+                  isFinishedMatch
+                }
+                getTeamShield={
+                  getTeamShield
+                }
+                normalizeText={
+                  normalizeText
+                }
+                expandedTeams={
+                  expandedTeams
+                }
+                toggleTeamRoster={
+                  toggleTeamRoster
+                }
+                playersLoading={
+                  playersLoading
+                }
+                players={
+                  players
+                }
+                getPlayersForTeam={
+                  getPlayersForTeam
+                }
+                playersError={
+                  playersError
+                }
                 user={user}
-                enterChampionship={enterChampionship}
-                openMode={openMode}
+                enterChampionship={
+                  enterChampionship
+                }
+                openMode={
+                  openMode
+                }
               />
 
               {message && (
                 <div className="global-message success-message">
                   {message}
-                  <button onClick={() => setMessage("")}>×</button>
+
+                  <button
+                    onClick={() =>
+                      setMessage("")
+                    }
+                  >
+                    ×
+                  </button>
                 </div>
               )}
 
               {error && (
                 <div className="global-message error-message">
                   {error}
-                  <button onClick={() => setError("")}>×</button>
+
+                  <button
+                    onClick={() =>
+                      setError("")
+                    }
+                  >
+                    ×
+                  </button>
                 </div>
               )}
 
               <footer>
-                LIGA4VS4 OFICIAL © 2026
-                <p>UNA LIGA. UNA COMUNIDAD.</p>
+                LIGA4VS4 OFICIAL
+                © 2026
+
+                <p>
+                  UNA LIGA. UNA
+                  COMUNIDAD.
+                </p>
               </footer>
             </>
           ) : (
             <>
-              {playerView === "profile"
+              {playerView ===
+              "profile"
                 ? renderPlayerProfile()
-                : playerView === "stats"
+                : playerView ===
+                  "stats"
                   ? renderPlayerStats()
-                  : playerView === "posts"
+                  : playerView ===
+                    "posts"
                     ? renderPlayerPosts()
-                    : activeSection === "inicio"
+                    : activeSection ===
+                      "inicio"
                       ? renderMenu()
-                      : activeSection === "equipos"
+                      : activeSection ===
+                        "equipos"
                         ? renderTeams()
-                        : activeSection === "clasificacion"
+                        : activeSection ===
+                          "clasificacion"
                           ? (
                             <Clasificacion
-                              teams={TEAMS}
-                              matches={matches}
-                              loading={matchesLoading}
-                              error={matchesError}
-                              getTeamShield={getTeamShield}
+                              teams={
+                                TEAMS
+                              }
+                              matches={
+                                matches
+                              }
+                              loading={
+                                matchesLoading
+                              }
+                              error={
+                                matchesError
+                              }
+                              getTeamShield={
+                                getTeamShield
+                              }
                             />
                           )
-                          : activeSection === "proximos"
+                          : activeSection ===
+                            "proximos"
                             ? (
                               <ProximosEnfrentamientos
-                                matches={matches}
-                                players={players}
-                                loading={matchesLoading}
-                                error={matchesError}
-                                playersLoading={playersLoading}
-                                playersError={playersError}
-                                getTeamShield={getTeamShield}
-                                openPlayerMenu={openPlayerMenu}
+                                matches={
+                                  matches
+                                }
+                                players={
+                                  players
+                                }
+                                loading={
+                                  matchesLoading
+                                }
+                                error={
+                                  matchesError
+                                }
+                                playersLoading={
+                                  playersLoading
+                                }
+                                playersError={
+                                  playersError
+                                }
+                                getTeamShield={
+                                  getTeamShield
+                                }
+                                openPlayerMenu={
+                                  openPlayerMenu
+                                }
                               />
                             )
-                            : activeSection === "resultados"
+                            : activeSection ===
+                              "resultados"
                               ? (
                                 <UltimosResultados
-                                  matches={matches}
-                                  matchesLoading={matchesLoading}
-                                  matchesError={matchesError}
-                                  getTeamShield={getTeamShield}
-                                  openPlayerMenu={openPlayerMenu}
+                                  matches={
+                                    matches
+                                  }
+                                  matchesLoading={
+                                    matchesLoading
+                                  }
+                                  matchesError={
+                                    matchesError
+                                  }
+                                  getTeamShield={
+                                    getTeamShield
+                                  }
+                                  openPlayerMenu={
+                                    openPlayerMenu
+                                  }
                                 />
                               )
-                              : activeSection === "publicaciones"
-                                ? <Publicaciones />
+                              : activeSection ===
+                                "publicaciones"
+                                ? (
+                                  <Publicaciones />
+                                )
                                 : renderSectionPlaceholder()}
 
-              <nav className="web-bottom-navigation">
-                {bottomItems.map((item, index) => (
-                  <button
-                    key={item.id}
-                    className={`bottom-nav-item bottom-nav-item-${index + 1} ${activeSection === item.id && !playerView ? "active" : ""}`}
-                    onClick={() => navigateTo(item.id)}
-                  >
-                    <span>{item.icon}</span>
-                    <small>{item.label}</small>
-                  </button>
-                ))}
+              <nav
+                className="web-bottom-navigation"
+                aria-label="Navegación principal"
+              >
+                {bottomItems.map(
+                  (
+                    item,
+                    index
+                  ) => (
+                    <button
+                      key={
+                        item.id
+                      }
+                      type="button"
+                      className={`bottom-nav-item bottom-nav-item-${
+                        index + 1
+                      } ${
+                        activeSection ===
+                          item.id &&
+                        !playerView
+                          ? "active"
+                          : ""
+                      }`}
+                      onClick={() =>
+                        navigateTo(
+                          item.id
+                        )
+                      }
+                    >
+                      <span>
+                        {
+                          item.icon
+                        }
+                      </span>
+
+                      <small>
+                        {
+                          item.label
+                        }
+                      </small>
+                    </button>
+                  )
+                )}
               </nav>
             </>
           )}
