@@ -1865,15 +1865,20 @@ export default function App() {
 
   const renderMenu =
     () => (
-      <section className="competition-menu">
+      <section
+        className="competition-menu"
+        style={{
+          position: "relative"
+        }}
+      >
         <div
           className="menu-top"
           style={{
             position: "relative",
-            height: "475px",
-            minHeight: "475px",
+            minHeight: "125px",
+            height: "125px",
             display: "flex",
-            alignItems: "flex-end",
+            alignItems: "center",
             justifyContent: "center",
             width: "100%",
             overflow: "visible",
@@ -1881,62 +1886,59 @@ export default function App() {
           }}
         >
           {/* =====================================
-              SANTA GRANDE DETRÁS DEL MENÚ
+              SANTA PRINCIPAL
               Archivo: public/santa.png
+
+              SANTA GRANDE + HALO AZUL NEÓN.
+              QUEDA DETRÁS DE LAS TARJETAS.
           ====================================== */}
 
           <div
             className="menu-sponsor"
             style={{
               position: "absolute",
-              left: "0",
-              top: "0",
+              left: "50%",
+              top: "-5px",
+              transform: "translateX(-50%)",
               width: "100%",
-              height: "475px",
+              height: "300px",
               display: "flex",
               alignItems: "flex-start",
               justifyContent: "center",
               overflow: "visible",
               pointerEvents: "none",
-              zIndex: 1
+              zIndex: 1,
+
+              background:
+                "radial-gradient(ellipse at center 42%, rgba(0, 217, 255, 0.32) 0%, rgba(0, 150, 255, 0.20) 22%, rgba(0, 90, 180, 0.10) 42%, transparent 70%)",
+
+              filter:
+                "drop-shadow(0 0 22px rgba(0, 217, 255, 0.28))"
             }}
           >
-            <div
+            <img
+              src="/santa.png"
+              alt="Santa Claus LIGA4VS4"
               style={{
-                position: "absolute",
-                left: "50%",
-                top: "0",
-                transform: "translateX(-50%)",
-                width: "100%",
-                height: "475px",
-                display: "flex",
-                alignItems: "flex-start",
-                justifyContent: "center",
-                overflow: "visible"
+                width: "auto",
+                height: "285px",
+                maxWidth: "none",
+                objectFit: "contain",
+                objectPosition: "center top",
+                display: "block",
+
+                transform:
+                  "translateY(-2px)",
+
+                filter:
+                  "drop-shadow(0 0 10px rgba(0, 217, 255, 0.55)) drop-shadow(0 0 28px rgba(0, 150, 255, 0.30))"
               }}
-            >
-              <img
-                src="/santa.png"
-                alt="Santa Claus LIGA4VS4"
-                style={{
-                  width: "min(760px, 118vw)",
-                  height: "auto",
-                  minWidth: "620px",
-                  maxWidth: "118vw",
-                  objectFit: "contain",
-                  objectPosition: "center top",
-                  display: "block",
-                  transform: "translateY(0px)",
-                  filter:
-                    "drop-shadow(0 0 18px rgba(0, 217, 255, 0.20))"
-                }}
-              />
-            </div>
+            />
           </div>
 
           {/* =====================================
               CAMPANA DE NOTIFICACIONES
-              SIEMPRE POR DELANTE DE SANTA
+              QUEDA POR ENCIMA DE SANTA
           ====================================== */}
 
           <button
@@ -1951,9 +1953,9 @@ export default function App() {
             style={{
               position: "absolute",
               right: "4px",
-              top: "145px",
-              transform: "none",
-              zIndex: 10,
+              top: "50%",
+              transform: "translateY(-50%)",
+              zIndex: 8,
               margin: 0
             }}
           >
@@ -1969,42 +1971,26 @@ export default function App() {
               </span>
             )}
           </button>
-
-          {/* =====================================
-              ZONA INFERIOR DEL PERSONAJE
-              EL ENCABEZADO QUEDA POR ENCIMA
-          ====================================== */}
-
-          <div
-            style={{
-              position: "absolute",
-              left: "0",
-              right: "0",
-              bottom: "0",
-              zIndex: 6,
-              pointerEvents: "none"
-            }}
-          >
-            <div
-              className="menu-section-heading"
-              style={{
-                pointerEvents: "auto",
-                marginBottom: "0"
-              }}
-            >
-              CENTRO DE COMPETICIÓN
-            </div>
-          </div>
         </div>
 
         {notificationsOpen &&
           renderNotifications()}
 
         <div
+          className="menu-section-heading"
+          style={{
+            position: "relative",
+            zIndex: 5
+          }}
+        >
+          CENTRO DE COMPETICIÓN
+        </div>
+
+        <div
           className="competition-grid"
           style={{
             position: "relative",
-            zIndex: 7
+            zIndex: 6
           }}
         >
           {menuItems.map(
@@ -2017,6 +2003,10 @@ export default function App() {
                     item.id
                   )
                 }
+                style={{
+                  position: "relative",
+                  zIndex: 7
+                }}
               >
                 <span className="competition-card-number">
                   {item.number}
@@ -2034,7 +2024,13 @@ export default function App() {
           )}
         </div>
 
-        <div className="championship-status">
+        <div
+          className="championship-status"
+          style={{
+            position: "relative",
+            zIndex: 7
+          }}
+        >
           <span className="championship-status-dot" />
 
           <span>
@@ -2042,7 +2038,13 @@ export default function App() {
           </span>
         </div>
 
-        <div className="menu-footer">
+        <div
+          className="menu-footer"
+          style={{
+            position: "relative",
+            zIndex: 7
+          }}
+        >
           LIGA 4VS4 - 2026
         </div>
 
@@ -2052,6 +2054,10 @@ export default function App() {
           onClick={
             returnToWelcome
           }
+          style={{
+            position: "relative",
+            zIndex: 7
+          }}
         >
           VOLVER A LA PANTALLA
           PRINCIPAL
