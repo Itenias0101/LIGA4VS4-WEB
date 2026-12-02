@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import {
@@ -84,8 +85,8 @@ async function llamarWorker(body, token) {
   if (!response.ok || !resultado.success) {
     throw new Error(
       resultado.error ||
-        resultado.message ||
-        "No se pudo completar la operación."
+      resultado.message ||
+      "No se pudo completar la operación."
     );
   }
 
@@ -110,23 +111,19 @@ async function crearNotificacionActividad({
 
   if (publicacion.uid === usuario.uid) return;
 
-  if (!nombreJugador) {
-    throw new Error("No se pudo identificar al usuario que interactuó.");
+  if (!nombreJugador || !equipoJugador) {
+    throw new Error("No se pudo identificar al jugador que interactuó.");
   }
 
   const esReaccion = tipo === "REACCION_PUBLICACION";
-
-  const identificacionActor = equipoJugador
-    ? `${nombreJugador} · ${equipoJugador}`
-    : `${nombreJugador} · ADMINISTRACIÓN`;
 
   const titulo = esReaccion
     ? "Nueva reacción en tu publicación"
     : "Nuevo comentario en tu publicación";
 
   const mensaje = esReaccion
-    ? `${identificacionActor} reaccionó a tu publicación: ${nombreReaccion}.`
-    : `${identificacionActor} comentó: "${textoComentario.slice(0, 180)}"`;
+    ? `${nombreJugador} · ${equipoJugador} reaccionó a tu publicación: ${nombreReaccion}.`
+    : `${nombreJugador} · ${equipoJugador} comentó: "${textoComentario.slice(0, 180)}"`;
 
   const notificacionesRef = collection(
     db,
@@ -143,7 +140,7 @@ async function crearNotificacionActividad({
     tipo,
     actorUid: usuario.uid,
     actorNick: nombreJugador,
-    actorEquipo: equipoJugador || "",
+    actorEquipo: equipoJugador,
     publicacionId: publicacion.id,
     interaccionId
   });
@@ -189,9 +186,9 @@ function PublicacionInteracciones({
 
   const comentarioRef = useRef(null);
 
-  const puedeInteractuar = Boolean(
-    usuario && (jugadorAsignado || esAdmin)
-  );
+  // =========================================
+  // ESCUCHAR REACCIONES
+  // =========================================
 
   useEffect(() => {
     if (!usuario || !publicacion?.id) {
@@ -223,7 +220,11 @@ function PublicacionInteracciones({
     );
 
     return () => unsubscribe();
-  }, [usuario, publicacion?.id]);
+  }, [usuario, publicacion.id]);
+
+  // =========================================
+  // ESCUCHAR COMENTARIOS
+  // =========================================
 
   useEffect(() => {
     if (!usuario || !publicacion?.id) {
@@ -260,7 +261,11 @@ function PublicacionInteracciones({
     );
 
     return () => unsubscribe();
-  }, [usuario, publicacion?.id]);
+  }, [usuario, publicacion.id]);
+
+  // =========================================
+  // ESCUCHAR PERFILES DE QUIENES COMENTAN
+  // =========================================
 
   const uidsComentarios = [
     ...new Set(
@@ -268,9 +273,7 @@ function PublicacionInteracciones({
         .map((comentario) => comentario.uid)
         .filter(Boolean)
     )
-  ]
-    .sort()
-    .join("|");
+  ].sort().join("|");
 
   useEffect(() => {
     if (!uidsComentarios) {
@@ -319,7 +322,11 @@ function PublicacionInteracciones({
 
     return () => {
       activo = false;
-      escuchas.forEach((unsubscribe) => unsubscribe());
+
+      escuchas.forEach((unsubscribe) => {
+        unsubscribe();
+      });
+
       escuchas.clear();
     };
   }, [uidsComentarios]);
@@ -328,8 +335,14 @@ function PublicacionInteracciones({
     (reaccion) => reaccion.uid === usuario?.uid
   );
 
+  const puedeInteractuar = Boolean(usuario && jugadorAsignado);
+
+  // =========================================
+  // REGISTRAR, CAMBIAR O RETIRAR REACCIÓN
+  // =========================================
+
   const gestionarReaccion = async (tipo) => {
-    if (!puedeInteractuar || reaccionando) return;
+    if (!usuario || !jugadorAsignado || reaccionando) return;
 
     setErrorInteraccion("");
     setMensajeInteraccion("");
@@ -351,10 +364,7 @@ function PublicacionInteracciones({
 
         const datosReaccion = {
           uid: usuario.uid,
-          nombre:
-            nombreJugador ||
-            usuario.displayName ||
-            "ADMINISTRACIÓN",
+          nombre: nombreJugador || usuario.displayName || "JUGADOR",
           tipo,
           updatedAt: serverTimestamp()
         };
@@ -377,13 +387,11 @@ function PublicacionInteracciones({
             await crearNotificacionActividad({
               publicacion,
               usuario,
-              nombreJugador:
-                nombreJugador || "ADMINISTRACIÓN",
+              nombreJugador,
               equipoJugador,
               tipo: "REACCION_PUBLICACION",
               interaccionId: usuario.uid,
-              nombreReaccion:
-                reaccionSeleccionada?.nombre || tipo
+              nombreReaccion: reaccionSeleccionada?.nombre || tipo
             });
           } catch (errorNotificacion) {
             console.error(
@@ -410,17 +418,19 @@ function PublicacionInteracciones({
     }
   };
 
+  // =========================================
+  // PUBLICAR COMENTARIO
+  // =========================================
+
   const publicarComentario = async (event) => {
     event.preventDefault();
 
-    if (!puedeInteractuar || enviandoComentario) return;
+    if (!usuario || !jugadorAsignado || enviandoComentario) return;
 
     const texto = textoComentario.trim();
 
     if (!texto) {
-      setErrorInteraccion(
-        "Escribe un comentario antes de enviarlo."
-      );
+      setErrorInteraccion("Escribe un comentario antes de enviarlo.");
       return;
     }
 
@@ -445,10 +455,7 @@ function PublicacionInteracciones({
 
       const comentarioCreado = await addDoc(comentariosRef, {
         uid: usuario.uid,
-        nombre:
-          nombreJugador ||
-          usuario.displayName ||
-          "ADMINISTRACIÓN",
+        nombre: nombreJugador || usuario.displayName || "JUGADOR",
         texto,
         createdAt: serverTimestamp()
       });
@@ -462,8 +469,7 @@ function PublicacionInteracciones({
           await crearNotificacionActividad({
             publicacion,
             usuario,
-            nombreJugador:
-              nombreJugador || "ADMINISTRACIÓN",
+            nombreJugador,
             equipoJugador,
             tipo: "COMENTARIO_PUBLICACION",
             interaccionId: comentarioCreado.id,
@@ -493,6 +499,10 @@ function PublicacionInteracciones({
     }
   };
 
+  // =========================================
+  // ELIMINAR COMENTARIO
+  // =========================================
+
   const eliminarComentario = async (comentario) => {
     if (!usuario || !comentario?.id) return;
 
@@ -500,9 +510,7 @@ function PublicacionInteracciones({
 
     if (!esAutor && !esAdmin) return;
 
-    if (!window.confirm("¿Deseas eliminar este comentario?")) {
-      return;
-    }
+    if (!window.confirm("¿Deseas eliminar este comentario?")) return;
 
     setErrorInteraccion("");
     setMensajeInteraccion("");
@@ -547,19 +555,14 @@ function PublicacionInteracciones({
         <div className="publicacion-resumen-reacciones">
           {resumenReacciones.length > 0 ? (
             <>
-              <div className="publicacion-resumen-emojis">
+              <span className="publicacion-reacciones-emojis">
                 {resumenReacciones.map((reaccion) => (
-                  <span key={reaccion.tipo}>
-                    {reaccion.emoji}
-                  </span>
+                  <span key={reaccion.tipo}>{reaccion.emoji}</span>
                 ))}
-              </div>
-
+              </span>
               <span>
                 {totalReacciones}{" "}
-                {totalReacciones === 1
-                  ? "reacción"
-                  : "reacciones"}
+                {totalReacciones === 1 ? "reacción" : "reacciones"}
               </span>
             </>
           ) : (
@@ -570,14 +573,10 @@ function PublicacionInteracciones({
         <button
           type="button"
           className="publicacion-comentarios-contador"
-          onClick={() =>
-            setMostrarComentarios((actual) => !actual)
-          }
+          onClick={() => setMostrarComentarios((actual) => !actual)}
         >
           {comentarios.length}{" "}
-          {comentarios.length === 1
-            ? "comentario"
-            : "comentarios"}
+          {comentarios.length === 1 ? "comentario" : "comentarios"}
         </button>
       </div>
 
@@ -589,17 +588,13 @@ function PublicacionInteracciones({
             <button
               key={reaccion.tipo}
               type="button"
-              className={`publicacion-reaccion-btn ${
-                activa ? "activa" : ""
-              }`}
-              onClick={() =>
-                gestionarReaccion(reaccion.tipo)
-              }
+              className={`publicacion-reaccion-btn ${activa ? "activa" : ""}`}
+              onClick={() => gestionarReaccion(reaccion.tipo)}
               disabled={!puedeInteractuar || reaccionando}
               title={
                 puedeInteractuar
                   ? reaccion.nombre
-                  : "Necesitas ser un jugador asignado o un administrador verificado"
+                  : "Necesitas ser un jugador asignado para reaccionar"
               }
               aria-pressed={activa}
             >
@@ -616,24 +611,19 @@ function PublicacionInteracciones({
         </p>
       )}
 
-      {usuario && !jugadorAsignado && !esAdmin && (
+      {usuario && !jugadorAsignado && (
         <p className="publicacion-interaccion-aviso">
-          Solo los jugadores asignados y administradores
-          verificados pueden reaccionar y comentar.
+          Solo los jugadores asignados pueden reaccionar y comentar.
         </p>
       )}
 
       <button
         type="button"
         className="publicacion-toggle-comentarios"
-        onClick={() =>
-          setMostrarComentarios((actual) => !actual)
-        }
+        onClick={() => setMostrarComentarios((actual) => !actual)}
       >
         <span>💬</span>
-        {mostrarComentarios
-          ? "OCULTAR COMENTARIOS"
-          : "VER COMENTARIOS"}
+        {mostrarComentarios ? "OCULTAR COMENTARIOS" : "VER COMENTARIOS"}
         <span className="publicacion-toggle-flecha">
           {mostrarComentarios ? "▲" : "▼"}
         </span>
@@ -643,18 +633,13 @@ function PublicacionInteracciones({
         <div className="publicacion-comentarios">
           {comentarios.length === 0 ? (
             <div className="publicacion-comentarios-vacio">
-              Todavía no hay comentarios. ¡Inicia la
-              conversación!
+              Todavía no hay comentarios. ¡Inicia la conversación!
             </div>
           ) : (
             <div className="publicacion-lista-comentarios">
               {comentarios.map((comentario) => {
-                const esAutor =
-                  comentario.uid === usuario?.uid;
-
-                const puedeEliminarComentario = Boolean(
-                  esAutor || esAdmin
-                );
+                const esAutor = comentario.uid === usuario?.uid;
+                const puedeEliminarComentario = Boolean(esAutor || esAdmin);
 
                 const perfilComentario =
                   perfilesComentarios[comentario.uid] || null;
@@ -666,30 +651,17 @@ function PublicacionInteracciones({
                   >
                     <div className="publicacion-comentario-avatar">
                       <MarcoAvatar
-                        frameId={
-                          perfilComentario?.marcoPerfil ||
-                          "ninguno"
-                        }
-                        photoUrl={
-                          perfilComentario?.fotoPerfil || ""
-                        }
-                        playerName={
-                          comentario.nombre || "JUGADOR"
-                        }
+                        frameId={perfilComentario?.marcoPerfil || "ninguno"}
+                        photoUrl={perfilComentario?.fotoPerfil || ""}
+                        playerName={comentario.nombre || "JUGADOR"}
                         size={48}
                       />
                     </div>
 
                     <div className="publicacion-comentario-contenido">
                       <div className="publicacion-comentario-cabecera">
-                        <strong>
-                          {comentario.nombre || "JUGADOR"}
-                        </strong>
-                        <span>
-                          {formatearFecha(
-                            comentario.createdAt
-                          )}
-                        </span>
+                        <strong>{comentario.nombre || "JUGADOR"}</strong>
+                        <span>{formatearFecha(comentario.createdAt)}</span>
                       </div>
 
                       <p>{comentario.texto}</p>
@@ -698,16 +670,10 @@ function PublicacionInteracciones({
                         <button
                           type="button"
                           className="publicacion-comentario-eliminar"
-                          disabled={
-                            eliminandoComentarioId ===
-                            comentario.id
-                          }
-                          onClick={() =>
-                            eliminarComentario(comentario)
-                          }
+                          disabled={eliminandoComentarioId === comentario.id}
+                          onClick={() => eliminarComentario(comentario)}
                         >
-                          {eliminandoComentarioId ===
-                          comentario.id
+                          {eliminandoComentarioId === comentario.id
                             ? "ELIMINANDO..."
                             : "ELIMINAR"}
                         </button>
@@ -729,10 +695,7 @@ function PublicacionInteracciones({
                 value={textoComentario}
                 onChange={(event) =>
                   setTextoComentario(
-                    event.target.value.slice(
-                      0,
-                      MAX_COMENTARIO
-                    )
+                    event.target.value.slice(0, MAX_COMENTARIO)
                   )
                 }
                 placeholder="Escribe un comentario..."
@@ -749,8 +712,7 @@ function PublicacionInteracciones({
                 <button
                   type="submit"
                   disabled={
-                    enviandoComentario ||
-                    !textoComentario.trim()
+                    enviandoComentario || !textoComentario.trim()
                   }
                 >
                   {enviandoComentario
@@ -800,38 +762,26 @@ function TarjetaPublicacion({
     publicacion.nombre ||
     "JUGADOR";
 
-  const equipo =
-    publicacion.equipo || "SIN EQUIPO";
-
-  const esVideo =
-    publicacion.mediaType === "video/mp4";
+  const equipo = publicacion.equipo || "SIN EQUIPO";
+  const esVideo = publicacion.mediaType === "video/mp4";
 
   return (
     <article className="publicacion-card">
-      <header className="publicacion-cabecera-compacta">
-        <div className="publicacion-autor-bloque">
-          <div className="publicacion-autor-avatar">
-            <AvatarJugador
-              nombre={nombre}
-              perfil={perfil}
-            />
-          </div>
+      <div className="publicacion-card-header">
+        <AvatarJugador
+          nombre={nombre}
+          perfil={perfil}
+        />
 
-          <div className="publicacion-autor-datos">
-            <strong className="publicacion-autor-nombre">
-              {nombre}
-            </strong>
-
-            <span className="publicacion-autor-equipo">
-              {equipo}
-            </span>
-          </div>
+        <div className="publicacion-autor">
+          <strong>{nombre}</strong>
+          <span>{equipo}</span>
         </div>
 
         <div className="publicacion-fecha">
           {formatearFecha(publicacion.createdAt)}
         </div>
-      </header>
+      </div>
 
       {publicacion.descripcion && (
         <p className="publicacion-descripcion">
@@ -854,22 +804,16 @@ function TarjetaPublicacion({
             src={publicacion.mediaUrl}
             alt={`Jugada destacada de ${nombre}`}
             loading="lazy"
-            onClick={() =>
-              onAmpliarImagen({
-                url: publicacion.mediaUrl,
-                alt: `Jugada destacada de ${nombre}`
-              })
-            }
+            onClick={() => onAmpliarImagen({
+              url: publicacion.mediaUrl,
+              alt: `Jugada destacada de ${nombre}`
+            })}
             role="button"
             tabIndex={0}
             title="Toca para ampliar la imagen"
             onKeyDown={(event) => {
-              if (
-                event.key === "Enter" ||
-                event.key === " "
-              ) {
+              if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
-
                 onAmpliarImagen({
                   url: publicacion.mediaUrl,
                   alt: `Jugada destacada de ${nombre}`
@@ -884,6 +828,12 @@ function TarjetaPublicacion({
             VIDEO DESTACADO
           </span>
         )}
+      </div>
+
+      <div className="publicacion-card-footer">
+        <span className="publicacion-footer-icon">◈</span>
+        <span>JUGADA DESTACADA</span>
+        <span className="publicacion-footer-brand">LIGA4VS4</span>
       </div>
 
       <PublicacionInteracciones
@@ -903,14 +853,9 @@ function TarjetaPublicacion({
             disabled={eliminando}
             onClick={() => onEliminar(publicacion)}
           >
-            <span className="publicacion-eliminar-icon">
-              ⌫
-            </span>
-
+            <span className="publicacion-eliminar-icon">⌫</span>
             <span>
-              {eliminando
-                ? "ELIMINANDO..."
-                : "ELIMINAR PUBLICACIÓN"}
+              {eliminando ? "ELIMINANDO..." : "ELIMINAR PUBLICACIÓN"}
             </span>
           </button>
         </div>
@@ -930,41 +875,32 @@ export default function Publicaciones() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 
-  const [jugadorAsignado, setJugadorAsignado] =
-    useState(false);
+  const [jugadorAsignado, setJugadorAsignado] = useState(false);
   const [esAdmin, setEsAdmin] = useState(false);
-  const [cargandoPermisos, setCargandoPermisos] =
-    useState(true);
-  const [nombreJugador, setNombreJugador] =
-    useState("");
-  const [equipoJugador, setEquipoJugador] =
-    useState("");
+  const [cargandoPermisos, setCargandoPermisos] = useState(true);
+  const [nombreJugador, setNombreJugador] = useState("");
+  const [equipoJugador, setEquipoJugador] = useState("");
 
   const [descripcion, setDescripcion] = useState("");
   const [archivo, setArchivo] = useState(null);
   const [publicando, setPublicando] = useState(false);
   const [eliminandoId, setEliminandoId] = useState("");
-  const [mensajeAccion, setMensajeAccion] =
-    useState("");
+  const [mensajeAccion, setMensajeAccion] = useState("");
   const [errorAccion, setErrorAccion] = useState("");
-  const [imagenAmpliada, setImagenAmpliada] =
-    useState(null);
+  const [imagenAmpliada, setImagenAmpliada] = useState(null);
 
-  const [composerAbierto, setComposerAbierto] =
-    useState(false);
+  const [composerAbierto, setComposerAbierto] = useState(false);
 
   const archivoRef = useRef(null);
 
-  const puedePublicar = Boolean(
-    usuario && (jugadorAsignado || esAdmin)
-  );
+  // =========================================
+  // CERRAR VISOR CON ESCAPE
+  // =========================================
 
   useEffect(() => {
     if (!imagenAmpliada) return;
 
-    const overflowAnterior =
-      document.body.style.overflow;
-
+    const overflowAnterior = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     const manejarTecla = (event) => {
@@ -973,32 +909,29 @@ export default function Publicaciones() {
       }
     };
 
-    window.addEventListener(
-      "keydown",
-      manejarTecla
-    );
+    window.addEventListener("keydown", manejarTecla);
 
     return () => {
-      document.body.style.overflow =
-        overflowAnterior;
-
-      window.removeEventListener(
-        "keydown",
-        manejarTecla
-      );
+      document.body.style.overflow = overflowAnterior;
+      window.removeEventListener("keydown", manejarTecla);
     };
   }, [imagenAmpliada]);
 
+  // =========================================
+  // ESCUCHAR SESIÓN DE FIREBASE
+  // =========================================
+
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(
-      auth,
-      (currentUser) => {
-        setUsuario(currentUser);
-      }
-    );
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUsuario(currentUser);
+    });
 
     return () => unsubscribe();
   }, []);
+
+  // =========================================
+  // COMPROBAR PERMISOS DEL USUARIO
+  // =========================================
 
   useEffect(() => {
     let activo = true;
@@ -1016,83 +949,37 @@ export default function Publicaciones() {
       }
 
       try {
-        const jugadorRef = doc(
-          db,
-          "jugadores",
-          usuario.uid
-        );
+        const jugadorRef = doc(db, "jugadores", usuario.uid);
+        const adminRef = doc(db, "administradores", usuario.uid);
 
-        const adminRef = doc(
-          db,
-          "administradores",
-          usuario.uid
-        );
-
-        const [
-          jugadorSnapshot,
-          adminSnapshot
-        ] = await Promise.all([
+        const [jugadorSnapshot, adminSnapshot] = await Promise.all([
           getDoc(jugadorRef),
           getDoc(adminRef)
         ]);
 
         if (!activo) return;
 
-        let datosJugador = null;
-        let datosAdmin = null;
-
         if (jugadorSnapshot.exists()) {
-          datosJugador = jugadorSnapshot.data();
+          const jugador = jugadorSnapshot.data();
 
           const asignado =
-            datosJugador.estado === "ASIGNADO" &&
-            Boolean(datosJugador.nick?.trim()) &&
-            Boolean(datosJugador.equipo?.trim());
+            jugador.estado === "ASIGNADO" &&
+            Boolean(jugador.nick?.trim()) &&
+            Boolean(jugador.equipo?.trim());
 
           setJugadorAsignado(asignado);
+
+          if (asignado) {
+            setNombreJugador(jugador.nick.trim());
+            setEquipoJugador(jugador.equipo.trim());
+          }
         }
 
-        const administradorVerificado =
-          adminSnapshot.exists() &&
-          adminSnapshot.data().activo === true;
-
-        if (administradorVerificado) {
-          datosAdmin = adminSnapshot.data();
-          setEsAdmin(true);
-        }
-
-        // =====================================
-        // IDENTIDAD DEL USUARIO
-        // =====================================
-        // Para administradores, la identidad pública
-        // de publicaciones queda fija como:
-        // CEO & CREADOR / IVANCHO.
-        if (administradorVerificado) {
-          setNombreJugador("CEO & CREADOR");
-          setEquipoJugador("IVANCHO");
-        } else {
-          const nombreDetectado =
-            datosJugador?.nick?.trim() ||
-            datosJugador?.nombre?.trim() ||
-            datosAdmin?.nick?.trim() ||
-            datosAdmin?.nombre?.trim() ||
-            datosAdmin?.displayName?.trim() ||
-            usuario.displayName?.trim() ||
-            "ADMINISTRACIÓN";
-
-          const equipoDetectado =
-            typeof datosJugador?.equipo === "string"
-              ? datosJugador.equipo.trim()
-              : "";
-
-          setNombreJugador(nombreDetectado);
-          setEquipoJugador(equipoDetectado);
+        if (adminSnapshot.exists()) {
+          setEsAdmin(adminSnapshot.data().activo === true);
         }
       } catch (permisoError) {
-        console.error(
-          "Error al comprobar permisos:",
-          permisoError
-        );
+        console.error("Error al comprobar permisos:", permisoError);
 
         if (activo) {
           setJugadorAsignado(false);
@@ -1101,9 +988,7 @@ export default function Publicaciones() {
           setEquipoJugador("");
         }
       } finally {
-        if (activo) {
-          setCargandoPermisos(false);
-        }
+        if (activo) setCargandoPermisos(false);
       }
     }
 
@@ -1113,6 +998,10 @@ export default function Publicaciones() {
       activo = false;
     };
   }, [usuario]);
+
+  // =========================================
+  // CARGAR PUBLICACIONES Y PERFILES EN TIEMPO REAL
+  // =========================================
 
   useEffect(() => {
     if (!usuario) {
@@ -1124,14 +1013,14 @@ export default function Publicaciones() {
     }
 
     let componenteActivo = true;
+
     const perfilesEscuchados = new Map();
 
     setCargando(true);
     setError("");
     setPerfiles({});
 
-    const publicacionesRef =
-      collection(db, "publicaciones");
+    const publicacionesRef = collection(db, "publicaciones");
 
     const publicacionesQuery = query(
       publicacionesRef,
@@ -1142,12 +1031,10 @@ export default function Publicaciones() {
     const unsubscribePublicaciones = onSnapshot(
       publicacionesQuery,
       (snapshot) => {
-        const lista = snapshot.docs.map(
-          (documento) => ({
-            id: documento.id,
-            ...documento.data()
-          })
-        );
+        const lista = snapshot.docs.map((documento) => ({
+          id: documento.id,
+          ...documento.data()
+        }));
 
         if (!componenteActivo) return;
 
@@ -1157,44 +1044,29 @@ export default function Publicaciones() {
 
         const uids = [
           ...new Set(
-            lista
-              .map((publicacion) => publicacion.uid)
-              .filter(Boolean)
+            lista.map((publicacion) => publicacion.uid).filter(Boolean)
           )
         ];
 
         const uidsActuales = new Set(uids);
 
-        for (const [
-          uid,
-          unsubscribePerfil
-        ] of perfilesEscuchados) {
+        for (const [uid, unsubscribePerfil] of perfilesEscuchados) {
           if (!uidsActuales.has(uid)) {
             unsubscribePerfil();
             perfilesEscuchados.delete(uid);
 
-            setPerfiles(
-              (perfilesAnteriores) => {
-                const nuevosPerfiles = {
-                  ...perfilesAnteriores
-                };
-
-                delete nuevosPerfiles[uid];
-
-                return nuevosPerfiles;
-              }
-            );
+            setPerfiles((perfilesAnteriores) => {
+              const nuevosPerfiles = { ...perfilesAnteriores };
+              delete nuevosPerfiles[uid];
+              return nuevosPerfiles;
+            });
           }
         }
 
         uids.forEach((uid) => {
           if (perfilesEscuchados.has(uid)) return;
 
-          const perfilRef = doc(
-            db,
-            "perfiles_publicos",
-            uid
-          );
+          const perfilRef = doc(db, "perfiles_publicos", uid);
 
           const unsubscribePerfil = onSnapshot(
             perfilRef,
@@ -1206,24 +1078,20 @@ export default function Publicaciones() {
                 return;
               }
 
-              setPerfiles(
-                (perfilesAnteriores) => {
-                  const nuevosPerfiles = {
-                    ...perfilesAnteriores
+              setPerfiles((perfilesAnteriores) => {
+                const nuevosPerfiles = { ...perfilesAnteriores };
+
+                if (perfilSnapshot.exists()) {
+                  nuevosPerfiles[uid] = {
+                    ...perfilSnapshot.data(),
+                    uid
                   };
-
-                  if (perfilSnapshot.exists()) {
-                    nuevosPerfiles[uid] = {
-                      ...perfilSnapshot.data(),
-                      uid
-                    };
-                  } else {
-                    delete nuevosPerfiles[uid];
-                  }
-
-                  return nuevosPerfiles;
+                } else {
+                  delete nuevosPerfiles[uid];
                 }
-              );
+
+                return nuevosPerfiles;
+              });
             },
             (perfilError) => {
               console.warn(
@@ -1234,25 +1102,18 @@ export default function Publicaciones() {
             }
           );
 
-          perfilesEscuchados.set(
-            uid,
-            unsubscribePerfil
-          );
+          perfilesEscuchados.set(uid, unsubscribePerfil);
         });
       },
       (firebaseError) => {
-        console.error(
-          "Error al cargar publicaciones:",
-          firebaseError
-        );
+        console.error("Error al cargar publicaciones:", firebaseError);
 
         if (!componenteActivo) return;
 
         setCargando(false);
 
         setError(
-          firebaseError.code ===
-            "permission-denied"
+          firebaseError.code === "permission-denied"
             ? "Firebase no permite consultar las publicaciones con esta sesión."
             : "No se pudieron cargar las jugadas destacadas. Comprueba tu conexión."
         );
@@ -1261,20 +1122,23 @@ export default function Publicaciones() {
 
     return () => {
       componenteActivo = false;
+
       unsubscribePublicaciones();
 
-      perfilesEscuchados.forEach(
-        (unsubscribePerfil) =>
-          unsubscribePerfil()
-      );
+      perfilesEscuchados.forEach((unsubscribePerfil) => {
+        unsubscribePerfil();
+      });
 
       perfilesEscuchados.clear();
     };
   }, [usuario]);
 
+  // =========================================
+  // SELECCIONAR ARCHIVO
+  // =========================================
+
   const seleccionarArchivo = (event) => {
-    const seleccionado =
-      event.target.files?.[0];
+    const seleccionado = event.target.files?.[0];
 
     setErrorAccion("");
     setMensajeAccion("");
@@ -1284,32 +1148,21 @@ export default function Publicaciones() {
       return;
     }
 
-    if (
-      !TIPOS_PERMITIDOS.includes(
-        seleccionado.type
-      )
-    ) {
+    if (!TIPOS_PERMITIDOS.includes(seleccionado.type)) {
       setArchivo(null);
       event.target.value = "";
-
       setErrorAccion(
         "Formato no permitido. Selecciona JPEG, PNG, WEBP o MP4."
       );
-
       return;
     }
 
-    const esVideo =
-      seleccionado.type === "video/mp4";
-
+    const esVideo = seleccionado.type === "video/mp4";
     const limite = esVideo
       ? 80 * 1024 * 1024
       : 15 * 1024 * 1024;
 
-    if (
-      seleccionado.size <= 0 ||
-      seleccionado.size > limite
-    ) {
+    if (seleccionado.size <= 0 || seleccionado.size > limite) {
       setArchivo(null);
       event.target.value = "";
 
@@ -1318,12 +1171,15 @@ export default function Publicaciones() {
           ? "El video no puede superar los 80 MB."
           : "La imagen no puede superar los 15 MB."
       );
-
       return;
     }
 
     setArchivo(seleccionado);
   };
+
+  // =========================================
+  // PUBLICAR JUGADA DESTACADA
+  // =========================================
 
   const publicarJugada = async (event) => {
     event.preventDefault();
@@ -1332,23 +1188,19 @@ export default function Publicaciones() {
     setMensajeAccion("");
 
     if (!usuario) {
-      setErrorAccion(
-        "Debes iniciar sesión para publicar."
-      );
+      setErrorAccion("Debes iniciar sesión para publicar.");
       return;
     }
 
-    if (!puedePublicar) {
+    if (!jugadorAsignado) {
       setErrorAccion(
-        "Solo los jugadores asignados y administradores verificados pueden publicar jugadas."
+        "Solo los jugadores asignados pueden publicar jugadas."
       );
       return;
     }
 
     if (!archivo) {
-      setErrorAccion(
-        "Selecciona una imagen o un video."
-      );
+      setErrorAccion("Selecciona una imagen o un video.");
       return;
     }
 
@@ -1362,53 +1214,33 @@ export default function Publicaciones() {
     setPublicando(true);
 
     try {
-      const token =
-        await usuario.getIdToken();
+      const token = await usuario.getIdToken();
 
-      const subidaResponse = await fetch(
-        WORKER_URL,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": archivo.type
-          },
-          body: archivo
-        }
-      );
+      const subidaResponse = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": archivo.type
+        },
+        body: archivo
+      });
 
-      const subida =
-        await subidaResponse
-          .json()
-          .catch(() => ({}));
+      const subida = await subidaResponse.json().catch(() => ({}));
 
-      if (
-        !subidaResponse.ok ||
-        !subida.success
-      ) {
+      if (!subidaResponse.ok || !subida.success) {
         throw new Error(
           subida.error ||
-            subida.message ||
-            "No se pudo subir el archivo."
+          subida.message ||
+          "No se pudo subir el archivo."
         );
       }
 
       await llamarWorker(
         {
           action: "createPublication",
-          descripcion:
-            descripcion.trim(),
+          descripcion: descripcion.trim(),
           mediaUrl: subida.url,
-          mediaType: subida.type,
-
-          // Identidad pública del administrador.
-          ...(esAdmin
-            ? {
-                nombre: "CEO & CREADOR",
-                nick: "CEO & CREADOR",
-                equipo: "IVANCHO"
-              }
-            : {})
+          mediaType: subida.type
         },
         token
       );
@@ -1425,27 +1257,25 @@ export default function Publicaciones() {
         "¡Tu jugada destacada se publicó correctamente!"
       );
     } catch (publicacionError) {
-      console.error(
-        "Error al publicar jugada:",
-        publicacionError
-      );
+      console.error("Error al publicar jugada:", publicacionError);
 
       setErrorAccion(
         publicacionError.message ||
-          "No se pudo publicar la jugada."
+        "No se pudo publicar la jugada."
       );
     } finally {
       setPublicando(false);
     }
   };
 
-  const eliminarPublicacion = async (
-    publicacion
-  ) => {
+  // =========================================
+  // ELIMINAR PUBLICACIÓN
+  // =========================================
+
+  const eliminarPublicacion = async (publicacion) => {
     if (!usuario || !publicacion?.id) return;
 
-    const esPropietario =
-      publicacion.uid === usuario.uid;
+    const esPropietario = publicacion.uid === usuario.uid;
 
     if (!esPropietario && !esAdmin) {
       setErrorAccion(
@@ -1465,8 +1295,7 @@ export default function Publicaciones() {
     setEliminandoId(publicacion.id);
 
     try {
-      const token =
-        await usuario.getIdToken();
+      const token = await usuario.getIdToken();
 
       await llamarWorker(
         {
@@ -1480,248 +1309,205 @@ export default function Publicaciones() {
         "La publicación y su contenido asociado fueron eliminados."
       );
     } catch (eliminacionError) {
-      console.error(
-        "Error al eliminar publicación:",
-        eliminacionError
-      );
+      console.error("Error al eliminar publicación:", eliminacionError);
 
       setErrorAccion(
         eliminacionError.message ||
-          "No se pudo eliminar la publicación."
+        "No se pudo eliminar la publicación."
       );
     } finally {
       setEliminandoId("");
     }
   };
 
+  // =========================================
+  // PANTALLA PRINCIPAL
+  // =========================================
+
   return (
-    <main className="publicaciones">
-      {usuario &&
-        !cargandoPermisos &&
-        puedePublicar && (
-          <section className="publicaciones-composer">
-            <button
-              type="button"
-              className="publicaciones-composer-toggle"
-              onClick={() =>
-                setComposerAbierto(
-                  (actual) => !actual
-                )
-              }
-              aria-expanded={composerAbierto}
+    <main className="publicaciones-page">
+      {usuario && jugadorAsignado && (
+        <section className="publicaciones-composer">
+          <button
+            type="button"
+            className="publicaciones-composer-toggle"
+            onClick={() => setComposerAbierto((actual) => !actual)}
+            aria-expanded={composerAbierto}
+            style={{
+              width: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "12px",
+              padding: "18px",
+              border: "1px solid rgba(0,220,255,.35)",
+              borderRadius: "10px",
+              background: "transparent",
+              color: "#00dcff",
+              fontSize: "15px",
+              fontWeight: "800",
+              letterSpacing: "1px",
+              textAlign: "left",
+              cursor: "pointer"
+            }}
+          >
+            <span>COMPARTE TU JUGADA</span>
+
+            <span
               style={{
-                width: "100%",
-                display: "flex",
-                alignItems: "center",
-                justifyContent:
-                  "space-between",
-                gap: "12px",
-                padding: "18px",
-                border:
-                  "1px solid rgba(0,220,255,.35)",
-                borderRadius: "10px",
-                background: "transparent",
-                color: "#00dcff",
-                fontSize: "15px",
-                fontWeight: "800",
-                letterSpacing: "1px",
-                textAlign: "left",
-                cursor: "pointer"
+                fontSize: "18px",
+                transition: "transform .25s ease",
+                transform: composerAbierto
+                  ? "rotate(180deg)"
+                  : "rotate(0deg)"
               }}
             >
-              COMPARTE TU JUGADA
+              ▼
+            </span>
+          </button>
 
-              <span
-                style={{
-                  fontSize: "18px",
-                  transition:
-                    "transform .25s ease",
-                  transform: composerAbierto
-                    ? "rotate(180deg)"
-                    : "rotate(0deg)"
-                }}
-              >
-                ▼
-              </span>
-            </button>
-
-            {composerAbierto && (
-              <div className="publicaciones-composer-contenido">
-                <div className="publicaciones-composer-header">
-                  <div className="publicaciones-composer-icon">
-                    <span>▶</span>
-                  </div>
-
-                  <div className="publicaciones-composer-titulo">
-                    <span className="publicaciones-composer-etiqueta">
-                      COMUNIDAD · LIGA4VS4
-                    </span>
-
-                    <h2>
-                      COMPARTE TU JUGADA
-                    </h2>
-
-                    <p>
-                      Publica tu mejor momento
-                      en la competición.
-                    </p>
-                  </div>
+          {composerAbierto && (
+            <div className="publicaciones-composer-contenido">
+              <div className="publicaciones-composer-header">
+                <div className="publicaciones-composer-icon">
+                  <span>▶</span>
                 </div>
 
-                <form
-                  onSubmit={publicarJugada}
-                >
-                  <div className="publicaciones-textarea-contenedor">
-                    <textarea
-                      className="publicaciones-descripcion-input"
-                      value={descripcion}
-                      onChange={(event) =>
-                        setDescripcion(
-                          event.target.value
-                        )
-                      }
-                      placeholder="Describe tu jugada... (opcional)"
-                      maxLength={500}
-                      rows={3}
-                      disabled={publicando}
-                    />
+                <div className="publicaciones-composer-titulo">
+                  <span className="publicaciones-composer-etiqueta">
+                    COMUNIDAD · LIGA4VS4
+                  </span>
 
-                    <div className="publicaciones-contador">
-                      <span>
-                        {descripcion.length}
-                      </span>
-                      /500
-                    </div>
-                  </div>
+                  <h2>COMPARTE TU JUGADA</h2>
 
-                  <input
-                    ref={archivoRef}
-                    id="archivo-jugada"
-                    className="publicaciones-archivo-input"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,video/mp4"
-                    onChange={seleccionarArchivo}
+                  <p>
+                    Publica tu mejor momento en la competición.
+                  </p>
+                </div>
+              </div>
+
+              <form onSubmit={publicarJugada}>
+                <div className="publicaciones-textarea-contenedor">
+                  <textarea
+                    className="publicaciones-descripcion-input"
+                    value={descripcion}
+                    onChange={(event) => setDescripcion(event.target.value)}
+                    placeholder="Describe tu jugada... (opcional)"
+                    maxLength={500}
+                    rows={3}
                     disabled={publicando}
                   />
 
-                  <div className="publicaciones-composer-actions">
-                    <label
-                      className="publicaciones-seleccionar-archivo"
-                      htmlFor="archivo-jugada"
-                      onClick={(event) => {
-                        event.preventDefault();
+                  <div className="publicaciones-contador">
+                    <span>{descripcion.length}</span>/500
+                  </div>
+                </div>
 
-                        if (!publicando) {
-                          archivoRef.current?.click();
-                        }
-                      }}
-                    >
-                      <span className="publicaciones-icono-adjuntar">
-                        ＋
+                <input
+                  ref={archivoRef}
+                  id="archivo-jugada"
+                  className="publicaciones-archivo-input"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,video/mp4"
+                  onChange={seleccionarArchivo}
+                  disabled={publicando}
+                />
+
+                <div className="publicaciones-composer-actions">
+                  <label
+                    className="publicaciones-seleccionar-archivo"
+                    htmlFor="archivo-jugada"
+                    onClick={(event) => {
+                      event.preventDefault();
+
+                      if (!publicando) {
+                        archivoRef.current?.click();
+                      }
+                    }}
+                  >
+                    <span className="publicaciones-icono-adjuntar">＋</span>
+                    <span>SELECCIONAR ARCHIVO</span>
+                  </label>
+
+                  <button
+                    type="submit"
+                    className="publicaciones-btn-publicar"
+                    disabled={publicando || !archivo}
+                  >
+                    {publicando ? (
+                      <>
+                        <span className="publicaciones-mini-spinner" />
+                        PUBLICANDO...
+                      </>
+                    ) : (
+                      <>
+                        <span>↑</span>
+                        PUBLICAR JUGADA
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {archivo && (
+                  <div className="publicaciones-archivo-seleccionado">
+                    <div className="publicaciones-archivo-icono">
+                      {archivo.type === "video/mp4" ? "▶" : "▧"}
+                    </div>
+
+                    <div className="publicaciones-archivo-info">
+                      <span className="publicaciones-archivo-nombre">
+                        {archivo.name}
                       </span>
 
-                      <span>
-                        SELECCIONAR ARCHIVO
+                      <span className="publicaciones-archivo-peso">
+                        {formatearTamano(archivo.size)}
                       </span>
-                    </label>
+                    </div>
 
                     <button
-                      type="submit"
-                      className="publicaciones-btn-publicar"
-                      disabled={
-                        publicando || !archivo
-                      }
+                      type="button"
+                      className="publicaciones-quitar-archivo"
+                      aria-label="Quitar archivo seleccionado"
+                      onClick={() => {
+                        setArchivo(null);
+
+                        if (archivoRef.current) {
+                          archivoRef.current.value = "";
+                        }
+                      }}
+                      disabled={publicando}
                     >
-                      {publicando ? (
-                        <>
-                          <span className="publicaciones-mini-spinner" />
-                          PUBLICANDO...
-                        </>
-                      ) : (
-                        <>
-                          <span>↑</span>
-                          PUBLICAR JUGADA
-                        </>
-                      )}
+                      ✕
                     </button>
                   </div>
+                )}
 
-                  {archivo && (
-                    <div className="publicaciones-archivo-seleccionado">
-                      <div className="publicaciones-archivo-icono">
-                        {archivo.type ===
-                        "video/mp4"
-                          ? "▶"
-                          : "▧"}
-                      </div>
+                <div className="publicaciones-limites">
+                  <span>ⓘ</span>
+                  IMÁGENES: MÁX. 15 MB
+                  <i />
+                  VIDEOS MP4: MÁX. 80 MB
+                </div>
+              </form>
+            </div>
+          )}
+        </section>
+      )}
 
-                      <div className="publicaciones-archivo-info">
-                        <span className="publicaciones-archivo-nombre">
-                          {archivo.name}
-                        </span>
-
-                        <span className="publicaciones-archivo-peso">
-                          {formatearTamano(
-                            archivo.size
-                          )}
-                        </span>
-                      </div>
-
-                      <button
-                        type="button"
-                        className="publicaciones-quitar-archivo"
-                        aria-label="Quitar archivo seleccionado"
-                        onClick={() => {
-                          setArchivo(null);
-
-                          if (
-                            archivoRef.current
-                          ) {
-                            archivoRef.current.value =
-                              "";
-                          }
-                        }}
-                        disabled={publicando}
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  )}
-
-                  <div className="publicaciones-limites">
-                    <span>ⓘ</span>
-                    IMÁGENES: MÁX. 15 MB
-                    <i />
-                    VIDEOS MP4: MÁX. 80 MB
-                  </div>
-                </form>
-              </div>
-            )}
-          </section>
-        )}
-
-      {usuario &&
-        !cargandoPermisos &&
-        !jugadorAsignado &&
-        !esAdmin && (
-          <div className="publicaciones-aviso-permisos">
-            <span>🔒</span>
-
-            <p>
-              La publicación está habilitada
-              únicamente para jugadores
-              asignados.
-            </p>
-          </div>
-        )}
+      {usuario && !cargandoPermisos && !jugadorAsignado && (
+        <div className="publicaciones-aviso-permisos">
+          <span>🔒</span>
+          <p>
+            La publicación está habilitada únicamente para jugadores asignados.
+          </p>
+        </div>
+      )}
 
       {!usuario && (
         <div className="publicaciones-aviso-permisos">
           <span>🔒</span>
-
           <p>
-            Inicia sesión para acceder a
-            las opciones de publicación.
+            Inicia sesión para acceder a las opciones de publicación.
           </p>
         </div>
       )}
@@ -1755,86 +1541,47 @@ export default function Publicaciones() {
           </div>
         )}
 
-        {!cargando &&
-          !error &&
-          publicaciones.length === 0 && (
-            <div className="publicaciones-vacio">
-              <div className="publicaciones-vacio-icon">
-                🎥
-              </div>
+        {!cargando && !error && publicaciones.length === 0 && (
+          <div className="publicaciones-vacio">
+            <div className="publicaciones-vacio-icon">🎥</div>
+            <h2>EL FEED ESTÁ VACÍO</h2>
+            <p>
+              Todavía no hay jugadas destacadas.
+              Cuando los jugadores publiquen sus mejores
+              momentos, aparecerán aquí.
+            </p>
+            <span>PRÓXIMAMENTE · LIGA4VS4</span>
+          </div>
+        )}
 
-              <h2>
-                EL FEED ESTÁ VACÍO
-              </h2>
+        {!cargando && !error && publicaciones.map((publicacion) => {
+          const esPropietario =
+            usuario && publicacion.uid === usuario.uid;
 
-              <p>
-                Todavía no hay jugadas
-                destacadas. Cuando los
-                jugadores publiquen sus
-                mejores momentos,
-                aparecerán aquí.
-              </p>
+          const puedeEliminar = Boolean(esPropietario || esAdmin);
 
-              <span>
-                PRÓXIMAMENTE · LIGA4VS4
-              </span>
-            </div>
-          )}
-
-        {!cargando &&
-          !error &&
-          publicaciones.map((publicacion) => {
-            const esPropietario =
-              usuario &&
-              publicacion.uid ===
-                usuario.uid;
-
-            const puedeEliminar =
-              Boolean(
-                esPropietario || esAdmin
-              );
-
-            return (
-              <TarjetaPublicacion
-                key={publicacion.id}
-                publicacion={publicacion}
-                perfil={
-                  perfiles[publicacion.uid]
-                }
-                puedeEliminar={
-                  puedeEliminar
-                }
-                eliminando={
-                  eliminandoId ===
-                  publicacion.id
-                }
-                onEliminar={
-                  eliminarPublicacion
-                }
-                usuario={usuario}
-                jugadorAsignado={
-                  jugadorAsignado
-                }
-                esAdmin={esAdmin}
-                nombreJugador={
-                  nombreJugador
-                }
-                equipoJugador={
-                  equipoJugador
-                }
-                onAmpliarImagen={
-                  setImagenAmpliada
-                }
-              />
-            );
-          })}
+          return (
+            <TarjetaPublicacion
+              key={publicacion.id}
+              publicacion={publicacion}
+              perfil={perfiles[publicacion.uid]}
+              puedeEliminar={puedeEliminar}
+              eliminando={eliminandoId === publicacion.id}
+              onEliminar={eliminarPublicacion}
+              usuario={usuario}
+              jugadorAsignado={jugadorAsignado}
+              esAdmin={esAdmin}
+              nombreJugador={nombreJugador}
+              equipoJugador={equipoJugador}
+              onAmpliarImagen={setImagenAmpliada}
+            />
+          );
+        })}
       </section>
 
       <footer className="publicaciones-footer">
         LIGA4VS4 OFICIAL
-        <span>
-          UNA LIGA. UNA COMUNIDAD.
-        </span>
+        <span>UNA LIGA. UNA COMUNIDAD.</span>
       </footer>
 
       {imagenAmpliada && (
@@ -1842,15 +1589,12 @@ export default function Publicaciones() {
           role="dialog"
           aria-modal="true"
           aria-label="Imagen ampliada"
-          onClick={() =>
-            setImagenAmpliada(null)
-          }
+          onClick={() => setImagenAmpliada(null)}
           style={{
             position: "fixed",
             inset: 0,
             zIndex: 99999,
-            background:
-              "rgba(0, 0, 0, 0.94)",
+            background: "rgba(0, 0, 0, 0.94)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -1861,20 +1605,16 @@ export default function Publicaciones() {
           <button
             type="button"
             aria-label="Cerrar imagen ampliada"
-            onClick={() =>
-              setImagenAmpliada(null)
-            }
+            onClick={() => setImagenAmpliada(null)}
             style={{
               position: "absolute",
               top: "14px",
               right: "16px",
               width: "42px",
               height: "42px",
-              border:
-                "1px solid rgba(0,220,255,.65)",
+              border: "1px solid rgba(0,220,255,.65)",
               borderRadius: "50%",
-              background:
-                "rgba(8,18,29,.9)",
+              background: "rgba(8,18,29,.9)",
               color: "#00dcff",
               fontSize: "26px",
               lineHeight: 1,
@@ -1887,9 +1627,7 @@ export default function Publicaciones() {
           <img
             src={imagenAmpliada.url}
             alt={imagenAmpliada.alt}
-            onClick={(event) =>
-              event.stopPropagation()
-            }
+            onClick={(event) => event.stopPropagation()}
             style={{
               display: "block",
               maxWidth: "100%",
@@ -1899,8 +1637,7 @@ export default function Publicaciones() {
               objectFit: "contain",
               borderRadius: "5px",
               cursor: "default",
-              boxShadow:
-                "0 0 35px rgba(0,220,255,.12)"
+              boxShadow: "0 0 35px rgba(0,220,255,.12)"
             }}
           />
         </div>
