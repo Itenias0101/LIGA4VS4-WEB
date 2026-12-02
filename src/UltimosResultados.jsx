@@ -1,32 +1,32 @@
 import React, { useEffect, useMemo, useState } from "react";
 
 const DETALLES_CSV_URLS = [
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1zC_U8J5oginUCot85-agY4wdTicdpyC6VESPsndHlv30yW8-EUPwxq_rOL7jReG4EQowROX3fSHo/pub?gid=237931925&single=true&output=csv",
-  "https://docs.google.com/spreadsheets/d/1Qi17GF9si477RsvR-3GRhs3zaiyt5C7vcUbky2nC9d0/export?format=csv&gid=237931925",
+"https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1zC_U8J5oginUCot85-agY4wdTicdpyC6VESPsndHlv30yW8-EUPwxq_rOL7jReG4EQowROX3fSHo/pub?gid=237931925&single=true&output=csv",
+"https://docs.google.com/spreadsheets/d/1Qi17GF9si477RsvR-3GRhs3zaiyt5C7vcUbky2nC9d0/export?format=csv&gid=237931925",
 ];
 
 const CSV_CLASIFICACION_URLS = [
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1zC_U8J5oginUCot85-agY4wdTicdpyC6VESPsndHlv30yW8-EUPwxq_rOL7jReG4EQowROX3fSHo/pub?gid=2025686865&single=true&output=csv",
-  "https://docs.google.com/spreadsheets/d/1Qi17GF9si477RsvR-3GRhs3zaiyt5C7vcUbky2nC9d0/export?format=csv&gid=2025686865",
+"https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1zC_U8J5oginUCot85-agY4wdTicdpyC6VESPsndHlv30yW8-EUPwxq_rOL7jReG4EQowROX3fSHo/pub?gid=2025686865&single=true&output=csv",
+"https://docs.google.com/spreadsheets/d/1Qi17GF9si477RsvR-3GRhs3zaiyt5C7vcUbky2nC9d0/export?format=csv&gid=2025686865",
 ];
 
 const MAPAS = [
-  { tipo: "PTO CALIENTE", mapa: "COMBINE" },
-  { tipo: "BYD", mapa: "SLUM" },
-  { tipo: "CONTROL", mapa: "RAID" },
-  { tipo: "PTO CALIENTE", mapa: "TAKEOFF" },
-  { tipo: "BYD", mapa: "STANDOFF" },
+{ tipo: "PTO CALIENTE", mapa: "COMBINE" },
+{ tipo: "BYD", mapa: "SLUM" },
+{ tipo: "CONTROL", mapa: "RAID" },
+{ tipo: "PTO CALIENTE", mapa: "TAKEOFF" },
+{ tipo: "BYD", mapa: "STANDOFF" },
 ];
 
 const COLORES = {
-  fondo: "#05080F",
-  tarjeta: "#0E1C2D",
-  filtro: "#09111D",
-  cian: "#00D9FF",
-  secundario: "#A9BDCC",
-  verde: "#00E696",
-  dorado: "#FFCD32",
-  borde: "#143E55",
+fondo: "#05080F",
+tarjeta: "#0E1C2D",
+filtro: "#09111D",
+cian: "#00D9FF",
+secundario: "#A9BDCC",
+verde: "#00E696",
+dorado: "#FFCD32",
+borde: "#143E55",
 };
 
 /* =========================================
@@ -34,65 +34,63 @@ POSICIONES DE CLASIFICACIÓN
 ========================================= */
 
 const medalColors = {
-  1: {
-    background: "linear-gradient(145deg, #fff4a8, #d99b16)",
-    color: "#583600",
-    border: "2px solid #ffe58a",
-    shadow: "0 0 12px rgba(255, 196, 35, 0.8)",
-  },
-  2: {
-    background: "linear-gradient(145deg, #ffffff, #929eae)",
-    color: "#263343",
-    border: "2px solid #e6edf5",
-    shadow: "0 0 12px rgba(210, 220, 235, 0.7)",
-  },
-  3: {
-    background: "linear-gradient(145deg, #f6bd86, #a65328)",
-    color: "#fff4e8",
-    border: "2px solid #e9a36c",
-    shadow: "0 0 12px rgba(205, 112, 55, 0.7)",
-  },
+1: {
+background: "linear-gradient(145deg, #fff4a8, #d99b16)",
+color: "#583600",
+border: "2px solid #ffe58a",
+shadow: "0 0 12px rgba(255, 196, 35, 0.8)",
+},
+2: {
+background: "linear-gradient(145deg, #ffffff, #929eae)",
+color: "#263343",
+border: "2px solid #e6edf5",
+shadow: "0 0 12px rgba(210, 220, 235, 0.7)",
+},
+3: {
+background: "linear-gradient(145deg, #f6bd86, #a65328)",
+color: "#fff4e8",
+border: "2px solid #e9a36c",
+shadow: "0 0 12px rgba(205, 112, 55, 0.7)",
+},
 };
 
 function TeamPosition({ position }) {
-  if (!position) return null;
+if (!position) return null;
 
-  const medal = medalColors[position];
+const medal = medalColors[position];
 
-  return (
-    <span
-      aria-label={`Posición ${position}`}
-      title={`Posición ${position}`}
-      style={{
-        position: "absolute",
-        top: "-4px",
-        right: "-4px",
-        zIndex: 5,
-        width: "25px",
-        height: "25px",
-        borderRadius: "50%",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        boxSizing: "border-box",
-        fontSize: "12px",
-        fontWeight: 1000,
-        fontFamily: "Arial, sans-serif",
-        background: medal
-          ? medal.background
-          : "linear-gradient(145deg, #263b50, #071522)",
-        color: medal ? medal.color : "#ffffff",
-        border: medal
-          ? medal.border
-          : "2px solid #00d9ff",
-        boxShadow: medal
-          ? medal.shadow
-          : "0 0 10px rgba(0, 217, 255, 0.55)",
-      }}
-    >
-      {position}
-    </span>
-  );
+return (
+<span
+aria-label={"Posición ${position}"}
+title={"Posición ${position}"}
+style={{
+position: "absolute",
+top: "-5px",
+right: "-5px",
+zIndex: 5,
+width: "31px",
+height: "31px",
+borderRadius: "50%",
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+boxSizing: "border-box",
+fontSize: "14px",
+fontWeight: 1000,
+fontFamily: "Arial, sans-serif",
+background: medal
+? medal.background
+: "linear-gradient(145deg, #263b50, #071522)",
+color: medal ? medal.color : "#ffffff",
+border: medal ? medal.border : "2px solid #00d9ff",
+boxShadow: medal
+? medal.shadow
+: "0 0 10px rgba(0, 217, 255, 0.55)",
+}}
+>
+{position}
+</span>
+);
 }
 
 /* =========================================
@@ -100,182 +98,141 @@ FUNCIONES GENERALES
 ========================================= */
 
 function limpiarTexto(valor) {
-  return String(valor ?? "").trim();
+return String(valor ?? "").trim();
 }
 
 function normalizar(valor) {
-  return limpiarTexto(valor)
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
+return limpiarTexto(valor)
+.normalize("NFD")
+.replace(/[\u0300-\u036f]/g, "")
+.toLowerCase()
+.replace(/\s+/g, " ")
+.trim();
 }
 
 function normalizarEquipo(valor) {
-  const texto = normalizar(valor);
+const texto = normalizar(valor);
 
-  const equipos = {
-    eternity: "ETERNITY",
-    "2d": "2D",
-    kings: "KINGS",
-    lycoris: "Lycoris",
-    "the butchers": "The Butchers",
-    "the butcher": "The Butchers",
-    nomercy: "NoMercy",
-  };
+const equipos = {
+eternity: "ETERNITY",
+"2d": "2D",
+kings: "KINGS",
+lycoris: "Lycoris",
+"the butchers": "The Butchers",
+"the butcher": "The Butchers",
+nomercy: "NoMercy",
+};
 
-  return equipos[texto] || limpiarTexto(valor);
+return equipos[texto] || limpiarTexto(valor);
 }
 
 function claveEquipo(valor) {
-  return normalizar(normalizarEquipo(valor)).replace(
-    /[\s\_-]/g,
-    ""
-  );
+return normalizar(normalizarEquipo(valor)).replace(/[\s_-]/g, "");
 }
 
 function numero(valor) {
-  const texto = limpiarTexto(valor).replace(",", ".");
+const texto = limpiarTexto(valor).replace(",", ".");
+if (!texto) return NaN;
 
-  if (!texto) return NaN;
-
-  const resultado = Number(texto);
-
-  return Number.isFinite(resultado)
-    ? resultado
-    : NaN;
+const resultado = Number(texto);
+return Number.isFinite(resultado) ? resultado : NaN;
 }
 
 function numeroEntero(valor) {
-  const resultado = numero(valor);
-
-  return Number.isFinite(resultado)
-    ? resultado
-    : 0;
+const resultado = numero(valor);
+return Number.isFinite(resultado) ? resultado : 0;
 }
 
 function extraerNumero(valor) {
-  const coincidencia = String(valor ?? "").match(/\d+/);
-
-  return coincidencia
-    ? Number(coincidencia[0])
-    : NaN;
+const coincidencia = String(valor ?? "").match(/\d+/);
+return coincidencia ? Number(coincidencia[0]) : NaN;
 }
 
 function leerCSV(texto) {
-  const filas = [];
-  let fila = [];
-  let campo = "";
-  let dentroComillas = false;
+const filas = [];
+let fila = [];
+let campo = "";
+let dentroComillas = false;
 
-  texto = String(texto ?? "").replace(/^\uFEFF/, "");
+texto = String(texto ?? "").replace(/^\uFEFF/, "");
 
-  for (let i = 0; i < texto.length; i++) {
-    const caracter = texto[i];
-    const siguiente = texto[i + 1];
+for (let i = 0; i < texto.length; i++) {
+const caracter = texto[i];
+const siguiente = texto[i + 1];
 
-    if (
-      caracter === '"' &&
-      dentroComillas &&
-      siguiente === '"'
-    ) {
-      campo += '"';
-      i++;
-    } else if (caracter === '"') {
-      dentroComillas = !dentroComillas;
-    } else if (
-      caracter === "," &&
-      !dentroComillas
-    ) {
-      fila.push(campo);
-      campo = "";
-    } else if (
-      (caracter === "\n" ||
-        caracter === "\r") &&
-      !dentroComillas
-    ) {
-      if (
-        caracter === "\r" &&
-        siguiente === "\n"
-      ) {
-        i++;
-      }
+if (caracter === '"' && dentroComillas && siguiente === '"') {
+  campo += '"';
+  i++;
+} else if (caracter === '"') {
+  dentroComillas = !dentroComillas;
+} else if (caracter === "," && !dentroComillas) {
+  fila.push(campo);
+  campo = "";
+} else if (
+  (caracter === "\n" || caracter === "\r") &&
+  !dentroComillas
+) {
+  if (caracter === "\r" && siguiente === "\n") i++;
 
-      fila.push(campo);
+  fila.push(campo);
 
-      if (
-        fila.some(
-          (celda) =>
-            limpiarTexto(celda) !== ""
-        )
-      ) {
-        filas.push(fila);
-      }
-
-      fila = [];
-      campo = "";
-    } else {
-      campo += caracter;
-    }
+  if (fila.some((celda) => limpiarTexto(celda) !== "")) {
+    filas.push(fila);
   }
 
-  if (campo.length > 0 || fila.length > 0) {
-    fila.push(campo);
+  fila = [];
+  campo = "";
+} else {
+  campo += caracter;
+}
 
-    if (
-      fila.some(
-        (celda) =>
-          limpiarTexto(celda) !== ""
-      )
-    ) {
-      filas.push(fila);
-    }
-  }
+}
 
-  return filas;
+if (campo.length > 0 || fila.length > 0) {
+fila.push(campo);
+
+if (fila.some((celda) => limpiarTexto(celda) !== "")) {
+  filas.push(fila);
+}
+
+}
+
+return filas;
 }
 
 /* =========================================
 DESCARGA CSV CON RESPALDO
 ========================================= */
 
-async function descargarCSV(
-  urls,
-  mensajeError
-) {
-  let ultimoError = null;
+async function descargarCSV(urls, mensajeError) {
+let ultimoError = null;
 
-  for (const url of urls) {
-    try {
-      const respuesta = await fetch(url, {
-        cache: "no-store",
-      });
+for (const url of urls) {
+try {
+const respuesta = await fetch(url, {
+cache: "no-store",
+});
 
-      if (!respuesta.ok) {
-        throw new Error(
-          `${mensajeError} Código HTTP ${respuesta.status}.`
-        );
-      }
-
-      const texto = await respuesta.text();
-
-      if (!texto || !texto.trim()) {
-        throw new Error(
-          "Google Sheets devolvió un archivo vacío."
-        );
-      }
-
-      return texto;
-    } catch (error) {
-      ultimoError = error;
-    }
+  if (!respuesta.ok) {
+    throw new Error(
+      `${mensajeError} Código HTTP ${respuesta.status}.`
+    );
   }
 
-  throw (
-    ultimoError ||
-    new Error(mensajeError)
-  );
+  const texto = await respuesta.text();
+
+  if (!texto || !texto.trim()) {
+    throw new Error("Google Sheets devolvió un archivo vacío.");
+  }
+
+  return texto;
+} catch (error) {
+  ultimoError = error;
+}
+
+}
+
+throw ultimoError || new Error(mensajeError);
 }
 
 /* =========================================
@@ -283,40 +240,35 @@ ESTADÍSTICAS DE MAPAS
 ========================================= */
 
 function convertirDetalles(texto) {
-  const filas = leerCSV(texto);
+const filas = leerCSV(texto);
 
-  if (!filas.length) return [];
+if (!filas.length) return [];
 
-  const primeraFila =
-    filas[0].map(normalizar);
+const primeraFila = filas[0].map(normalizar);
 
-  const tieneEncabezado =
-    primeraFila.includes("jornada") ||
-    primeraFila.includes("jugador") ||
-    primeraFila.includes("ganadormapa");
+const tieneEncabezado =
+primeraFila.includes("jornada") ||
+primeraFila.includes("jugador") ||
+primeraFila.includes("ganadormapa");
 
-  const datos = tieneEncabezado
-    ? filas.slice(1)
-    : filas;
+const datos = tieneEncabezado ? filas.slice(1) : filas;
 
-  return datos
-    .filter((fila) => fila.length >= 12)
-    .map((fila) => ({
-      fecha: limpiarTexto(fila[0]),
-      jornada: extraerNumero(fila[1]),
-      partido: extraerNumero(fila[2]),
-      mapa: limpiarTexto(fila[3]),
-      jugador: limpiarTexto(fila[4]),
-      equipo: normalizarEquipo(fila[5]),
-      bajas: numeroEntero(fila[6]),
-      muertes: numeroEntero(fila[7]),
-      asistencias: numeroEntero(fila[8]),
-      kd: numero(fila[9]),
-      resultado: limpiarTexto(fila[10]),
-      ganadorMapa: normalizarEquipo(
-        fila[11]
-      ),
-    }));
+return datos
+.filter((fila) => fila.length >= 12)
+.map((fila) => ({
+fecha: limpiarTexto(fila[0]),
+jornada: extraerNumero(fila[1]),
+partido: extraerNumero(fila[2]),
+mapa: limpiarTexto(fila[3]),
+jugador: limpiarTexto(fila[4]),
+equipo: normalizarEquipo(fila[5]),
+bajas: numeroEntero(fila[6]),
+muertes: numeroEntero(fila[7]),
+asistencias: numeroEntero(fila[8]),
+kd: numero(fila[9]),
+resultado: limpiarTexto(fila[10]),
+ganadorMapa: normalizarEquipo(fila[11]),
+}));
 }
 
 /* =========================================
@@ -324,204 +276,165 @@ CLASIFICACIÓN OFICIAL
 ========================================= */
 
 function convertirClasificacion(texto) {
-  const filas = leerCSV(texto);
+const filas = leerCSV(texto);
 
-  if (!filas.length) return [];
+if (!filas.length) return [];
 
-  return filas
-    .slice(1)
-    .filter(
-      (fila) =>
-        fila.length >= 5 &&
-        limpiarTexto(fila[0])
-    )
-    .map((fila) => ({
-      equipo: normalizarEquipo(fila[0]),
-      pj: numeroEntero(fila[1]),
-      pg: numeroEntero(fila[2]),
-      pp: numeroEntero(fila[3]),
-      pts: numeroEntero(fila[4]),
-    }))
-    .sort(
-      (a, b) =>
-        b.pts - a.pts ||
-        b.pg - a.pg ||
-        b.pj - a.pj ||
-        a.equipo.localeCompare(
-          b.equipo,
-          undefined,
-          {
-            sensitivity: "base",
-          }
-        )
-    );
+return filas
+.slice(1)
+.filter(
+(fila) =>
+fila.length >= 5 &&
+limpiarTexto(fila[0])
+)
+.map((fila) => ({
+equipo: normalizarEquipo(fila[0]),
+pj: numeroEntero(fila[1]),
+pg: numeroEntero(fila[2]),
+pp: numeroEntero(fila[3]),
+pts: numeroEntero(fila[4]),
+}))
+.sort(
+(a, b) =>
+b.pts - a.pts ||
+b.pg - a.pg ||
+b.pj - a.pj ||
+a.equipo.localeCompare(
+b.equipo,
+undefined,
+{
+sensitivity: "base",
+}
+)
+);
 }
 
 function obtenerJornada(partido) {
-  return extraerNumero(partido?.jornada);
+return extraerNumero(partido?.jornada);
 }
 
 function obtenerEquipo1(partido) {
-  return normalizarEquipo(
-    partido?.team1 ??
-      partido?.equipo1 ??
-      partido?.local ??
-      partido?.equipoLocal ??
-      ""
-  );
+return normalizarEquipo(
+partido?.team1 ??
+partido?.equipo1 ??
+partido?.local ??
+partido?.equipoLocal ??
+""
+);
 }
 
 function obtenerEquipo2(partido) {
-  return normalizarEquipo(
-    partido?.team2 ??
-      partido?.equipo2 ??
-      partido?.visitante ??
-      partido?.equipoVisitante ??
-      ""
-  );
+return normalizarEquipo(
+partido?.team2 ??
+partido?.equipo2 ??
+partido?.visitante ??
+partido?.equipoVisitante ??
+""
+);
 }
 
 function obtenerMarcador1(partido) {
-  return numero(
-    partido?.score1 ??
-      partido?.marcador1 ??
-      partido?.puntos1 ??
-      partido?.resultado1
-  );
+return numero(
+partido?.score1 ??
+partido?.marcador1 ??
+partido?.puntos1 ??
+partido?.resultado1
+);
 }
 
 function obtenerMarcador2(partido) {
-  return numero(
-    partido?.score2 ??
-      partido?.marcador2 ??
-      partido?.puntos2 ??
-      partido?.resultado2
-  );
+return numero(
+partido?.score2 ??
+partido?.marcador2 ??
+partido?.puntos2 ??
+partido?.resultado2
+);
 }
 
 function partidoFinalizado(partido) {
-  return (
-    Number.isFinite(
-      obtenerMarcador1(partido)
-    ) &&
-    Number.isFinite(
-      obtenerMarcador2(partido)
-    )
-  );
+return (
+Number.isFinite(obtenerMarcador1(partido)) &&
+Number.isFinite(obtenerMarcador2(partido))
+);
 }
 
 function formatoKD(bajas, muertes) {
-  if (muertes === 0) {
-    return bajas.toFixed(2);
-  }
+if (muertes === 0) return bajas.toFixed(2);
 
-  return (bajas / muertes).toFixed(2);
+return (bajas / muertes).toFixed(2);
 }
 
 function calcularEstadisticasJugador(
-  detalles,
-  nombre
+detalles,
+nombre
 ) {
-  const jugadorNormalizado =
-    normalizar(nombre);
+const jugadorNormalizado = normalizar(nombre);
 
-  const registros = detalles.filter(
-    (dato) =>
-      normalizar(dato.jugador) ===
-      jugadorNormalizado
-  );
+const registros = detalles.filter(
+(dato) =>
+normalizar(dato.jugador) ===
+jugadorNormalizado
+);
 
-  const bajas = registros.reduce(
-    (total, dato) =>
-      total + dato.bajas,
-    0
-  );
+const bajas = registros.reduce(
+(total, dato) =>
+total + dato.bajas,
+0
+);
 
-  const muertes = registros.reduce(
-    (total, dato) =>
-      total + dato.muertes,
-    0
-  );
+const muertes = registros.reduce(
+(total, dato) =>
+total + dato.muertes,
+0
+);
 
-  const asistencias =
-    registros.reduce(
-      (total, dato) =>
-        total + dato.asistencias,
-      0
-    );
+const asistencias = registros.reduce(
+(total, dato) =>
+total + dato.asistencias,
+0
+);
 
-  const mapasGanados =
-    registros.filter(
-      (dato) =>
-        dato.ganadorMapa &&
-        normalizar(
-          dato.ganadorMapa
-        ) ===
-          normalizar(dato.equipo)
-    ).length;
+const mapasGanados = registros.filter(
+(dato) =>
+dato.ganadorMapa &&
+normalizar(dato.ganadorMapa) ===
+normalizar(dato.equipo)
+).length;
 
-  const equipos = {};
+const equipos = {};
 
-  registros.forEach((dato) => {
-    if (dato.equipo) {
-      equipos[dato.equipo] =
-        (equipos[dato.equipo] || 0) + 1;
-    }
-  });
-
-  const equipoPrincipal =
-    Object.entries(equipos).sort(
-      (a, b) => b[1] - a[1]
-    )[0]?.[0] ||
-    "Sin equipo";
-
-  const mapasJugados =
-    registros.length;
-
-  return {
-    bajas,
-    muertes,
-    asistencias,
-    kd: formatoKD(
-      bajas,
-      muertes
-    ),
-    mapasJugados,
-    mapasGanados,
-    porcentaje:
-      mapasJugados > 0
-        ? (
-            (mapasGanados /
-              mapasJugados) *
-            100
-          ).toFixed(1)
-        : "0.0",
-    equipoPrincipal,
-  };
+registros.forEach((dato) => {
+if (dato.equipo) {
+equipos[dato.equipo] =
+(equipos[dato.equipo] || 0) + 1;
 }
+});
 
-/* =========================================
-FRASES SEGÚN EL MARCADOR
-========================================= */
+const equipoPrincipal =
+Object.entries(equipos).sort(
+(a, b) => b[1] - a[1]
+)[0]?.[0] ||
+"Sin equipo";
 
-function obtenerFraseResultado(
-  marcador1,
-  marcador2
-) {
-  const clave = `${numeroEntero(
-    marcador1
-  )}-${numeroEntero(marcador2)}`;
+const mapasJugados = registros.length;
 
-  const frases = {
-    "3-0": "CASI ME GANAS 🫢",
-    "3-1": "QUIZÁS CON MÁS PRÁCTICA 😏",
-    "3-2": "NI PORQUE TE DEJE GANAR 2 😏🔥",
-    "2-3": "CASI TE GANO 😅",
-    "1-3": "HOY NO FUE EL DÍA 😬",
-    "0-3": "EL HUESO 💀",
-  };
-
-  return frases[clave] || "";
+return {
+bajas,
+muertes,
+asistencias,
+kd: formatoKD(bajas, muertes),
+mapasJugados,
+mapasGanados,
+porcentaje:
+mapasJugados > 0
+? (
+(mapasGanados /
+mapasJugados) *
+100
+).toFixed(1)
+: "0.0",
+equipoPrincipal,
+};
 }
 
 /* =========================================
@@ -529,736 +442,435 @@ COMPONENTE PRINCIPAL
 ========================================= */
 
 export default function UltimosResultados({
-  matches = [],
-  matchesLoading = false,
-  matchesError = null,
-  getTeamShield,
-  openPlayerMenu,
+matches = [],
+matchesLoading = false,
+matchesError = null,
+getTeamShield,
+openPlayerMenu,
 }) {
-  const [detalles, setDetalles] =
-    useState([]);
+const [detalles, setDetalles] = useState([]);
+const [detallesLoading, setDetallesLoading] =
+useState(true);
+const [detallesError, setDetallesError] =
+useState("");
 
-  const [
-    detallesLoading,
-    setDetallesLoading,
-  ] = useState(true);
+const [clasificacion, setClasificacion] =
+useState([]);
+const [clasificacionLoading, setClasificacionLoading] =
+useState(true);
 
-  const [
-    detallesError,
-    setDetallesError,
-  ] = useState("");
+const [jornadaSeleccionada, setJornadaSeleccionada] =
+useState("TODAS");
+const [partidoSeleccionado, setPartidoSeleccionado] =
+useState(null);
+const [jugadorSeleccionado, setJugadorSeleccionado] =
+useState(null);
 
-  const [
-    clasificacion,
-    setClasificacion,
-  ] = useState([]);
+/* =========================================
+CARGAR ESTADÍSTICAS
+========================================= */
 
-  const [
-    clasificacionLoading,
-    setClasificacionLoading,
-  ] = useState(true);
+useEffect(() => {
+let activo = true;
 
-  const [
-    jornadaSeleccionada,
-    setJornadaSeleccionada,
-  ] = useState("TODAS");
-
-  const [
-    partidoSeleccionado,
-    setPartidoSeleccionado,
-  ] = useState(null);
-
-  const [
-    jugadorSeleccionado,
-    setJugadorSeleccionado,
-  ] = useState(null);
-
-  /* =========================================
-  CARGAR ESTADÍSTICAS
-  ========================================= */
-
-  useEffect(() => {
-    let activo = true;
-
-    const cargarDetalles =
-      async () => {
-        try {
-          const texto =
-            await descargarCSV(
-              DETALLES_CSV_URLS,
-              "No se pudieron descargar las estadísticas."
-            );
-
-          const datos =
-            convertirDetalles(texto);
-
-          if (activo) {
-            setDetalles(datos);
-            setDetallesError("");
-          }
-        } catch (error) {
-          if (activo) {
-            setDetallesError(
-              error?.message ||
-                "Error al cargar las estadísticas."
-            );
-          }
-        } finally {
-          if (activo) {
-            setDetallesLoading(false);
-          }
-        }
-      };
-
-    cargarDetalles();
-
-    const intervalo =
-      setInterval(
-        cargarDetalles,
-        60000
-      );
-
-    return () => {
-      activo = false;
-      clearInterval(intervalo);
-    };
-  }, []);
-
-  /* =========================================
-  CARGAR CLASIFICACIÓN
-  ========================================= */
-
-  useEffect(() => {
-    let activo = true;
-
-    const cargarClasificacion =
-      async () => {
-        try {
-          const texto =
-            await descargarCSV(
-              CSV_CLASIFICACION_URLS,
-              "No se pudo cargar la clasificación."
-            );
-
-          const datos =
-            convertirClasificacion(
-              texto
-            );
-
-          if (activo) {
-            setClasificacion(datos);
-          }
-        } catch (error) {
-          console.error(
-            "Error cargando clasificación para resultados:",
-            error
-          );
-        } finally {
-          if (activo) {
-            setClasificacionLoading(
-              false
-            );
-          }
-        }
-      };
-
-    cargarClasificacion();
-
-    const intervalo =
-      setInterval(
-        cargarClasificacion,
-        60000
-      );
-
-    return () => {
-      activo = false;
-      clearInterval(intervalo);
-    };
-  }, []);
-
-  /* =========================================
-  POSICIONES
-  ========================================= */
-
-  const posicionesEquipos =
-    useMemo(() => {
-      const posiciones = {};
-
-      clasificacion.forEach(
-        (equipo, indice) => {
-          posiciones[
-            claveEquipo(
-              equipo.equipo
-            )
-          ] = indice + 1;
-        }
-      );
-
-      return posiciones;
-    }, [clasificacion]);
-
-  const obtenerPosicionEquipo = (
-    equipo
-  ) => {
-    return (
-      posicionesEquipos[
-        claveEquipo(equipo)
-      ] || null
-    );
-  };
-
-  const partidosPreparados =
-    useMemo(() => {
-      const contadores = {};
-
-      return (
-        Array.isArray(matches)
-          ? matches
-          : []
-      ).map((partido, indice) => {
-        const jornada =
-          obtenerJornada(partido);
-
-        const clave =
-          Number.isFinite(jornada)
-            ? jornada
-            : 0;
-
-        contadores[clave] =
-          (contadores[clave] || 0) +
-          1;
-
-        return {
-          ...partido,
-          _indiceOriginal: indice,
-          _jornada: jornada,
-          _numeroPartido:
-            contadores[clave],
-          _equipo1:
-            obtenerEquipo1(partido),
-          _equipo2:
-            obtenerEquipo2(partido),
-          _marcador1:
-            obtenerMarcador1(partido),
-          _marcador2:
-            obtenerMarcador2(partido),
-          _finalizado:
-            partidoFinalizado(partido),
-        };
-      });
-    }, [matches]);
-
-  const partidosFinalizados =
-    useMemo(
-      () =>
-        partidosPreparados.filter(
-          (partido) =>
-            partido._finalizado
-        ),
-      [partidosPreparados]
+const cargarDetalles = async () => {
+  try {
+    const texto = await descargarCSV(
+      DETALLES_CSV_URLS,
+      "No se pudieron descargar las estadísticas."
     );
 
-  /* =========================================
-  JORNADA MÁS RECIENTE CON RESULTADOS
-  ========================================= */
+    const datos = convertirDetalles(texto);
 
-  const jornadaInicial =
-    useMemo(() => {
-      const jornadasConResultados = [
-        ...new Set(
-          partidosFinalizados
-            .map(
-              (partido) =>
-                partido._jornada
-            )
-            .filter(Number.isFinite)
-        ),
-      ].sort((a, b) => b - a);
-
-      return (
-        jornadasConResultados[0] ??
-        "TODAS"
-      );
-    }, [partidosFinalizados]);
-
-  useEffect(() => {
-    setJornadaSeleccionada(
-      jornadaInicial
-    );
-  }, [jornadaInicial]);
-
-  const partidosVisibles =
-    useMemo(() => {
-      return partidosFinalizados.filter(
-        (partido) =>
-          jornadaSeleccionada ===
-            "TODAS" ||
-          partido._jornada ===
-            Number(
-              jornadaSeleccionada
-            )
-      );
-    }, [
-      partidosFinalizados,
-      jornadaSeleccionada,
-    ]);
-
-  const jornadasDisponibles =
-    useMemo(
-      () =>
-        Array.from(
-          { length: 15 },
-          (_, i) => i + 1
-        ),
-      []
-    );
-
-  /* =========================================
-  DETALLES DEL PARTIDO
-  ========================================= */
-
-  const detallesDelPartido =
-    useMemo(() => {
-      if (!partidoSeleccionado) {
-        return [];
-      }
-
-      const equiposDelEncuentro = [
-        normalizarEquipo(
-          partidoSeleccionado._equipo1
-        ),
-        normalizarEquipo(
-          partidoSeleccionado._equipo2
-        ),
-      ].filter(Boolean);
-
-      return detalles.filter(
-        (dato) => {
-          const equipoDetalle =
-            normalizarEquipo(
-              dato.equipo
-            );
-
-          return (
-            dato.jornada ===
-              partidoSeleccionado._jornada &&
-            equiposDelEncuentro.some(
-              (equipo) =>
-                claveEquipo(
-                  equipo
-                ) ===
-                claveEquipo(
-                  equipoDetalle
-                )
-            )
-          );
-        }
-      );
-    }, [
-      detalles,
-      partidoSeleccionado,
-    ]);
-
-  const equiposDelMapa =
-    useMemo(() => {
-      if (!partidoSeleccionado) {
-        return [];
-      }
-
-      return [
-        partidoSeleccionado._equipo1,
-        partidoSeleccionado._equipo2,
-      ].filter(Boolean);
-    }, [partidoSeleccionado]);
-
-  const estadisticasJugador =
-    useMemo(() => {
-      if (!jugadorSeleccionado) {
-        return null;
-      }
-
-      return calcularEstadisticasJugador(
-        detalles,
-        jugadorSeleccionado
-      );
-    }, [
-      detalles,
-      jugadorSeleccionado,
-    ]);
-
-  const abrirDetalle = (
-    partido
-  ) => {
-    setPartidoSeleccionado(
-      partido
-    );
-
-    setJugadorSeleccionado(null);
-  };
-
-  const volverResultados = () => {
-    setPartidoSeleccionado(null);
-    setJugadorSeleccionado(null);
-  };
-
-  const abrirJugador = (
-    nombre
-  ) => {
-    setJugadorSeleccionado(
-      nombre
-    );
-  };
-
-  const cerrarJugador = () => {
-    setJugadorSeleccionado(null);
-  };
-
-  const obtenerEscudo = (
-    equipo
-  ) => {
-    try {
-      return (
-        getTeamShield?.(equipo) ||
-        ""
-      );
-    } catch {
-      return "";
+    if (activo) {
+      setDetalles(datos);
+      setDetallesError("");
     }
+  } catch (error) {
+    if (activo) {
+      setDetallesError(
+        error?.message ||
+          "Error al cargar las estadísticas."
+      );
+    }
+  } finally {
+    if (activo) {
+      setDetallesLoading(false);
+    }
+  }
+};
+
+cargarDetalles();
+
+const intervalo = setInterval(
+  cargarDetalles,
+  60000
+);
+
+return () => {
+  activo = false;
+  clearInterval(intervalo);
+};
+
+}, []);
+
+/* =========================================
+CARGAR CLASIFICACIÓN
+========================================= */
+
+useEffect(() => {
+let activo = true;
+
+const cargarClasificacion = async () => {
+  try {
+    const texto = await descargarCSV(
+      CSV_CLASIFICACION_URLS,
+      "No se pudo cargar la clasificación."
+    );
+
+    const datos =
+      convertirClasificacion(texto);
+
+    if (activo) {
+      setClasificacion(datos);
+    }
+  } catch (error) {
+    console.error(
+      "Error cargando clasificación para resultados:",
+      error
+    );
+  } finally {
+    if (activo) {
+      setClasificacionLoading(false);
+    }
+  }
+};
+
+cargarClasificacion();
+
+const intervalo = setInterval(
+  cargarClasificacion,
+  60000
+);
+
+return () => {
+  activo = false;
+  clearInterval(intervalo);
+};
+
+}, []);
+
+/* =========================================
+POSICIONES
+========================================= */
+
+const posicionesEquipos = useMemo(() => {
+const posiciones = {};
+
+clasificacion.forEach(
+  (equipo, indice) => {
+    posiciones[
+      claveEquipo(equipo.equipo)
+    ] = indice + 1;
+  }
+);
+
+return posiciones;
+
+}, [clasificacion]);
+
+const obtenerPosicionEquipo = (
+equipo
+) => {
+return (
+posicionesEquipos[
+claveEquipo(equipo)
+] || null
+);
+};
+
+const partidosPreparados = useMemo(() => {
+const contadores = {};
+
+return (
+  Array.isArray(matches)
+    ? matches
+    : []
+).map((partido, indice) => {
+  const jornada =
+    obtenerJornada(partido);
+
+  const clave =
+    Number.isFinite(jornada)
+      ? jornada
+      : 0;
+
+  contadores[clave] =
+    (contadores[clave] || 0) + 1;
+
+  return {
+    ...partido,
+    _indiceOriginal: indice,
+    _jornada: jornada,
+    _numeroPartido:
+      contadores[clave],
+    _equipo1:
+      obtenerEquipo1(partido),
+    _equipo2:
+      obtenerEquipo2(partido),
+    _marcador1:
+      obtenerMarcador1(partido),
+    _marcador2:
+      obtenerMarcador2(partido),
+    _finalizado:
+      partidoFinalizado(partido),
   };
+});
 
-  /* =========================================
-  ESCUDOS CON POSICIÓN
-  ========================================= */
+}, [matches]);
 
-  const renderEscudoGrande = (
-    equipo,
-    claseExtra = ""
-  ) => {
-    const imagen =
-      obtenerEscudo(equipo);
+const partidosFinalizados = useMemo(
+() =>
+partidosPreparados.filter(
+(partido) =>
+partido._finalizado
+),
+[partidosPreparados]
+);
 
-    const posicion =
-      obtenerPosicionEquipo(equipo);
+/* =========================================
+JORNADA MÁS RECIENTE CON RESULTADOS
+
+ IMPORTANTE:
+ No esperamos a que la jornada tenga
+ los 3 partidos terminados.
+
+ Si la jornada más reciente tiene:
+   1 finalizado -> mostramos 1
+   2 finalizados -> mostramos 2
+   3 finalizados -> mostramos 3
+ 
+ Solo se toma la jornada anterior si la
+ jornada más reciente todavía no tiene
+ ningún resultado finalizado.
+
+========================================= */
+
+const jornadaInicial = useMemo(() => {
+const jornadasConResultados = [
+...new Set(
+partidosFinalizados
+.map(
+(partido) =>
+partido._jornada
+)
+.filter(Number.isFinite)
+),
+].sort((a, b) => b - a);
+
+return (
+  jornadasConResultados[0] ??
+  "TODAS"
+);
+
+}, [partidosFinalizados]);
+
+useEffect(() => {
+setJornadaSeleccionada(
+jornadaInicial
+);
+}, [jornadaInicial]);
+
+const partidosVisibles = useMemo(() => {
+return partidosFinalizados.filter(
+(partido) =>
+jornadaSeleccionada ===
+"TODAS" ||
+partido._jornada ===
+Number(jornadaSeleccionada)
+);
+}, [
+partidosFinalizados,
+jornadaSeleccionada,
+]);
+
+const jornadasDisponibles = useMemo(
+() =>
+Array.from(
+{ length: 15 },
+(_, i) => i + 1
+),
+[]
+);
+
+/* =========================================
+DETALLES DEL PARTIDO
+========================================= */
+
+const detallesDelPartido = useMemo(() => {
+if (!partidoSeleccionado) {
+return [];
+}
+
+const equiposDelEncuentro = [
+  normalizarEquipo(
+    partidoSeleccionado._equipo1
+  ),
+  normalizarEquipo(
+    partidoSeleccionado._equipo2
+  ),
+].filter(Boolean);
+
+return detalles.filter(
+  (dato) => {
+    const equipoDetalle =
+      normalizarEquipo(
+        dato.equipo
+      );
 
     return (
-      <div
-        className={`ur-hero-escudo-wrap ${claseExtra}`}
-      >
-        {imagen ? (
-          <img
-            src={imagen}
-            alt={`Escudo ${equipo}`}
-            className="ur-hero-escudo"
-            onError={(event) => {
-              event.currentTarget.style.display =
-                "none";
-            }}
-          />
-        ) : (
-          <span className="ur-hero-escudo-fallback">
-            {limpiarTexto(equipo)
-              .slice(0, 2)
-              .toUpperCase()}
-          </span>
-        )}
-
-        <TeamPosition
-          position={posicion}
-        />
-      </div>
+      dato.jornada ===
+        partidoSeleccionado._jornada &&
+      equiposDelEncuentro.some(
+        (equipo) =>
+          claveEquipo(equipo) ===
+          claveEquipo(
+            equipoDetalle
+          )
+      )
     );
-  };
+  }
+);
 
-  /* =========================================
-  ESTILOS
-  ========================================= */
+}, [
+detalles,
+partidoSeleccionado,
+]);
 
-  const estilos = `
+const equiposDelMapa = useMemo(() => {
+if (!partidoSeleccionado) {
+return [];
+}
+
+return [
+  partidoSeleccionado._equipo1,
+  partidoSeleccionado._equipo2,
+].filter(Boolean);
+
+}, [partidoSeleccionado]);
+
+const estadisticasJugador =
+useMemo(() => {
+if (!jugadorSeleccionado) {
+return null;
+}
+
+  return calcularEstadisticasJugador(
+    detalles,
+    jugadorSeleccionado
+  );
+}, [
+  detalles,
+  jugadorSeleccionado,
+]);
+
+const abrirDetalle = (partido) => {
+setPartidoSeleccionado(
+partido
+);
+setJugadorSeleccionado(null);
+};
+
+const volverResultados = () => {
+setPartidoSeleccionado(null);
+setJugadorSeleccionado(null);
+};
+
+const abrirJugador = (nombre) => {
+setJugadorSeleccionado(nombre);
+};
+
+const cerrarJugador = () => {
+setJugadorSeleccionado(null);
+};
+
+const obtenerEscudo = (equipo) => {
+try {
+return (
+getTeamShield?.(equipo) ||
+""
+);
+} catch {
+return "";
+}
+};
+
+/* =========================================
+ESCUDOS CON POSICIÓN
+========================================= */
+
+const renderEquipoConPosicion = (
+equipo
+) => {
+const imagen =
+obtenerEscudo(equipo);
+
+const posicion =
+  obtenerPosicionEquipo(equipo);
+
+return (
+  <div className="ur-equipo-visual">
+    <div className="ur-escudo-posicion">
+      {imagen ? (
+        <img
+          src={imagen}
+          alt={`Escudo ${equipo}`}
+          className="ur-escudo-imagen"
+          onError={(event) => {
+            event.currentTarget.style.display =
+              "none";
+          }}
+        />
+      ) : (
+        <span className="ur-escudo-fallback">
+          {limpiarTexto(equipo)
+            .slice(0, 2)
+            .toUpperCase()}
+        </span>
+      )}
+
+      <TeamPosition
+        position={posicion}
+      />
+    </div>
+  </div>
+);
+
+};
+
+const estilos = `
 .ur-contenedor {
-  width: 100%;
-  min-height: 300px;
-  color: #ffffff;
-  background: ${COLORES.fondo};
-  padding: 9px 10px 28px;
-  box-sizing: border-box;
-  font-family: inherit;
-  overflow: visible;
+width: 100%;
+min-height: 300px;
+color: #ffffff;
+background: ${COLORES.fondo};
+padding: 9px 10px 24px;
+box-sizing: border-box;
+font-family: inherit;
+overflow: visible;
 }
 
 .ur-contenedor * {
   box-sizing: border-box;
 }
 
-/* =========================================
-RESULTADOS COMPACTOS
-========================================= */
-
-.ur-lista {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 100%;
-}
-
-.ur-partido {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 101px;
-  min-height: 101px;
-  padding: 7px 9px 6px;
-  border: 1px solid rgba(0, 217, 255, .28);
-  border-radius: 17px;
-  background:
-    radial-gradient(
-      circle at 50% 48%,
-      rgba(0, 217, 255, .12),
-      transparent 38%
-    ),
-    radial-gradient(
-      circle at 12% 50%,
-      rgba(0, 217, 255, .06),
-      transparent 27%
-    ),
-    radial-gradient(
-      circle at 88% 50%,
-      rgba(255, 32, 72, .05),
-      transparent 27%
-    ),
-    linear-gradient(
-      145deg,
-      #101d2c,
-      #07121e 55%,
-      #050a12
-    );
-  color: white;
-  cursor: pointer;
-  overflow: hidden;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.04),
-    0 8px 20px rgba(0,0,0,.26);
-  transition:
-    transform .18s ease,
-    border-color .18s ease,
-    box-shadow .18s ease;
-  appearance: none;
-  font-family: inherit;
-  text-align: inherit;
-}
-
-.ur-partido::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(
-      90deg,
-      transparent,
-      rgba(0,217,255,.035),
-      transparent
-    );
-}
-
-.ur-partido:active {
-  transform: scale(.985);
-  border-color: ${COLORES.cian};
-  box-shadow:
-    0 0 22px rgba(0,217,255,.18);
-}
-
-.ur-partido-jornada {
-  position: relative;
-  z-index: 3;
-  width: 100%;
-  text-align: center;
-  color: rgba(169,189,204,.72);
-  font-size: 7px;
-  line-height: 1;
-  font-weight: 1000;
-  letter-spacing: 1.25px;
-  margin-bottom: 4px;
-}
-
-.ur-hero-enfrentamiento {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  grid-template-columns:
-    minmax(0, 1fr)
-    108px
-    minmax(0, 1fr);
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-  height: 76px;
-}
-
-.ur-hero-equipo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  height: 100%;
-}
-
-.ur-hero-escudo-wrap {
-  position: relative;
-  width: 52px;
-  height: 52px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: visible;
-  flex-shrink: 0;
-}
-
-.ur-hero-escudo {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  filter:
-    drop-shadow(0 0 9px rgba(0,217,255,.20));
-}
-
-.ur-hero-escudo-fallback {
-  width: 45px;
-  height: 45px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background:
-    radial-gradient(
-      circle,
-      #17314a,
-      #07121d
-    );
-  border: 2px solid rgba(0,217,255,.55);
-  color: ${COLORES.cian};
-  font-size: 14px;
-  font-weight: 1000;
-}
-
-.ur-hero-marcador {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  height: 100%;
-}
-
-.ur-hero-score {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  white-space: nowrap;
-  font-size: 29px;
-  line-height: .9;
-  font-weight: 1000;
-  letter-spacing: -1px;
-}
-
-.ur-hero-score-ganador {
-  color: ${COLORES.cian};
-  text-shadow:
-    0 0 14px rgba(0,217,255,.28);
-}
-
-.ur-hero-score-perdedor {
-  color: #ff3c5b;
-  text-shadow:
-    0 0 14px rgba(255,60,91,.20);
-}
-
-.ur-hero-score-separador {
-  color: rgba(210,225,235,.82);
-  font-size: 19px;
-  font-weight: 900;
-  letter-spacing: 0;
-}
-
-.ur-hero-resultado {
-  color: ${COLORES.secundario};
-  font-size: 6px;
-  line-height: 1;
-  font-weight: 1000;
-  letter-spacing: 1.2px;
-  margin-top: 4px;
-}
-
-.ur-compact-frase {
-  width: 100%;
-  max-width: 108px;
-  min-height: 20px;
-  margin-top: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  color: #ffffff;
-  font-size: 8px;
-  line-height: 1.05;
-  font-weight: 1000;
-  letter-spacing: .15px;
-  overflow-wrap: anywhere;
-}
-
-.ur-hero-finalizado {
-  position: absolute;
-  z-index: 4;
-  left: 7px;
-  bottom: 5px;
-  color: ${COLORES.verde};
-  font-size: 5.5px;
-  line-height: 1;
-  font-weight: 1000;
-  letter-spacing: 1px;
-}
-
-.ur-hero-finalizado::before {
-  content: "●";
-  margin-right: 3px;
-  font-size: 5px;
-}
-
-.ur-pie-partido {
-  position: absolute;
-  z-index: 4;
-  right: 7px;
-  bottom: 5px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.ur-detalle-link {
-  color: rgba(0,217,255,.72);
-  font-size: 5.5px;
-  line-height: 1;
-  font-weight: 1000;
-  letter-spacing: .7px;
-  text-align: center;
-}
-
-/* =========================================
-FILTRO
-========================================= */
-
 .ur-filtro {
-  background:
-    linear-gradient(
-      145deg,
-      #0b1725,
-      #08111c
-    );
+  background: ${COLORES.filtro};
   border: 1px solid ${COLORES.borde};
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 12px;
-  margin-top: 12px;
+  margin-top: 11px;
+  margin-bottom: 12px;
 }
 
 .ur-filtro-superior {
@@ -1296,9 +908,178 @@ FILTRO
   font-weight: 900;
 }
 
-/* =========================================
-ESTADOS
-========================================= */
+.ur-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ur-partido {
+  width: 100%;
+  text-align: left;
+  border: 1px solid #17364B;
+  border-radius: 13px;
+  padding: 9px 10px 8px;
+  background: linear-gradient(
+    145deg,
+    #102238,
+    #0A1523
+  );
+  color: white;
+  cursor: pointer;
+  transition:
+    border-color .2s,
+    transform .2s;
+}
+
+.ur-partido:active {
+  transform: scale(.985);
+  border-color: ${COLORES.cian};
+}
+
+.ur-partido-jornada {
+  color: ${COLORES.cian};
+  font-size: 12px;
+  font-weight: 1000;
+  letter-spacing: 1px;
+  margin-bottom: 5px;
+  line-height: 1;
+}
+
+.ur-enfrentamiento {
+  display: grid;
+  grid-template-columns:
+    minmax(0,1fr)
+    auto
+    minmax(0,1fr);
+  align-items: center;
+  gap: 4px;
+}
+
+.ur-equipo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+}
+
+.ur-equipo-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.ur-escudo-posicion {
+  position: relative;
+  overflow: visible;
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ur-escudo-imagen {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.ur-escudo-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: ${COLORES.cian};
+  font-size: 20px;
+  font-weight: 1000;
+  text-align: center;
+}
+
+.ur-equipo-nombre {
+  min-height: 15px;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 1000;
+  text-align: center;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.ur-ganador {
+  color: ${COLORES.cian};
+}
+
+.ur-victoria {
+  color: ${COLORES.dorado};
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 1000;
+  margin-top: 0;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.ur-marcador {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: white;
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 1000;
+  white-space: nowrap;
+}
+
+.ur-separador {
+  color: ${COLORES.secundario};
+  font-size: 19px;
+}
+
+.ur-etiqueta-resultado {
+  text-align: center;
+  color: ${COLORES.secundario};
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 1000;
+  letter-spacing: 1.2px;
+  margin-top: 3px;
+}
+
+.ur-pie-partido {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid
+    rgba(140,165,185,.18);
+  margin-top: 6px;
+  padding-top: 6px;
+}
+
+.ur-estado {
+  color: ${COLORES.verde};
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 1000;
+  letter-spacing: .5px;
+}
+
+.ur-detalle-link {
+  color: ${COLORES.cian};
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 1000;
+  text-align: right;
+}
 
 .ur-vacio {
   background: ${COLORES.tarjeta};
@@ -1327,10 +1108,6 @@ ESTADOS
   font-size: 14px;
   font-weight: 800;
 }
-
-/* =========================================
-DETALLE DE MAPAS
-========================================= */
 
 .ur-mapas-scroll {
   width: 100%;
@@ -1459,7 +1236,8 @@ DETALLE DE MAPAS
 }
 
 .ur-tabla td {
-  border-top: 1px solid rgba(140,165,185,.15);
+  border-top: 1px solid
+    rgba(140,165,185,.15);
   color: white;
   padding: 11px 2px;
   text-align: center;
@@ -1504,10 +1282,6 @@ DETALLE DE MAPAS
   padding: 25px 8px;
   font-weight: 900;
 }
-
-/* =========================================
-MODAL DEL JUGADOR
-========================================= */
 
 .ur-modal-fondo {
   position: fixed;
@@ -1603,85 +1377,52 @@ MODAL DEL JUGADOR
   cursor: pointer;
 }
 
-/* =========================================
-MÓVILES PEQUEÑOS
-========================================= */
-
 @media (max-width: 380px) {
   .ur-contenedor {
     padding-top: 8px;
   }
 
   .ur-lista {
-    gap: 5px;
+    gap: 6px;
   }
 
   .ur-partido {
-    height: 94px;
-    min-height: 94px;
-    padding: 6px 7px 5px;
-    border-radius: 15px;
+    padding: 8px 9px 7px;
   }
 
   .ur-partido-jornada {
-    font-size: 6.5px;
-    margin-bottom: 3px;
-    letter-spacing: 1px;
+    margin-bottom: 4px;
   }
 
-  .ur-hero-enfrentamiento {
-    grid-template-columns:
-      minmax(0,1fr)
-      94px
-      minmax(0,1fr);
-    gap: 2px;
-    height: 72px;
+  .ur-escudo-posicion {
+    width: 66px;
+    height: 66px;
   }
 
-  .ur-hero-escudo-wrap {
-    width: 47px;
-    height: 47px;
+  .ur-equipo-nombre {
+    min-height: 14px;
   }
 
-  .ur-hero-escudo-fallback {
-    width: 40px;
-    height: 40px;
-    font-size: 12px;
+  .ur-victoria {
+    font-size: 10px;
   }
 
-  .ur-hero-score {
-    font-size: 25px;
-    gap: 4px;
+  .ur-marcador {
+    font-size: 26px;
   }
 
-  .ur-hero-score-separador {
-    font-size: 17px;
-  }
-
-  .ur-hero-resultado {
-    font-size: 5.5px;
+  .ur-etiqueta-resultado {
     margin-top: 3px;
   }
 
-  .ur-compact-frase {
-    max-width: 94px;
-    font-size: 7px;
-    min-height: 18px;
-    margin-top: 3px;
+  .ur-pie-partido {
+    margin-top: 5px;
+    padding-top: 5px;
   }
 
-  .ur-hero-finalizado {
-    left: 6px;
-    bottom: 4px;
-    font-size: 5px;
-  }
-
+  .ur-estado,
   .ur-detalle-link {
-    font-size: 5px;
-  }
-
-  .ur-filtro {
-    margin-top: 10px;
+    font-size: 9px;
   }
 
   .ur-mapa-card {
@@ -1709,10 +1450,6 @@ MÓVILES PEQUEÑOS
   }
 }
 
-/* =========================================
-PANTALLAS GRANDES
-========================================= */
-
 @media (min-width: 700px) {
   .ur-contenedor {
     max-width: 1000px;
@@ -1721,35 +1458,15 @@ PANTALLAS GRANDES
   }
 
   .ur-lista {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
-
-  .ur-partido {
-    height: 108px;
-    min-height: 108px;
-  }
-
-  .ur-hero-enfrentamiento {
+    display: grid;
     grid-template-columns:
-      minmax(0,1fr)
-      125px
-      minmax(0,1fr);
+      repeat(2,minmax(0,1fr));
+    gap: 12px;
   }
 
-  .ur-hero-escudo-wrap {
-    width: 58px;
-    height: 58px;
-  }
-
-  .ur-hero-score {
-    font-size: 32px;
-  }
-
-  .ur-compact-frase {
-    max-width: 125px;
-    font-size: 8.5px;
+  .ur-escudo-posicion {
+    width: 105px;
+    height: 105px;
   }
 
   .ur-mapa-card {
@@ -1770,522 +1487,525 @@ PANTALLAS GRANDES
     font-size: 13px;
   }
 }
+
 `;
 
-  /* =========================================
-  VISTA DETALLE: CINCO MAPAS DESLIZABLES
-  ========================================= */
+/* =========================================
+VISTA DETALLE: CINCO MAPAS DESLIZABLES
+========================================= */
 
-  if (partidoSeleccionado) {
-    return (
-      <>
-        <style>{estilos}</style>
+if (partidoSeleccionado) {
+return (
+<div className="ur-contenedor">
+<style>{estilos}</style>
 
-        <div className="ur-contenedor">
-          {detallesLoading ? (
-            <div className="ur-cargando">
-              CARGANDO ESTADÍSTICAS...
-            </div>
-          ) : detallesError ? (
-            <div className="ur-error">
-              {detallesError}
-            </div>
-          ) : detallesDelPartido.length ===
-            0 ? (
-            <div className="ur-sin-stats">
-              NO SE ENCONTRARON ESTADÍSTICAS
-              PARA ESTE ENCUENTRO.
-            </div>
-          ) : (
-            <div className="ur-mapas-scroll">
-              {MAPAS.map(
-                (mapa, indice) => {
-                  const detallesDelMapa =
-                    detallesDelPartido.filter(
-                      (dato) =>
-                        dato.partido ===
-                        indice + 1
-                    );
+    {detallesLoading ? (
+      <div className="ur-cargando">
+        CARGANDO ESTADÍSTICAS...
+      </div>
+    ) : detallesError ? (
+      <div className="ur-error">
+        {detallesError}
+      </div>
+    ) : detallesDelPartido.length ===
+      0 ? (
+      <div className="ur-sin-stats">
+        NO SE ENCONTRARON ESTADÍSTICAS
+        PARA ESTE ENCUENTRO.
+      </div>
+    ) : (
+      <div className="ur-mapas-scroll">
+        {MAPAS.map(
+          (mapa, indice) => {
+            const detallesDelMapa =
+              detallesDelPartido.filter(
+                (dato) =>
+                  dato.partido ===
+                  indice + 1
+              );
 
-                  const ganador =
-                    detallesDelMapa.find(
-                      (dato) =>
-                        dato.ganadorMapa
-                    )?.ganadorMapa || "";
+            const ganador =
+              detallesDelMapa.find(
+                (dato) =>
+                  dato.ganadorMapa
+              )?.ganadorMapa || "";
 
-                  return (
-                    <section
-                      className="ur-mapa-card"
-                      key={mapa.mapa}
-                    >
-                      <div className="ur-mapa-encabezado">
-                        <div className="ur-mapa-tipo">
-                          {mapa.tipo}
-                        </div>
-
-                        <div className="ur-mapa-nombre">
-                          {mapa.mapa}
-                        </div>
-
-                        <div className="ur-mapa-indicador">
-                          MAPA {indice + 1} DE 5
-                        </div>
-                      </div>
-
-                      {detallesDelMapa.length ===
-                      0 ? (
-                        <div className="ur-sin-stats">
-                          NO HAY ESTADÍSTICAS
-                          REGISTRADAS PARA
-                          ESTE MAPA.
-                        </div>
-                      ) : (
-                        <>
-                          {ganador && (
-                            <div className="ur-ganador-mapa">
-                              🏆 GANADOR:{" "}
-                              {ganador}
-                            </div>
-                          )}
-
-                          {equiposDelMapa.map(
-                            (equipo) => {
-                              const jugadores =
-                                detallesDelMapa.filter(
-                                  (dato) =>
-                                    claveEquipo(
-                                      dato.equipo
-                                    ) ===
-                                    claveEquipo(
-                                      equipo
-                                    )
-                                );
-
-                              if (
-                                !jugadores.length
-                              ) {
-                                return null;
-                              }
-
-                              return (
-                                <div
-                                  className="ur-equipo-tabla"
-                                  key={equipo}
-                                >
-                                  <div className="ur-equipo-tabla-titulo">
-                                    {equipo}
-                                  </div>
-
-                                  <div className="ur-tabla-scroll">
-                                    <table className="ur-tabla">
-                                      <thead>
-                                        <tr>
-                                          <th>
-                                            JUGADOR
-                                          </th>
-
-                                          <th>
-                                            BAJAS
-                                          </th>
-
-                                          <th>
-                                            MUERTES
-                                          </th>
-
-                                          <th>
-                                            ASIST.
-                                          </th>
-
-                                          <th>
-                                            K/D
-                                          </th>
-                                        </tr>
-                                      </thead>
-
-                                      <tbody>
-                                        {jugadores.map(
-                                          (
-                                            dato,
-                                            jugadorIndice
-                                          ) => (
-                                            <tr
-                                              key={`${dato.jugador}-${jugadorIndice}`}
-                                            >
-                                              <td>
-                                                <button
-                                                  className="ur-jugador-boton"
-                                                  onClick={() =>
-                                                    abrirJugador(
-                                                      dato.jugador
-                                                    )
-                                                  }
-                                                >
-                                                  {
-                                                    dato.jugador
-                                                  }
-                                                </button>
-                                              </td>
-
-                                              <td>
-                                                {
-                                                  dato.bajas
-                                                }
-                                              </td>
-
-                                              <td>
-                                                {
-                                                  dato.muertes
-                                                }
-                                              </td>
-
-                                              <td>
-                                                {
-                                                  dato.asistencias
-                                                }
-                                              </td>
-
-                                              <td>
-                                                {Number.isFinite(
-                                                  dato.kd
-                                                )
-                                                  ? dato.kd.toFixed(
-                                                      2
-                                                    )
-                                                  : formatoKD(
-                                                      dato.bajas,
-                                                      dato.muertes
-                                                    )}
-                                              </td>
-                                            </tr>
-                                          )
-                                        )}
-                                      </tbody>
-                                    </table>
-                                  </div>
-                                </div>
-                              );
-                            }
-                          )}
-                        </>
-                      )}
-                    </section>
-                  );
-                }
-              )}
-            </div>
-          )}
-
-          {jugadorSeleccionado && (
-            <div
-              className="ur-modal-fondo"
-              onClick={cerrarJugador}
-            >
-              <div
-                className="ur-modal"
-                onClick={(event) =>
-                  event.stopPropagation()
-                }
+            return (
+              <section
+                className="ur-mapa-card"
+                key={mapa.mapa}
               >
-                <h3 className="ur-modal-titulo">
-                  {jugadorSeleccionado}
-                </h3>
+                <div className="ur-mapa-encabezado">
+                  <div className="ur-mapa-tipo">
+                    {mapa.tipo}
+                  </div>
 
-                <div className="ur-modal-equipo">
-                  ESTADÍSTICAS GENERALES
+                  <div className="ur-mapa-nombre">
+                    {mapa.mapa}
+                  </div>
+
+                  <div className="ur-mapa-indicador">
+                    MAPA {indice + 1} DE 5
+                  </div>
                 </div>
 
-                {estadisticasJugador && (
-                  <div className="ur-estadisticas-grid">
-                    <div className="ur-estadistica">
-                      <div className="ur-estadistica-valor">
-                        {
-                          estadisticasJugador.bajas
-                        }
-                      </div>
-
-                      <div className="ur-estadistica-label">
-                        BAJAS
-                      </div>
-                    </div>
-
-                    <div className="ur-estadistica">
-                      <div className="ur-estadistica-valor">
-                        {
-                          estadisticasJugador.muertes
-                        }
-                      </div>
-
-                      <div className="ur-estadistica-label">
-                        MUERTES
-                      </div>
-                    </div>
-
-                    <div className="ur-estadistica">
-                      <div className="ur-estadistica-valor">
-                        {
-                          estadisticasJugador.asistencias
-                        }
-                      </div>
-
-                      <div className="ur-estadistica-label">
-                        ASISTENCIAS
-                      </div>
-                    </div>
-
-                    <div className="ur-estadistica">
-                      <div className="ur-estadistica-valor">
-                        {
-                          estadisticasJugador.kd
-                        }
-                      </div>
-
-                      <div className="ur-estadistica-label">
-                        K/D GLOBAL
-                      </div>
-                    </div>
-
-                    <div className="ur-estadistica">
-                      <div className="ur-estadistica-valor">
-                        {
-                          estadisticasJugador.mapasJugados
-                        }
-                      </div>
-
-                      <div className="ur-estadistica-label">
-                        MAPAS JUGADOS
-                      </div>
-                    </div>
-
-                    <div className="ur-estadistica">
-                      <div className="ur-estadistica-valor">
-                        {
-                          estadisticasJugador.mapasGanados
-                        }
-                      </div>
-
-                      <div className="ur-estadistica-label">
-                        MAPAS GANADOS
-                      </div>
-                    </div>
-
-                    <div className="ur-estadistica">
-                      <div className="ur-estadistica-valor">
-                        {
-                          estadisticasJugador.porcentaje
-                        }%
-                      </div>
-
-                      <div className="ur-estadistica-label">
-                        VICTORIAS
-                      </div>
-                    </div>
-
-                    <div className="ur-estadistica">
-                      <div
-                        className="ur-estadistica-valor"
-                        style={{
-                          fontSize: 15,
-                          paddingTop: 4,
-                        }}
-                      >
-                        {
-                          estadisticasJugador.equipoPrincipal
-                        }
-                      </div>
-
-                      <div className="ur-estadistica-label">
-                        EQUIPO PRINCIPAL
-                      </div>
-                    </div>
+                {detallesDelMapa.length ===
+                0 ? (
+                  <div className="ur-sin-stats">
+                    NO HAY ESTADÍSTICAS
+                    REGISTRADAS PARA
+                    ESTE MAPA.
                   </div>
-                )}
+                ) : (
+                  <>
+                    {ganador && (
+                      <div className="ur-ganador-mapa">
+                        🏆 GANADOR:{" "}
+                        {ganador}
+                      </div>
+                    )}
 
-                <button
-                  className="ur-modal-cerrar"
-                  onClick={cerrarJugador}
+                    {equiposDelMapa.map(
+                      (equipo) => {
+                        const jugadores =
+                          detallesDelMapa.filter(
+                            (dato) =>
+                              claveEquipo(
+                                dato.equipo
+                              ) ===
+                              claveEquipo(
+                                equipo
+                              )
+                          );
+
+                        if (
+                          !jugadores.length
+                        ) {
+                          return null;
+                        }
+
+                        return (
+                          <div
+                            className="ur-equipo-tabla"
+                            key={equipo}
+                          >
+                            <div className="ur-equipo-tabla-titulo">
+                              {equipo}
+                            </div>
+
+                            <div className="ur-tabla-scroll">
+                              <table className="ur-tabla">
+                                <thead>
+                                  <tr>
+                                    <th>
+                                      JUGADOR
+                                    </th>
+                                    <th>
+                                      BAJAS
+                                    </th>
+                                    <th>
+                                      MUERTES
+                                    </th>
+                                    <th>
+                                      ASIST.
+                                    </th>
+                                    <th>
+                                      K/D
+                                    </th>
+                                  </tr>
+                                </thead>
+
+                                <tbody>
+                                  {jugadores.map(
+                                    (
+                                      dato,
+                                      jugadorIndice
+                                    ) => (
+                                      <tr
+                                        key={`${dato.jugador}-${jugadorIndice}`}
+                                      >
+                                        <td>
+                                          <button
+                                            className="ur-jugador-boton"
+                                            onClick={() =>
+                                              abrirJugador(
+                                                dato.jugador
+                                              )
+                                            }
+                                          >
+                                            {
+                                              dato.jugador
+                                            }
+                                          </button>
+                                        </td>
+
+                                        <td>
+                                          {
+                                            dato.bajas
+                                          }
+                                        </td>
+
+                                        <td>
+                                          {
+                                            dato.muertes
+                                          }
+                                        </td>
+
+                                        <td>
+                                          {
+                                            dato.asistencias
+                                          }
+                                        </td>
+
+                                        <td>
+                                          {Number.isFinite(
+                                            dato.kd
+                                          )
+                                            ? dato.kd.toFixed(
+                                                2
+                                              )
+                                            : formatoKD(
+                                                dato.bajas,
+                                                dato.muertes
+                                              )}
+                                        </td>
+                                      </tr>
+                                    )
+                                  )}
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        );
+                      }
+                    )}
+                  </>
+                )}
+              </section>
+            );
+          }
+        )}
+      </div>
+    )}
+
+    {jugadorSeleccionado && (
+      <div
+        className="ur-modal-fondo"
+        onClick={cerrarJugador}
+      >
+        <div
+          className="ur-modal"
+          onClick={(event) =>
+            event.stopPropagation()
+          }
+        >
+          <h3 className="ur-modal-titulo">
+            {jugadorSeleccionado}
+          </h3>
+
+          <div className="ur-modal-equipo">
+            ESTADÍSTICAS GENERALES
+          </div>
+
+          {estadisticasJugador && (
+            <div className="ur-estadisticas-grid">
+              <div className="ur-estadistica">
+                <div className="ur-estadistica-valor">
+                  {
+                    estadisticasJugador.bajas
+                  }
+                </div>
+                <div className="ur-estadistica-label">
+                  BAJAS
+                </div>
+              </div>
+
+              <div className="ur-estadistica">
+                <div className="ur-estadistica-valor">
+                  {
+                    estadisticasJugador.muertes
+                  }
+                </div>
+                <div className="ur-estadistica-label">
+                  MUERTES
+                </div>
+              </div>
+
+              <div className="ur-estadistica">
+                <div className="ur-estadistica-valor">
+                  {
+                    estadisticasJugador.asistencias
+                  }
+                </div>
+                <div className="ur-estadistica-label">
+                  ASISTENCIAS
+                </div>
+              </div>
+
+              <div className="ur-estadistica">
+                <div className="ur-estadistica-valor">
+                  {
+                    estadisticasJugador.kd
+                  }
+                </div>
+                <div className="ur-estadistica-label">
+                  K/D GLOBAL
+                </div>
+              </div>
+
+              <div className="ur-estadistica">
+                <div className="ur-estadistica-valor">
+                  {
+                    estadisticasJugador.mapasJugados
+                  }
+                </div>
+                <div className="ur-estadistica-label">
+                  MAPAS JUGADOS
+                </div>
+              </div>
+
+              <div className="ur-estadistica">
+                <div className="ur-estadistica-valor">
+                  {
+                    estadisticasJugador.mapasGanados
+                  }
+                </div>
+                <div className="ur-estadistica-label">
+                  MAPAS GANADOS
+                </div>
+              </div>
+
+              <div className="ur-estadistica">
+                <div className="ur-estadistica-valor">
+                  {
+                    estadisticasJugador.porcentaje
+                  }%
+                </div>
+                <div className="ur-estadistica-label">
+                  VICTORIAS
+                </div>
+              </div>
+
+              <div className="ur-estadistica">
+                <div
+                  className="ur-estadistica-valor"
+                  style={{
+                    fontSize: 15,
+                    paddingTop: 4,
+                  }}
                 >
-                  CERRAR
-                </button>
+                  {
+                    estadisticasJugador.equipoPrincipal
+                  }
+                </div>
 
-                {typeof openPlayerMenu ===
-                  "function" && (
-                  <button
-                    className="ur-modal-perfil"
-                    onClick={() => {
-                      const nombre =
-                        jugadorSeleccionado;
-
-                      cerrarJugador();
-                      volverResultados();
-                      openPlayerMenu(nombre);
-                    }}
-                  >
-                    VER PERFIL DEL JUGADOR
-                  </button>
-                )}
+                <div className="ur-estadistica-label">
+                  EQUIPO PRINCIPAL
+                </div>
               </div>
             </div>
           )}
-        </div>
-      </>
-    );
-  }
 
-  /* =========================================
-  VISTA PRINCIPAL
-  ========================================= */
-
-  return (
-    <>
-      <style>{estilos}</style>
-
-      <div className="ur-contenedor">
-        {matchesLoading ? (
-          <div className="ur-cargando">
-            CARGANDO RESULTADOS...
-          </div>
-        ) : matchesError ? (
-          <div className="ur-error">
-            NO SE PUDIERON CARGAR LOS
-            PARTIDOS.
-          </div>
-        ) : partidosPreparados.length ===
-          0 ? (
-          <div className="ur-vacio">
-            NO HAY RESULTADOS DISPONIBLES.
-          </div>
-        ) : partidosVisibles.length ===
-          0 ? (
-          <div className="ur-vacio">
-            NO HAY RESULTADOS FINALIZADOS
-            EN ESTA JORNADA.
-          </div>
-        ) : (
-          <div className="ur-lista">
-            {partidosVisibles.map(
-              (partido) => {
-                const frase =
-                  obtenerFraseResultado(
-                    partido._marcador1,
-                    partido._marcador2
-                  );
-
-                return (
-                  <button
-                    className="ur-partido"
-                    key={`${partido._jornada}-${partido._numeroPartido}-${partido._indiceOriginal}`}
-                    onClick={() =>
-                      abrirDetalle(
-                        partido
-                      )
-                    }
-                  >
-                    <div className="ur-partido-jornada">
-                      JORNADA{" "}
-                      {partido._jornada}{" "}
-                      · PARTIDO{" "}
-                      {partido._numeroPartido}
-                    </div>
-
-                    <div className="ur-hero-enfrentamiento">
-                      <div className="ur-hero-equipo">
-                        {renderEscudoGrande(
-                          partido._equipo1
-                        )}
-                      </div>
-
-                      <div className="ur-hero-marcador">
-                        <div className="ur-hero-score">
-                          <span className="ur-hero-score-ganador">
-                            {
-                              partido._marcador1
-                            }
-                          </span>
-
-                          <span className="ur-hero-score-separador">
-                            -
-                          </span>
-
-                          <span className="ur-hero-score-perdedor">
-                            {
-                              partido._marcador2
-                            }
-                          </span>
-                        </div>
-
-                        {frase && (
-                          <div className="ur-compact-frase">
-                            {frase}
-                          </div>
-                        )}
-
-                        <div className="ur-hero-resultado">
-                          RESULTADO FINAL
-                        </div>
-                      </div>
-
-                      <div className="ur-hero-equipo">
-                        {renderEscudoGrande(
-                          partido._equipo2
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="ur-hero-finalizado">
-                      FINALIZADO
-                    </div>
-
-                    <div className="ur-pie-partido">
-                      <span className="ur-detalle-link">
-                        DETALLE ›
-                      </span>
-                    </div>
-                  </button>
-                );
-              }
-            )}
-          </div>
-        )}
-
-        <div className="ur-filtro">
-          <div className="ur-filtro-superior">
-            <span className="ur-filtro-titulo">
-              FILTRAR JORNADA
-            </span>
-
-            <span className="ur-filtro-cantidad">
-              15 JORNADAS
-            </span>
-          </div>
-
-          <select
-            className="ur-select"
-            value={jornadaSeleccionada}
-            onChange={(event) =>
-              setJornadaSeleccionada(
-                event.target.value
-              )
-            }
+          <button
+            className="ur-modal-cerrar"
+            onClick={cerrarJugador}
           >
-            <option value="TODAS">
-              TODAS LAS JORNADAS
-            </option>
+            CERRAR
+          </button>
 
-            {jornadasDisponibles.map(
-              (jornada) => (
-                <option
-                  key={jornada}
-                  value={String(
-                    jornada
-                  )}
-                >
-                  JORNADA {jornada}
-                </option>
-              )
-            )}
-          </select>
+          {typeof openPlayerMenu ===
+            "function" && (
+            <button
+              className="ur-modal-perfil"
+              onClick={() => {
+                const nombre =
+                  jugadorSeleccionado;
+
+                cerrarJugador();
+                volverResultados();
+                openPlayerMenu(nombre);
+              }}
+            >
+              VER PERFIL DEL JUGADOR
+            </button>
+          )}
         </div>
       </div>
-    </>
-  );
+    )}
+  </div>
+);
+
+}
+
+/* =========================================
+VISTA PRINCIPAL: ENCUENTROS
+========================================= */
+
+return (
+<div className="ur-contenedor">
+<style>{estilos}</style>
+
+  {matchesLoading ? (
+    <div className="ur-cargando">
+      CARGANDO RESULTADOS...
+    </div>
+  ) : matchesError ? (
+    <div className="ur-error">
+      NO SE PUDIERON CARGAR LOS
+      PARTIDOS.
+    </div>
+  ) : partidosPreparados.length ===
+    0 ? (
+    <div className="ur-vacio">
+      NO HAY RESULTADOS DISPONIBLES.
+    </div>
+  ) : partidosVisibles.length ===
+    0 ? (
+    <div className="ur-vacio">
+      NO HAY RESULTADOS FINALIZADOS
+      EN ESTA JORNADA.
+    </div>
+  ) : (
+    <div className="ur-lista">
+      {partidosVisibles.map(
+        (partido) => {
+          const ganaEquipo1 =
+            partido._marcador1 >
+            partido._marcador2;
+
+          const ganaEquipo2 =
+            partido._marcador2 >
+            partido._marcador1;
+
+          return (
+            <button
+              className="ur-partido"
+              key={`${partido._jornada}-${partido._numeroPartido}-${partido._indiceOriginal}`}
+              onClick={() =>
+                abrirDetalle(
+                  partido
+                )
+              }
+            >
+              <div className="ur-partido-jornada">
+                JORNADA{" "}
+                {partido._jornada} ·
+                PARTIDO{" "}
+                {
+                  partido._numeroPartido
+                }
+              </div>
+
+              <div className="ur-enfrentamiento">
+                <div className="ur-equipo">
+                  {renderEquipoConPosicion(
+                    partido._equipo1
+                  )}
+
+                  <div className="ur-equipo-nombre">
+                    {ganaEquipo1 && (
+                      <div className="ur-victoria">
+                        🏆 VICTORIA
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="ur-marcador">
+                    <span>
+                      {
+                        partido._marcador1
+                      }
+                    </span>
+
+                    <span className="ur-separador">
+                      -
+                    </span>
+
+                    <span>
+                      {
+                        partido._marcador2
+                      }
+                    </span>
+                  </div>
+
+                  <div className="ur-etiqueta-resultado">
+                    RESULTADO
+                  </div>
+                </div>
+
+                <div className="ur-equipo">
+                  {renderEquipoConPosicion(
+                    partido._equipo2
+                  )}
+
+                  <div className="ur-equipo-nombre">
+                    {ganaEquipo2 && (
+                      <div className="ur-victoria">
+                        🏆 VICTORIA
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="ur-pie-partido">
+                <span className="ur-estado">
+                  ● FINALIZADO
+                </span>
+
+                <span className="ur-detalle-link">
+                  TOCA PARA VER EL
+                  DETALLE ›
+                </span>
+              </div>
+            </button>
+          );
+        }
+      )}
+    </div>
+  )}
+
+  <div className="ur-filtro">
+    <div className="ur-filtro-superior">
+      <span className="ur-filtro-titulo">
+        FILTRAR JORNADA
+      </span>
+
+      <span className="ur-filtro-cantidad">
+        15 JORNADAS
+      </span>
+    </div>
+
+    <select
+      className="ur-select"
+      value={jornadaSeleccionada}
+      onChange={(event) =>
+        setJornadaSeleccionada(
+          event.target.value
+        )
+      }
+    >
+      <option value="TODAS">
+        TODAS LAS JORNADAS
+      </option>
+
+      {jornadasDisponibles.map(
+        (jornada) => (
+          <option
+            key={jornada}
+            value={String(
+              jornada
+            )}
+          >
+            JORNADA {jornada}
+          </option>
+        )
+      )}
+    </select>
+  </div>
+</div>
+
+);
 }
