@@ -776,11 +776,6 @@ const menuItems = [
 // =========================================
 // BARRA INFERIOR
 // =========================================
-// IMPORTANTE:
-// Son 6 botones en total.
-// Visualmente se mostrarán 5.
-// El sexto queda desplazado a la derecha
-// y la barra podrá deslizarse horizontalmente.
 
 const bottomItems = [
   {
@@ -1871,16 +1866,52 @@ export default function App() {
   const renderMenu =
     () => (
       <section className="competition-menu">
-        <div className="menu-top">
-          <div className="menu-sponsor">
-            <span>
-              PRESENTED BY
-            </span>
+        <div
+          className="menu-top"
+          style={{
+            position: "relative",
+            minHeight: "125px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: "100%"
+          }}
+        >
+          {/* =====================================
+              IMAGEN PRINCIPAL DEL MENÚ
+              Archivo: public/santa.png
+          ====================================== */}
 
-            <h2>
-              LØs_ȺmigØs
-            </h2>
+          <div
+            className="menu-sponsor"
+            style={{
+              width: "calc(100% - 90px)",
+              height: "125px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              overflow: "visible"
+            }}
+          >
+            <img
+              src="/santa.png"
+              alt="Santa Claus LIGA4VS4"
+              style={{
+                width: "auto",
+                height: "145px",
+                maxWidth: "78%",
+                objectFit: "contain",
+                objectPosition: "center",
+                display: "block",
+                transform: "translateY(3px)"
+              }}
+            />
           </div>
+
+          {/* =====================================
+              CAMPANA DE NOTIFICACIONES
+              AHORA MÁS A LA DERECHA
+          ====================================== */}
 
           <button
             className="menu-notifications"
@@ -1892,7 +1923,12 @@ export default function App() {
             }
             aria-label="Abrir notificaciones"
             style={{
-              position: "relative"
+              position: "absolute",
+              right: "4px",
+              top: "50%",
+              transform: "translateY(-50%)",
+              zIndex: 5,
+              margin: 0
             }}
           >
             🔔
