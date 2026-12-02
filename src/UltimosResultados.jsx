@@ -156,9 +156,7 @@ function numeroEntero(valor) {
 }
 
 function extraerNumero(valor) {
-  const coincidencia = String(valor ?? "").match(
-    /\d+/
-  );
+  const coincidencia = String(valor ?? "").match(/\d+/);
 
   return coincidencia
     ? Number(coincidencia[0])
@@ -171,10 +169,7 @@ function leerCSV(texto) {
   let campo = "";
   let dentroComillas = false;
 
-  texto = String(texto ?? "").replace(
-    /^\uFEFF/,
-    ""
-  );
+  texto = String(texto ?? "").replace(/^\uFEFF/, "");
 
   for (let i = 0; i < texto.length; i++) {
     const caracter = texto[i];
@@ -369,38 +364,38 @@ function obtenerJornada(partido) {
 function obtenerEquipo1(partido) {
   return normalizarEquipo(
     partido?.team1 ??
-    partido?.equipo1 ??
-    partido?.local ??
-    partido?.equipoLocal ??
-    ""
+      partido?.equipo1 ??
+      partido?.local ??
+      partido?.equipoLocal ??
+      ""
   );
 }
 
 function obtenerEquipo2(partido) {
   return normalizarEquipo(
     partido?.team2 ??
-    partido?.equipo2 ??
-    partido?.visitante ??
-    partido?.equipoVisitante ??
-    ""
+      partido?.equipo2 ??
+      partido?.visitante ??
+      partido?.equipoVisitante ??
+      ""
   );
 }
 
 function obtenerMarcador1(partido) {
   return numero(
     partido?.score1 ??
-    partido?.marcador1 ??
-    partido?.puntos1 ??
-    partido?.resultado1
+      partido?.marcador1 ??
+      partido?.puntos1 ??
+      partido?.resultado1
   );
 }
 
 function obtenerMarcador2(partido) {
   return numero(
     partido?.score2 ??
-    partido?.marcador2 ??
-    partido?.puntos2 ??
-    partido?.resultado2
+      partido?.marcador2 ??
+      partido?.puntos2 ??
+      partido?.resultado2
   );
 }
 
@@ -462,7 +457,7 @@ function calcularEstadisticasJugador(
         normalizar(
           dato.ganadorMapa
         ) ===
-        normalizar(dato.equipo)
+          normalizar(dato.equipo)
     ).length;
 
   const equipos = {};
@@ -995,7 +990,7 @@ export default function UltimosResultados({
 }
 
 /* =========================================
-NUEVO DISEÑO COMPACTO DE RESULTADOS
+RESULTADOS COMPACTOS
 ========================================= */
 
 .ur-lista {
@@ -1613,7 +1608,6 @@ MÓVILES PEQUEÑOS
 ========================================= */
 
 @media (max-width: 380px) {
-
   .ur-contenedor {
     padding-top: 8px;
   }
@@ -1625,8 +1619,7 @@ MÓVILES PEQUEÑOS
   .ur-partido {
     height: 94px;
     min-height: 94px;
-    padding:
-      6px 7px 5px;
+    padding: 6px 7px 5px;
     border-radius: 15px;
   }
 
@@ -1721,19 +1714,12 @@ PANTALLAS GRANDES
 ========================================= */
 
 @media (min-width: 700px) {
-
   .ur-contenedor {
     max-width: 1000px;
     margin: 0 auto;
-    padding:
-      18px 25px 30px;
+    padding: 18px 25px 30px;
   }
 
-  /*
-   * IMPORTANTE:
-   * Los resultados permanecen en una sola columna.
-   * No se convierten en una cuadrícula de dos columnas.
-   */
   .ur-lista {
     display: flex;
     flex-direction: column;
@@ -2146,7 +2132,7 @@ PANTALLAS GRANDES
   }
 
   /* =========================================
-  VISTA PRINCIPAL: RESULTADOS COMPACTOS
+  VISTA PRINCIPAL
   ========================================= */
 
   return (
@@ -2202,7 +2188,6 @@ PANTALLAS GRANDES
                     </div>
 
                     <div className="ur-hero-enfrentamiento">
-
                       <div className="ur-hero-equipo">
                         {renderEscudoGrande(
                           partido._equipo1
@@ -2210,9 +2195,7 @@ PANTALLAS GRANDES
                       </div>
 
                       <div className="ur-hero-marcador">
-
                         <div className="ur-hero-score">
-
                           <span className="ur-hero-score-ganador">
                             {
                               partido._marcador1
@@ -2228,7 +2211,6 @@ PANTALLAS GRANDES
                               partido._marcador2
                             }
                           </span>
-
                         </div>
 
                         {frase && (
@@ -2240,7 +2222,6 @@ PANTALLAS GRANDES
                         <div className="ur-hero-resultado">
                           RESULTADO FINAL
                         </div>
-
                       </div>
 
                       <div className="ur-hero-equipo">
@@ -2248,7 +2229,6 @@ PANTALLAS GRANDES
                           partido._equipo2
                         )}
                       </div>
-
                     </div>
 
                     <div className="ur-hero-finalizado">
@@ -2260,7 +2240,6 @@ PANTALLAS GRANDES
                         DETALLE ›
                       </span>
                     </div>
-
                   </button>
                 );
               }
@@ -2309,4 +2288,4 @@ PANTALLAS GRANDES
       </div>
     </>
   );
-ñ
+}
