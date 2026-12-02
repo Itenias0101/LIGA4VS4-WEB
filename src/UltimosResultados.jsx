@@ -1,11 +1,10 @@
-
 import React, { useEffect, useMemo, useState } from "react";
 
 const DETALLES_CSV_URL =
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1zC_U8J5oginUCot85-agY4wdTicdpyC6VESPsndHlv30yW8-EUPwxq_rOL7jReG4EQowROX3fSHo/pub?gid=237931925&single=true&output=csv";
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1zC_U8J5oginUCot85-agY4wdTicdpyC6VESpsndHlv30yW8-EUPwxq_rOL7jReG4EQowROX3fSHo/pub?gid=237931925&single=true&output=csv";
 
 const CSV_CLASIFICACION_URL =
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1zC_U8J5oginUCot85-agY4wdTicdpyC6VESPsndHlv30yW8-EUPwxq_rOL7jReG4EQowROX3fSHo/pub?gid=2025686865&single=true&output=csv";
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1zC_U8J5oginUCot85-agY4wdTicdpyC6VESpsndHlv30yW8-EUPwxq_rOL7jReG4EQowROX3fSHo/pub?gid=2025686865&single=true&output=csv";
 
 const MAPAS = [
   { tipo: "PTO CALIENTE", mapa: "COMBINE" },
@@ -654,7 +653,7 @@ export default function UltimosResultados({
       min-height: 300px;
       color: #ffffff;
       background: ${COLORES.fondo};
-      padding: 20px 12px 35px;
+      padding: 12px 12px 30px;
       box-sizing: border-box;
       font-family: inherit;
       overflow: visible;
@@ -669,8 +668,8 @@ export default function UltimosResultados({
       border: 1px solid ${COLORES.borde};
       border-radius: 14px;
       padding: 17px;
-      margin-top: 20px;
-      margin-bottom: 20px;
+      margin-top: 18px;
+      margin-bottom: 18px;
     }
 
     .ur-filtro-superior {
@@ -711,7 +710,7 @@ export default function UltimosResultados({
     .ur-lista {
       display: flex;
       flex-direction: column;
-      gap: 17px;
+      gap: 10px;
     }
 
     .ur-partido {
@@ -719,7 +718,7 @@ export default function UltimosResultados({
       text-align: left;
       border: 1px solid #17364B;
       border-radius: 15px;
-      padding: 18px 12px;
+      padding: 12px 12px 10px;
       background: linear-gradient(145deg, #102238, #0A1523);
       color: white;
       cursor: pointer;
@@ -736,7 +735,7 @@ export default function UltimosResultados({
       font-size: 14px;
       font-weight: 1000;
       letter-spacing: 1px;
-      margin-bottom: 18px;
+      margin-bottom: 8px;
     }
 
     .ur-enfrentamiento {
@@ -751,7 +750,7 @@ export default function UltimosResultados({
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 9px;
+      gap: 3px;
       min-width: 0;
     }
 
@@ -767,8 +766,8 @@ export default function UltimosResultados({
       position: relative;
       overflow: visible;
       flex-shrink: 0;
-      width: 100px;
-      height: 100px;
+      width: 92px;
+      height: 92px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -793,9 +792,15 @@ export default function UltimosResultados({
       text-align: center;
     }
 
+    /* =========================================
+       SOLO VICTORIA
+       NO SE MUESTRA EL NOMBRE DEL EQUIPO
+    ========================================= */
+
     .ur-equipo-nombre {
-      font-size: 15px;
-      line-height: 1.35;
+      min-height: 18px;
+      font-size: 12px;
+      line-height: 1;
       font-weight: 1000;
       text-align: center;
       overflow-wrap: anywhere;
@@ -806,29 +811,41 @@ export default function UltimosResultados({
       color: ${COLORES.cian};
     }
 
+    .ur-victoria {
+      color: ${COLORES.dorado};
+      font-size: 12px;
+      line-height: 1;
+      font-weight: 1000;
+      margin-top: 0;
+      white-space: nowrap;
+      text-align: center;
+    }
+
     .ur-marcador {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       color: white;
-      font-size: 34px;
+      font-size: 32px;
+      line-height: 1;
       font-weight: 1000;
       white-space: nowrap;
     }
 
     .ur-separador {
       color: ${COLORES.secundario};
-      font-size: 23px;
+      font-size: 21px;
     }
 
     .ur-etiqueta-resultado {
       text-align: center;
       color: ${COLORES.secundario};
-      font-size: 12px;
+      font-size: 11px;
+      line-height: 1;
       font-weight: 1000;
-      letter-spacing: 1.3px;
-      margin-top: 8px;
+      letter-spacing: 1.2px;
+      margin-top: 5px;
     }
 
     .ur-pie-partido {
@@ -837,29 +854,24 @@ export default function UltimosResultados({
       align-items: center;
       gap: 8px;
       border-top: 1px solid rgba(140,165,185,.18);
-      margin-top: 17px;
-      padding-top: 13px;
+      margin-top: 9px;
+      padding-top: 8px;
     }
 
     .ur-estado {
       color: ${COLORES.verde};
-      font-size: 12px;
+      font-size: 11px;
+      line-height: 1;
       font-weight: 1000;
       letter-spacing: .5px;
     }
 
     .ur-detalle-link {
       color: ${COLORES.cian};
-      font-size: 12px;
+      font-size: 11px;
+      line-height: 1;
       font-weight: 1000;
       text-align: right;
-    }
-
-    .ur-victoria {
-      color: ${COLORES.dorado};
-      font-size: 12px;
-      font-weight: 1000;
-      margin-top: 5px;
     }
 
     .ur-vacio {
@@ -1160,17 +1172,51 @@ export default function UltimosResultados({
     }
 
     @media (max-width: 380px) {
+      .ur-contenedor {
+        padding-top: 9px;
+      }
+
+      .ur-lista {
+        gap: 8px;
+      }
+
+      .ur-partido {
+        padding: 10px 10px 9px;
+      }
+
+      .ur-partido-jornada {
+        margin-bottom: 6px;
+      }
+
       .ur-escudo-posicion {
-        width: 88px;
-        height: 88px;
+        width: 82px;
+        height: 82px;
       }
 
       .ur-equipo-nombre {
-        font-size: 13px;
+        min-height: 16px;
+      }
+
+      .ur-victoria {
+        font-size: 11px;
       }
 
       .ur-marcador {
-        font-size: 29px;
+        font-size: 28px;
+      }
+
+      .ur-etiqueta-resultado {
+        margin-top: 4px;
+      }
+
+      .ur-pie-partido {
+        margin-top: 7px;
+        padding-top: 7px;
+      }
+
+      .ur-estado,
+      .ur-detalle-link {
+        font-size: 10px;
       }
 
       .ur-mapa-card {
@@ -1202,18 +1248,18 @@ export default function UltimosResultados({
       .ur-contenedor {
         max-width: 1000px;
         margin: 0 auto;
-        padding: 25px;
+        padding: 18px 25px 30px;
       }
 
       .ur-lista {
         display: grid;
         grid-template-columns: repeat(2,minmax(0,1fr));
-        gap: 18px;
+        gap: 12px;
       }
 
       .ur-escudo-posicion {
-        width: 115px;
-        height: 115px;
+        width: 105px;
+        height: 105px;
       }
 
       .ur-mapa-card {
@@ -1262,9 +1308,10 @@ export default function UltimosResultados({
                 (dato) => dato.partido === indice + 1
               );
 
-              const ganador = detallesDelMapa.find(
-                (dato) => dato.ganadorMapa
-              )?.ganadorMapa || "";
+              const ganador =
+                detallesDelMapa.find(
+                  (dato) => dato.ganadorMapa
+                )?.ganadorMapa || "";
 
               return (
                 <section className="ur-mapa-card" key={mapa.mapa}>
@@ -1297,7 +1344,8 @@ export default function UltimosResultados({
                       {equiposDelMapa.map((equipo) => {
                         const jugadores = detallesDelMapa.filter(
                           (dato) =>
-                            claveEquipo(dato.equipo) === claveEquipo(equipo)
+                            claveEquipo(dato.equipo) ===
+                            claveEquipo(equipo)
                         );
 
                         if (!jugadores.length) return null;
@@ -1386,42 +1434,54 @@ export default function UltimosResultados({
                     <div className="ur-estadistica-valor">
                       {estadisticasJugador.bajas}
                     </div>
-                    <div className="ur-estadistica-label">BAJAS</div>
+                    <div className="ur-estadistica-label">
+                      BAJAS
+                    </div>
                   </div>
 
                   <div className="ur-estadistica">
                     <div className="ur-estadistica-valor">
                       {estadisticasJugador.muertes}
                     </div>
-                    <div className="ur-estadistica-label">MUERTES</div>
+                    <div className="ur-estadistica-label">
+                      MUERTES
+                    </div>
                   </div>
 
                   <div className="ur-estadistica">
                     <div className="ur-estadistica-valor">
                       {estadisticasJugador.asistencias}
                     </div>
-                    <div className="ur-estadistica-label">ASISTENCIAS</div>
+                    <div className="ur-estadistica-label">
+                      ASISTENCIAS
+                    </div>
                   </div>
 
                   <div className="ur-estadistica">
                     <div className="ur-estadistica-valor">
                       {estadisticasJugador.kd}
                     </div>
-                    <div className="ur-estadistica-label">K/D GLOBAL</div>
+                    <div className="ur-estadistica-label">
+                      K/D GLOBAL
+                    </div>
                   </div>
 
                   <div className="ur-estadistica">
                     <div className="ur-estadistica-valor">
                       {estadisticasJugador.mapasJugados}
                     </div>
-                    <div className="ur-estadistica-label">MAPAS JUGADOS</div>
+                    <div className="ur-estadistica-label">
+                      MAPAS JUGADOS
+                    </div>
                   </div>
 
                   <div className="ur-estadistica">
                     <div className="ur-estadistica-valor">
                       {estadisticasJugador.mapasGanados}
                     </div>
-                    <div className="ur-estadistica-label">MAPAS GANADOS</div>
+                    <div className="ur-estadistica-label">
+                      MAPAS GANADOS
+                    </div>
                   </div>
 
                   <div className="ur-estadistica">
@@ -1436,10 +1496,14 @@ export default function UltimosResultados({
                   <div className="ur-estadistica">
                     <div
                       className="ur-estadistica-valor"
-                      style={{ fontSize: 15, paddingTop: 4 }}
+                      style={{
+                        fontSize: 15,
+                        paddingTop: 4,
+                      }}
                     >
                       {estadisticasJugador.equipoPrincipal}
                     </div>
+
                     <div className="ur-estadistica-label">
                       EQUIPO PRINCIPAL
                     </div>
@@ -1503,6 +1567,7 @@ export default function UltimosResultados({
           {partidosVisibles.map((partido) => {
             const ganaEquipo1 =
               partido._marcador1 > partido._marcador2;
+
             const ganaEquipo2 =
               partido._marcador2 > partido._marcador1;
 
@@ -1521,13 +1586,7 @@ export default function UltimosResultados({
                   <div className="ur-equipo">
                     {renderEquipoConPosicion(partido._equipo1)}
 
-                    <div
-                      className={`ur-equipo-nombre ${
-                        ganaEquipo1 ? "ur-ganador" : ""
-                      }`}
-                    >
-                      {partido._equipo1}
-
+                    <div className="ur-equipo-nombre">
                       {ganaEquipo1 && (
                         <div className="ur-victoria">
                           🏆 VICTORIA
@@ -1551,13 +1610,7 @@ export default function UltimosResultados({
                   <div className="ur-equipo">
                     {renderEquipoConPosicion(partido._equipo2)}
 
-                    <div
-                      className={`ur-equipo-nombre ${
-                        ganaEquipo2 ? "ur-ganador" : ""
-                      }`}
-                    >
-                      {partido._equipo2}
-
+                    <div className="ur-equipo-nombre">
                       {ganaEquipo2 && (
                         <div className="ur-victoria">
                           🏆 VICTORIA
@@ -1602,10 +1655,15 @@ export default function UltimosResultados({
             setJornadaSeleccionada(event.target.value)
           }
         >
-          <option value="TODAS">TODAS LAS JORNADAS</option>
+          <option value="TODAS">
+            TODAS LAS JORNADAS
+          </option>
 
           {jornadasDisponibles.map((jornada) => (
-            <option key={jornada} value={String(jornada)}>
+            <option
+              key={jornada}
+              value={String(jornada)}
+            >
               JORNADA {jornada}
             </option>
           ))}
