@@ -1928,7 +1928,7 @@ export default function App() {
                 display: "block",
 
                 transform:
-                  "translateY(-9px)",
+                  "translateY(-20px)",
 
                 filter:
                   "drop-shadow(0 0 10px rgba(0, 217, 255, 0.55)) drop-shadow(0 0 28px rgba(0, 150, 255, 0.30))"
