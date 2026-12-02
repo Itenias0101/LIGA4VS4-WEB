@@ -121,7 +121,10 @@ function normalizarEquipo(valor) {
 }
 
 function claveEquipo(valor) {
-  return normalizar(normalizarEquipo(valor)).replace(/[\s_-]/g, "");
+  return normalizar(normalizarEquipo(valor)).replace(
+    /[\s_-]/g,
+    ""
+  );
 }
 
 function numero(valor) {
@@ -154,7 +157,11 @@ function leerCSV(texto) {
     const caracter = texto[i];
     const siguiente = texto[i + 1];
 
-    if (caracter === '"' && dentroComillas && siguiente === '"') {
+    if (
+      caracter === '"' &&
+      dentroComillas &&
+      siguiente === '"'
+    ) {
       campo += '"';
       i++;
     } else if (caracter === '"') {
@@ -170,7 +177,11 @@ function leerCSV(texto) {
 
       fila.push(campo);
 
-      if (fila.some((celda) => limpiarTexto(celda) !== "")) {
+      if (
+        fila.some(
+          (celda) => limpiarTexto(celda) !== ""
+        )
+      ) {
         filas.push(fila);
       }
 
@@ -184,7 +195,11 @@ function leerCSV(texto) {
   if (campo.length > 0 || fila.length > 0) {
     fila.push(campo);
 
-    if (fila.some((celda) => limpiarTexto(celda) !== "")) {
+    if (
+      fila.some(
+        (celda) => limpiarTexto(celda) !== ""
+      )
+    ) {
       filas.push(fila);
     }
   }
@@ -210,7 +225,9 @@ async function descargarCSV(urls, mensajeError) {
       const texto = await respuesta.text();
 
       if (!texto || !texto.trim()) {
-        throw new Error("Google Sheets devolvió un archivo vacío.");
+        throw new Error(
+          "Google Sheets devolvió un archivo vacío."
+        );
       }
 
       return texto;
@@ -219,7 +236,10 @@ async function descargarCSV(urls, mensajeError) {
     }
   }
 
-  throw ultimoError || new Error(mensajeError);
+  throw (
+    ultimoError ||
+    new Error(mensajeError)
+  );
 }
 
 function convertirDetalles(texto) {
@@ -233,7 +253,9 @@ function convertirDetalles(texto) {
     primeraFila.includes("jugador") ||
     primeraFila.includes("ganadormapa");
 
-  const datos = tieneEncabezado ? filas.slice(1) : filas;
+  const datos = tieneEncabezado
+    ? filas.slice(1)
+    : filas;
 
   return datos
     .filter((fila) => fila.length >= 12)
@@ -339,12 +361,16 @@ function formatoKD(bajas, muertes) {
   return (bajas / muertes).toFixed(2);
 }
 
-function calcularEstadisticasJugador(detalles, nombre) {
+function calcularEstadisticasJugador(
+  detalles,
+  nombre
+) {
   const jugadorNormalizado = normalizar(nombre);
 
   const registros = detalles.filter(
     (dato) =>
-      normalizar(dato.jugador) === jugadorNormalizado
+      normalizar(dato.jugador) ===
+      jugadorNormalizado
   );
 
   const bajas = registros.reduce(
@@ -423,8 +449,10 @@ export default function UltimosResultados({
 
   const [jornadaSeleccionada, setJornadaSeleccionada] =
     useState("TODAS");
+
   const [partidoSeleccionado, setPartidoSeleccionado] =
     useState(null);
+
   const [jugadorSeleccionado, setJugadorSeleccionado] =
     useState(null);
 
@@ -439,7 +467,9 @@ export default function UltimosResultados({
         );
 
         if (activo) {
-          setDetalles(convertirDetalles(texto));
+          setDetalles(
+            convertirDetalles(texto)
+          );
           setDetallesError("");
         }
       } catch (error) {
@@ -450,7 +480,9 @@ export default function UltimosResultados({
           );
         }
       } finally {
-        if (activo) setDetallesLoading(false);
+        if (activo) {
+          setDetallesLoading(false);
+        }
       }
     };
 
@@ -511,48 +543,59 @@ export default function UltimosResultados({
     const posiciones = {};
 
     clasificacion.forEach((equipo, indice) => {
-      posiciones[claveEquipo(equipo.equipo)] =
-        indice + 1;
+      posiciones[
+        claveEquipo(equipo.equipo)
+      ] = indice + 1;
     });
 
     return posiciones;
   }, [clasificacion]);
 
   const obtenerPosicionEquipo = (equipo) =>
-    posicionesEquipos[claveEquipo(equipo)] || null;
+    posicionesEquipos[
+      claveEquipo(equipo)
+    ] || null;
 
   const partidosPreparados = useMemo(() => {
     const contadores = {};
 
-    return (Array.isArray(matches) ? matches : []).map(
-      (partido, indice) => {
-        const jornada = obtenerJornada(partido);
-        const clave = Number.isFinite(jornada)
-          ? jornada
-          : 0;
+    return (
+      Array.isArray(matches) ? matches : []
+    ).map((partido, indice) => {
+      const jornada = obtenerJornada(partido);
 
-        contadores[clave] =
-          (contadores[clave] || 0) + 1;
+      const clave = Number.isFinite(jornada)
+        ? jornada
+        : 0;
 
-        return {
-          ...partido,
-          _indiceOriginal: indice,
-          _jornada: jornada,
-          _numeroPartido: contadores[clave],
-          _equipo1: obtenerEquipo1(partido),
-          _equipo2: obtenerEquipo2(partido),
-          _marcador1: obtenerMarcador1(partido),
-          _marcador2: obtenerMarcador2(partido),
-          _finalizado: partidoFinalizado(partido),
-        };
-      }
-    );
+      contadores[clave] =
+        (contadores[clave] || 0) + 1;
+
+      return {
+        ...partido,
+        _indiceOriginal: indice,
+        _jornada: jornada,
+        _numeroPartido:
+          contadores[clave],
+        _equipo1:
+          obtenerEquipo1(partido),
+        _equipo2:
+          obtenerEquipo2(partido),
+        _marcador1:
+          obtenerMarcador1(partido),
+        _marcador2:
+          obtenerMarcador2(partido),
+        _finalizado:
+          partidoFinalizado(partido),
+      };
+    });
   }, [matches]);
 
   const partidosFinalizados = useMemo(
     () =>
       partidosPreparados.filter(
-        (partido) => partido._finalizado
+        (partido) =>
+          partido._finalizado
       ),
     [partidosPreparados]
   );
@@ -561,7 +604,10 @@ export default function UltimosResultados({
     const jornadas = [
       ...new Set(
         partidosFinalizados
-          .map((partido) => partido._jornada)
+          .map(
+            (partido) =>
+              partido._jornada
+          )
           .filter(Number.isFinite)
       ),
     ].sort((a, b) => b - a);
@@ -570,18 +616,26 @@ export default function UltimosResultados({
   }, [partidosFinalizados]);
 
   useEffect(() => {
-    setJornadaSeleccionada(jornadaInicial);
+    setJornadaSeleccionada(
+      jornadaInicial
+    );
   }, [jornadaInicial]);
 
   const partidosVisibles = useMemo(
     () =>
       partidosFinalizados.filter(
         (partido) =>
-          jornadaSeleccionada === "TODAS" ||
+          jornadaSeleccionada ===
+            "TODAS" ||
           partido._jornada ===
-            Number(jornadaSeleccionada)
+            Number(
+              jornadaSeleccionada
+            )
       ),
-    [partidosFinalizados, jornadaSeleccionada]
+    [
+      partidosFinalizados,
+      jornadaSeleccionada,
+    ]
   );
 
   const jornadasDisponibles = useMemo(
@@ -654,8 +708,11 @@ export default function UltimosResultados({
     }
   };
 
-  const renderEquipoConPosicion = (equipo) => {
+  const renderEquipoConPosicion = (
+    equipo
+  ) => {
     const imagen = obtenerEscudo(equipo);
+
     const posicion =
       obtenerPosicionEquipo(equipo);
 
@@ -680,7 +737,9 @@ export default function UltimosResultados({
             </span>
           )}
 
-          <TeamPosition position={posicion} />
+          <TeamPosition
+            position={posicion}
+          />
         </div>
       </div>
     );
@@ -692,7 +751,7 @@ export default function UltimosResultados({
       min-height: 300px;
       color: #fff;
       background: ${COLORES.fondo};
-      padding: 5px 8px 18px;
+      padding: 4px 8px 18px;
       box-sizing: border-box;
       font-family: inherit;
       overflow: visible;
@@ -709,7 +768,7 @@ export default function UltimosResultados({
     .ur-lista {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
       width: 100%;
     }
 
@@ -719,12 +778,12 @@ export default function UltimosResultados({
       flex-direction: column;
       justify-content: center;
       width: 100%;
-      height: 98px;
-      min-height: 98px;
+      height: 96px;
+      min-height: 96px;
       padding: 4px 8px;
       text-align: left;
       border: 1px solid rgba(0,217,255,.30);
-      border-radius: 15px;
+      border-radius: 14px;
       background:
         radial-gradient(
           circle at 50% 50%,
@@ -761,9 +820,8 @@ export default function UltimosResultados({
       font-weight: 1000;
       letter-spacing: 1px;
       line-height: 1;
-      height: 10px;
-      margin-bottom: 1px;
-      flex-shrink: 0;
+      height: 9px;
+      margin-bottom: 0;
     }
 
     .ur-enfrentamiento {
@@ -797,8 +855,8 @@ export default function UltimosResultados({
 
     .ur-escudo-posicion {
       position: relative;
-      width: 82px;
-      height: 82px;
+      width: 70px;
+      height: 70px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -842,7 +900,7 @@ export default function UltimosResultados({
       justify-content: center;
       gap: 5px;
       color: white;
-      font-size: 31px;
+      font-size: 30px;
       line-height: .9;
       font-weight: 1000;
       white-space: nowrap;
@@ -852,7 +910,7 @@ export default function UltimosResultados({
 
     .ur-separador {
       color: #718696;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
     }
 
@@ -869,10 +927,9 @@ export default function UltimosResultados({
       justify-content: center;
       align-items: center;
       height: 8px;
-      margin-top: 1px;
+      margin-top: 0;
       padding: 0;
       border: 0;
-      flex-shrink: 0;
     }
 
     .ur-estado {
@@ -1213,12 +1270,12 @@ export default function UltimosResultados({
       }
 
       .ur-lista {
-        gap: 4px;
+        gap: 3px;
       }
 
       .ur-partido {
-        height: 94px;
-        min-height: 94px;
+        height: 91px;
+        min-height: 91px;
         padding: 3px 6px;
         border-radius: 13px;
       }
@@ -1226,17 +1283,25 @@ export default function UltimosResultados({
       .ur-enfrentamiento {
         grid-template-columns:
           minmax(0,1fr)
-          105px
+          103px
           minmax(0,1fr);
       }
 
       .ur-escudo-posicion {
-        width: 76px;
-        height: 76px;
+        width: 67px;
+        height: 67px;
       }
 
       .ur-marcador {
         font-size: 27px;
+      }
+
+      .ur-separador {
+        font-size: 18px;
+      }
+
+      .ur-estado {
+        font-size: 6.5px;
       }
     }
 
@@ -1249,36 +1314,34 @@ export default function UltimosResultados({
       .ur-contenedor {
         max-width: 1000px;
         margin: 0 auto;
-        padding: 10px 20px 25px;
+        padding: 8px 20px 25px;
       }
 
       .ur-lista {
         display: flex;
         flex-direction: column;
-        gap: 7px;
-        width: 100%;
+        gap: 5px;
       }
 
       .ur-partido {
-        width: 100%;
-        height: 112px;
-        min-height: 112px;
+        height: 104px;
+        min-height: 104px;
       }
 
       .ur-escudo-posicion {
-        width: 88px;
-        height: 88px;
+        width: 78px;
+        height: 78px;
       }
 
       .ur-enfrentamiento {
         grid-template-columns:
           minmax(0,1fr)
-          135px
+          125px
           minmax(0,1fr);
       }
 
       .ur-marcador {
-        font-size: 34px;
+        font-size: 32px;
       }
     }
   `;
@@ -1307,7 +1370,8 @@ export default function UltimosResultados({
               const detallesDelMapa =
                 detallesDelPartido.filter(
                   (dato) =>
-                    dato.partido === indice + 1
+                    dato.partido ===
+                    indice + 1
                 );
 
               const ganador =
@@ -1347,87 +1411,116 @@ export default function UltimosResultados({
                         </div>
                       )}
 
-                      {equiposDelMapa.map((equipo) => {
-                        const jugadores =
-                          detallesDelMapa.filter(
-                            (dato) =>
-                              claveEquipo(
-                                dato.equipo
-                              ) ===
-                              claveEquipo(equipo)
-                          );
+                      {equiposDelMapa.map(
+                        (equipo) => {
+                          const jugadores =
+                            detallesDelMapa.filter(
+                              (dato) =>
+                                claveEquipo(
+                                  dato.equipo
+                                ) ===
+                                claveEquipo(
+                                  equipo
+                                )
+                            );
 
-                        if (!jugadores.length) {
-                          return null;
-                        }
+                          if (!jugadores.length) {
+                            return null;
+                          }
 
-                        return (
-                          <div
-                            className="ur-equipo-tabla"
-                            key={equipo}
-                          >
-                            <div className="ur-equipo-tabla-titulo">
-                              {equipo}
-                            </div>
+                          return (
+                            <div
+                              className="ur-equipo-tabla"
+                              key={equipo}
+                            >
+                              <div className="ur-equipo-tabla-titulo">
+                                {equipo}
+                              </div>
 
-                            <table className="ur-tabla">
-                              <thead>
-                                <tr>
-                                  <th>JUGADOR</th>
-                                  <th>BAJAS</th>
-                                  <th>MUERTES</th>
-                                  <th>ASIST.</th>
-                                  <th>K/D</th>
-                                </tr>
-                              </thead>
+                              <table className="ur-tabla">
+                                <thead>
+                                  <tr>
+                                    <th>
+                                      JUGADOR
+                                    </th>
+                                    <th>
+                                      BAJAS
+                                    </th>
+                                    <th>
+                                      MUERTES
+                                    </th>
+                                    <th>
+                                      ASIST.
+                                    </th>
+                                    <th>
+                                      K/D
+                                    </th>
+                                  </tr>
+                                </thead>
 
-                              <tbody>
-                                {jugadores.map(
-                                  (
-                                    dato,
-                                    jugadorIndice
-                                  ) => (
-                                    <tr
-                                      key={`${dato.jugador}-${jugadorIndice}`}
-                                    >
-                                      <td>
-                                        <button
-                                          className="ur-jugador-boton"
-                                          onClick={() =>
-                                            setJugadorSeleccionado(
+                                <tbody>
+                                  {jugadores.map(
+                                    (
+                                      dato,
+                                      jugadorIndice
+                                    ) => (
+                                      <tr
+                                        key={`${dato.jugador}-${jugadorIndice}`}
+                                      >
+                                        <td>
+                                          <button
+                                            className="ur-jugador-boton"
+                                            onClick={() =>
+                                              setJugadorSeleccionado(
+                                                dato.jugador
+                                              )
+                                            }
+                                          >
+                                            {
                                               dato.jugador
-                                            )
-                                          }
-                                        >
-                                          {dato.jugador}
-                                        </button>
-                                      </td>
+                                            }
+                                          </button>
+                                        </td>
 
-                                      <td>{dato.bajas}</td>
-                                      <td>{dato.muertes}</td>
-                                      <td>
-                                        {dato.asistencias}
-                                      </td>
-                                      <td>
-                                        {Number.isFinite(
-                                          dato.kd
-                                        )
-                                          ? dato.kd.toFixed(
-                                              2
-                                            )
-                                          : formatoKD(
-                                              dato.bajas,
-                                              dato.muertes
-                                            )}
-                                      </td>
-                                    </tr>
-                                  )
-                                )}
-                              </tbody>
-                            </table>
-                          </div>
-                        );
-                      })}
+                                        <td>
+                                          {
+                                            dato.bajas
+                                          }
+                                        </td>
+
+                                        <td>
+                                          {
+                                            dato.muertes
+                                          }
+                                        </td>
+
+                                        <td>
+                                          {
+                                            dato.asistencias
+                                          }
+                                        </td>
+
+                                        <td>
+                                          {Number.isFinite(
+                                            dato.kd
+                                          )
+                                            ? dato.kd.toFixed(
+                                                2
+                                              )
+                                            : formatoKD(
+                                                dato.bajas,
+                                                dato.muertes
+                                              )}
+                                        </td>
+                                      </tr>
+                                    )
+                                  )}
+                                </tbody>
+                              </table>
+                            </div>
+                          );
+                        }
+                      )}
                     </>
                   )}
                 </section>
@@ -1458,13 +1551,22 @@ export default function UltimosResultados({
               {estadisticasJugador && (
                 <div className="ur-estadisticas-grid">
                   {[
-                    ["BAJAS", estadisticasJugador.bajas],
-                    ["MUERTES", estadisticasJugador.muertes],
+                    [
+                      "BAJAS",
+                      estadisticasJugador.bajas,
+                    ],
+                    [
+                      "MUERTES",
+                      estadisticasJugador.muertes,
+                    ],
                     [
                       "ASISTENCIAS",
                       estadisticasJugador.asistencias,
                     ],
-                    ["K/D GLOBAL", estadisticasJugador.kd],
+                    [
+                      "K/D GLOBAL",
+                      estadisticasJugador.kd,
+                    ],
                     [
                       "MAPAS JUGADOS",
                       estadisticasJugador.mapasJugados,
@@ -1481,31 +1583,33 @@ export default function UltimosResultados({
                       "EQUIPO PRINCIPAL",
                       estadisticasJugador.equipoPrincipal,
                     ],
-                  ].map(([label, valor]) => (
-                    <div
-                      className="ur-estadistica"
-                      key={label}
-                    >
+                  ].map(
+                    ([label, valor]) => (
                       <div
-                        className="ur-estadistica-valor"
-                        style={
-                          label ===
-                          "EQUIPO PRINCIPAL"
-                            ? {
-                                fontSize: 15,
-                                paddingTop: 4,
-                              }
-                            : undefined
-                        }
+                        className="ur-estadistica"
+                        key={label}
                       >
-                        {valor}
-                      </div>
+                        <div
+                          className="ur-estadistica-valor"
+                          style={
+                            label ===
+                            "EQUIPO PRINCIPAL"
+                              ? {
+                                  fontSize: 15,
+                                  paddingTop: 4,
+                                }
+                              : undefined
+                          }
+                        >
+                          {valor}
+                        </div>
 
-                      <div className="ur-estadistica-label">
-                        {label}
+                        <div className="ur-estadistica-label">
+                          {label}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    )
+                  )}
                 </div>
               )}
 
@@ -1562,58 +1666,66 @@ export default function UltimosResultados({
         </div>
       ) : (
         <div className="ur-lista">
-          {partidosVisibles.map((partido) => {
-            return (
-              <button
-                className="ur-partido"
-                key={`${partido._jornada}-${partido._numeroPartido}-${partido._indiceOriginal}`}
-                onClick={() =>
-                  abrirDetalle(partido)
-                }
-              >
-                <div className="ur-partido-jornada">
-                  JORNADA {partido._jornada} ·
-                  PARTIDO {partido._numeroPartido}
-                </div>
-
-                <div className="ur-enfrentamiento">
-                  <div className="ur-equipo">
-                    {renderEquipoConPosicion(
-                      partido._equipo1
-                    )}
+          {partidosVisibles.map(
+            (partido) => {
+              return (
+                <button
+                  className="ur-partido"
+                  key={`${partido._jornada}-${partido._numeroPartido}-${partido._indiceOriginal}`}
+                  onClick={() =>
+                    abrirDetalle(partido)
+                  }
+                >
+                  <div className="ur-partido-jornada">
+                    JORNADA{" "}
+                    {partido._jornada} ·
+                    PARTIDO{" "}
+                    {partido._numeroPartido}
                   </div>
 
-                  <div>
-                    <div className="ur-marcador">
-                      <span>
-                        {partido._marcador1}
-                      </span>
+                  <div className="ur-enfrentamiento">
+                    <div className="ur-equipo">
+                      {renderEquipoConPosicion(
+                        partido._equipo1
+                      )}
+                    </div>
 
-                      <span className="ur-separador">
-                        -
-                      </span>
+                    <div>
+                      <div className="ur-marcador">
+                        <span>
+                          {
+                            partido._marcador1
+                          }
+                        </span>
 
-                      <span>
-                        {partido._marcador2}
-                      </span>
+                        <span className="ur-separador">
+                          -
+                        </span>
+
+                        <span>
+                          {
+                            partido._marcador2
+                          }
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="ur-equipo">
+                      {renderEquipoConPosicion(
+                        partido._equipo2
+                      )}
                     </div>
                   </div>
 
-                  <div className="ur-equipo">
-                    {renderEquipoConPosicion(
-                      partido._equipo2
-                    )}
+                  <div className="ur-pie-partido">
+                    <span className="ur-estado">
+                      ● FINALIZADO
+                    </span>
                   </div>
-                </div>
-
-                <div className="ur-pie-partido">
-                  <span className="ur-estado">
-                    ● FINALIZADO
-                  </span>
-                </div>
-              </button>
-            );
-          })}
+                </button>
+              );
+            }
+          )}
         </div>
       )}
 
@@ -1641,14 +1753,16 @@ export default function UltimosResultados({
             TODAS LAS JORNADAS
           </option>
 
-          {jornadasDisponibles.map((jornada) => (
-            <option
-              key={jornada}
-              value={String(jornada)}
-            >
-              JORNADA {jornada}
-            </option>
-          ))}
+          {jornadasDisponibles.map(
+            (jornada) => (
+              <option
+                key={jornada}
+                value={String(jornada)}
+              >
+                JORNADA {jornada}
+              </option>
+            )
+          )}
         </select>
       </div>
     </div>
