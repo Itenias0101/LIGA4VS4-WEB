@@ -1,4 +1,3 @@
-
 /* =========================================
    PÁGINA PRINCIPAL
 ========================================= */
@@ -550,6 +549,236 @@
   font-weight: 700;
   text-align: right;
 }
+
+/* =========================================
+   IDENTIDAD CEO & ADMIN
+   EFECTO ELÉCTRICO
+========================================= */
+
+.publicacion-admin-electrico {
+  position: relative;
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  overflow: visible !important;
+  color: #f4fdff !important;
+  font-weight: 1000 !important;
+  letter-spacing: 0.9px !important;
+  text-shadow:
+    0 0 3px rgba(255, 255, 255, 0.95),
+    0 0 7px rgba(0, 224, 255, 0.95),
+    0 0 15px rgba(0, 184, 255, 0.78),
+    0 0 28px rgba(0, 132, 255, 0.45);
+  animation: publicacion-admin-pulso-electrico 2.2s ease-in-out infinite;
+}
+
+.publicacion-admin-electrico::before,
+.publicacion-admin-electrico::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.publicacion-admin-electrico::before {
+  top: -5px;
+  left: -7px;
+  width: calc(100% + 14px);
+  height: calc(100% + 10px);
+  border-radius: 5px;
+  background:
+    linear-gradient(
+      112deg,
+      transparent 0%,
+      transparent 12%,
+      rgba(0, 224, 255, 0.95) 13%,
+      transparent 15%,
+      transparent 28%,
+      rgba(0, 145, 255, 0.8) 29%,
+      transparent 31%,
+      transparent 47%,
+      rgba(0, 239, 255, 0.9) 48%,
+      transparent 50%,
+      transparent 69%,
+      rgba(0, 180, 255, 0.85) 70%,
+      transparent 72%,
+      transparent 86%,
+      rgba(0, 229, 255, 0.95) 87%,
+      transparent 89%
+    );
+  opacity: 0.45;
+  filter: blur(0.4px);
+  mix-blend-mode: screen;
+  animation: publicacion-admin-descarga 1.35s steps(2, end) infinite;
+}
+
+.publicacion-admin-electrico::after {
+  top: 50%;
+  left: 50%;
+  width: 125%;
+  height: 180%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      rgba(0, 221, 255, 0.15) 0%,
+      rgba(0, 173, 255, 0.08) 32%,
+      transparent 70%
+    );
+  opacity: 0.7;
+  filter: blur(5px);
+  animation: publicacion-admin-aura 1.8s ease-in-out infinite;
+}
+
+/* Pequeños puntos de descarga alrededor del texto */
+.publicacion-admin-electrico {
+  isolation: isolate;
+}
+
+.publicacion-admin-electrico > * {
+  position: relative;
+  z-index: 3;
+}
+
+/* =========================================
+   IVANCHO
+   BRILLO CIAN DISCRETO
+========================================= */
+
+.publicacion-admin-ivancho {
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  color: #00d9ff !important;
+  font-weight: 900 !important;
+  letter-spacing: 1px !important;
+  text-shadow:
+    0 0 4px rgba(0, 217, 255, 0.65),
+    0 0 10px rgba(0, 176, 255, 0.32);
+  animation: publicacion-admin-ivancho-brillo 3.2s ease-in-out infinite;
+}
+
+/* =========================================
+   ANIMACIONES IDENTIDAD ADMIN
+========================================= */
+
+@keyframes publicacion-admin-pulso-electrico {
+  0%,
+  100% {
+    opacity: 0.94;
+    text-shadow:
+      0 0 3px rgba(255, 255, 255, 0.9),
+      0 0 7px rgba(0, 224, 255, 0.78),
+      0 0 15px rgba(0, 184, 255, 0.58),
+      0 0 28px rgba(0, 132, 255, 0.32);
+  }
+
+  45% {
+    opacity: 1;
+    text-shadow:
+      0 0 3px rgba(255, 255, 255, 1),
+      0 0 9px rgba(0, 236, 255, 1),
+      0 0 19px rgba(0, 195, 255, 0.9),
+      0 0 34px rgba(0, 135, 255, 0.58);
+  }
+
+  50% {
+    opacity: 0.78;
+    text-shadow:
+      0 0 2px rgba(255, 255, 255, 0.8),
+      0 0 5px rgba(0, 219, 255, 0.6),
+      0 0 12px rgba(0, 166, 255, 0.42);
+  }
+
+  54% {
+    opacity: 1;
+    text-shadow:
+      0 0 4px rgba(255, 255, 255, 1),
+      0 0 11px rgba(0, 240, 255, 1),
+      0 0 22px rgba(0, 195, 255, 0.95),
+      0 0 38px rgba(0, 136, 255, 0.62);
+  }
+}
+
+@keyframes publicacion-admin-descarga {
+  0% {
+    opacity: 0.12;
+    transform: translateX(-2px) skewX(-2deg);
+  }
+
+  18% {
+    opacity: 0.8;
+    transform: translateX(1px) skewX(3deg);
+  }
+
+  21% {
+    opacity: 0.15;
+    transform: translateX(-1px) skewX(-4deg);
+  }
+
+  43% {
+    opacity: 0.75;
+    transform: translateX(2px) skewX(2deg);
+  }
+
+  46% {
+    opacity: 0.08;
+  }
+
+  69% {
+    opacity: 0.9;
+    transform: translateX(-2px) skewX(-3deg);
+  }
+
+  72% {
+    opacity: 0.18;
+  }
+
+  88% {
+    opacity: 0.7;
+    transform: translateX(1px) skewX(3deg);
+  }
+
+  100% {
+    opacity: 0.15;
+    transform: translateX(0) skewX(0);
+  }
+}
+
+@keyframes publicacion-admin-aura {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+
+  50% {
+    opacity: 0.78;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+}
+
+@keyframes publicacion-admin-ivancho-brillo {
+  0%,
+  100% {
+    opacity: 0.82;
+    text-shadow:
+      0 0 3px rgba(0, 217, 255, 0.5),
+      0 0 8px rgba(0, 176, 255, 0.22);
+  }
+
+  50% {
+    opacity: 1;
+    text-shadow:
+      0 0 4px rgba(0, 225, 255, 0.72),
+      0 0 11px rgba(0, 176, 255, 0.4);
+  }
+}
+
+/* =========================================
+   DESCRIPCIÓN
+========================================= */
 
 .publicacion-descripcion {
   margin: 0;
@@ -1471,6 +1700,19 @@
     font-size: 11px;
   }
 
+  .publicacion-admin-electrico {
+    letter-spacing: 0.65px !important;
+    text-shadow:
+      0 0 3px rgba(255, 255, 255, 0.9),
+      0 0 6px rgba(0, 224, 255, 0.82),
+      0 0 13px rgba(0, 184, 255, 0.55),
+      0 0 22px rgba(0, 132, 255, 0.3);
+  }
+
+  .publicacion-admin-ivancho {
+    letter-spacing: 0.8px !important;
+  }
+
   .publicacion-descripcion {
     font-size: 14px;
   }
@@ -1539,7 +1781,11 @@
   .publicacion-interacciones *,
   .publicacion-comentarios,
   .publicacion-reaccion-btn,
-  .publicacion-toggle-comentarios {
+  .publicacion-toggle-comentarios,
+  .publicacion-admin-electrico,
+  .publicacion-admin-electrico::before,
+  .publicacion-admin-electrico::after,
+  .publicacion-admin-ivancho {
     animation: none !important;
     transition: none !important;
   }
