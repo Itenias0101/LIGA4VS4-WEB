@@ -1981,7 +1981,7 @@ export default function useActividadPerfil({
           style={{
             position: "fixed",
             left: ownAvatarPosition?.left ?? Math.max(8, window.innerWidth - 80),
-            top: ownAvatarPosition?.top ?? Math.max(8, window.innerHeight - 105),
+            top: ownAvatarPosition?.top ?? Math.max(8, window.innerHeight - 125),
 
             width: "60px",
             height: "60px",
