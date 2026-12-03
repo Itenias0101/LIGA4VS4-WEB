@@ -2197,196 +2197,6 @@ export default function App() {
         {notificationsOpen &&
           renderNotifications()}
 
-        {/* =====================================
-            JUGADORES ONLINE
-        ====================================== */}
-
-        <section
-          className="online-players-panel"
-          style={{
-            position: "relative",
-            zIndex: 10,
-            width: "100%",
-            margin: "12px 0 18px",
-            padding: "12px",
-            boxSizing: "border-box",
-            background:
-              "linear-gradient(145deg, rgba(4,22,37,0.96), rgba(2,9,18,0.98))",
-            border: "1px solid rgba(0,217,255,0.25)",
-            borderRadius: "13px",
-            boxShadow:
-              "0 0 12px rgba(0,217,255,0.08)"
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "8px",
-              marginBottom: "12px"
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "7px"
-              }}
-            >
-              <span
-                style={{
-                  width: "8px",
-                  height: "8px",
-                  flex: "0 0 8px",
-                  borderRadius: "50%",
-                  background: "#35FF8A",
-                  boxShadow: "0 0 9px #35FF8A"
-                }}
-              />
-
-              <strong
-                style={{
-                  color: "#EAFBFF",
-                  fontSize: "12px",
-                  letterSpacing: "1px"
-                }}
-              >
-                JUGADORES ONLINE
-              </strong>
-            </div>
-
-            <span
-              style={{
-                color: "#35FF8A",
-                fontSize: "11px",
-                fontWeight: "800",
-                whiteSpace: "nowrap"
-              }}
-            >
-              {onlinePlayers.length} CONECTADOS
-            </span>
-          </div>
-
-          {onlinePlayersError ? (
-            <p
-              style={{
-                color: "#FF8995",
-                fontSize: "10px",
-                textAlign: "center",
-                margin: "12px 0"
-              }}
-            >
-              {onlinePlayersError}
-            </p>
-          ) : onlinePlayers.length === 0 ? (
-            <p
-              style={{
-                color: "#8298AA",
-                fontSize: "11px",
-                textAlign: "center",
-                margin: "15px 0"
-              }}
-            >
-              NO HAY JUGADORES CONECTADOS
-            </p>
-          ) : (
-            <div
-              style={{
-                display: "flex",
-                gap: "14px",
-                overflowX: "auto",
-                overflowY: "hidden",
-                padding: "5px 2px 10px",
-                scrollbarWidth: "thin"
-              }}
-            >
-              {onlinePlayers.map((player) => (
-                <button
-                  key={player.uid}
-                  type="button"
-                  onClick={() => openPlayerMenu(player.nick)}
-                  title={`${player.nick}${player.equipo ? ` • ${player.equipo}` : ""}`}
-                  style={{
-                    flex: "0 0 68px",
-                    width: "68px",
-                    minWidth: "68px",
-                    border: "none",
-                    background: "transparent",
-                    padding: 0,
-                    cursor: "pointer",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    gap: "6px"
-                  }}
-                >
-                  <div
-                    style={{
-                      position: "relative",
-                      width: "54px",
-                      height: "54px",
-                      display: "grid",
-                      placeItems: "center"
-                    }}
-                  >
-                    <MarcoAvatar
-                      frameId={player.marcoPerfil || "ninguno"}
-                      photoUrl={player.fotoPerfil || ""}
-                      playerName={player.nick}
-                      size={54}
-                    />
-
-                    <span
-                      aria-label="Conectado"
-                      style={{
-                        position: "absolute",
-                        right: "-1px",
-                        bottom: "1px",
-                        width: "11px",
-                        height: "11px",
-                        borderRadius: "50%",
-                        background: "#35FF8A",
-                        border: "2px solid #06111C",
-                        boxShadow: "0 0 8px rgba(53,255,138,.8)"
-                      }}
-                    />
-                  </div>
-
-                  <span
-                    style={{
-                      color: "#E5F8FF",
-                      fontSize: "10px",
-                      fontWeight: "700",
-                      width: "68px",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                      textAlign: "center"
-                    }}
-                  >
-                    {player.nick}
-                  </span>
-
-                  <span
-                    style={{
-                      color: "#819CAF",
-                      fontSize: "8px",
-                      width: "68px",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                      textAlign: "center"
-                    }}
-                  >
-                    {player.equipo || "SIN EQUIPO"}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
-
         <div
           className="menu-section-heading"
           style={{
@@ -2814,24 +2624,59 @@ export default function App() {
             style={{
               position: "relative",
               width: "100%",
-              minHeight: "70px",
+              minHeight: "58px",
               display: "flex",
-              justifyContent: "flex-end",
+              justifyContent: "space-between",
               alignItems: "center",
-              padding: "12px 18px",
+              gap: "8px",
+              padding: "8px 18px",
               boxSizing: "border-box",
               zIndex: 20
             }}
           >
             {user ? (
-              <button
-                className="login-button"
-                onClick={
-                  handleLogout
-                }
-              >
-                CERRAR SESIÓN
-              </button>
+              <>
+                <div
+                  className="online-players-compact"
+                  title={onlinePlayers.map((player) => player.nick).join(", ") || "No hay jugadores conectados"}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "7px",
+                    minWidth: 0,
+                    maxWidth: "48%",
+                    padding: "5px 8px",
+                    marginRight: "auto",
+                    border: "1px solid rgba(0,217,255,0.28)",
+                    borderRadius: "10px",
+                    background: "rgba(2,12,22,0.12)",
+                    boxShadow: "0 0 9px rgba(0,217,255,0.08)",
+                    boxSizing: "border-box",
+                    backdropFilter: "blur(2px)"
+                  }}
+                >
+                  <span style={{ width: "6px", height: "6px", flex: "0 0 6px", borderRadius: "50%", background: "#35FF8A", boxShadow: "0 0 7px #35FF8A" }} />
+                  <span style={{ color: "#75EFFF", fontSize: "9px", fontWeight: "800", letterSpacing: "0.6px", whiteSpace: "nowrap" }}>ONLINE</span>
+                  <div style={{ display: "flex", alignItems: "center", minWidth: 0 }}>
+                    {onlinePlayers.slice(0, 3).map((player) => (
+                      <button
+                        key={player.uid}
+                        type="button"
+                        onClick={() => openPlayerMenu(player.nick)}
+                        aria-label={`Ver perfil de ${player.nick}`}
+                        style={{ width: "27px", height: "27px", flex: "0 0 27px", padding: 0, marginLeft: "-4px", border: "1px solid rgba(0,217,255,0.65)", borderRadius: "50%", overflow: "hidden", background: "rgba(0,0,0,0.25)", cursor: "pointer" }}
+                      >
+                        <MarcoAvatar frameId={player.marcoPerfil || "ninguno"} photoUrl={player.fotoPerfil || ""} playerName={player.nick} size={25} />
+                      </button>
+                    ))}
+                  </div>
+                  <span style={{ color: "#35FF8A", fontSize: "10px", fontWeight: "900", whiteSpace: "nowrap" }}>{onlinePlayers.length}</span>
+                </div>
+                <button className="login-button" onClick={handleLogout} style={{ flex: "0 0 auto", whiteSpace: "nowrap" }}>
+                  CERRAR SESIÓN
+                </button>
+              </>
             ) : (
               <button
                 className="login-button"
