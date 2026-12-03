@@ -1907,7 +1907,7 @@ export default function App() {
               justifyContent: "center",
               overflow: "visible",
               pointerEvents: "none",
-              zIndex: 1,
+              zIndex: 45,
 
               background:
                 "radial-gradient(ellipse at center 42%, rgba(0, 217, 255, 0.32) 0%, rgba(0, 150, 255, 0.20) 22%, rgba(0, 90, 180, 0.10) 42%, transparent 70%)",
@@ -1921,7 +1921,7 @@ export default function App() {
               alt="Santa Claus LIGA4VS4"
               style={{
                 width: "auto",
-                height: "280px",
+                height: "295px",
                 maxWidth: "none",
                 objectFit: "contain",
                 objectPosition: "center top",
