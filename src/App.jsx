@@ -14,7 +14,16 @@ import {
   serverTimestamp
 } from "firebase/firestore";
 
-import { auth, db } from "./firebase";
+import { auth, db, rtdb } from "./firebase";
+import {
+  ref,
+  push,
+  set,
+  remove,
+  onValue,
+  onDisconnect
+} from "firebase/database";
+import { MarcoAvatar } from "./Marcos";
 import AndroidBackHandler from "./AndroidBackHandler.jsx";
 import Clasificacion from "./Clasificacion.jsx";
 import ProximosEnfrentamientos from "./ProximosEnfrentamientos.jsx";
@@ -828,6 +837,13 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // =========================================
+  // JUGADORES ONLINE
+  // =========================================
+
+  const [onlinePlayers, setOnlinePlayers] = useState([]);
+  const [onlinePlayersError, setOnlinePlayersError] = useState("");
+
   const [mode, setMode] = useState(null);
 
   const [message, setMessage] = useState("");
@@ -1083,6 +1099,237 @@ export default function App() {
           : team
     );
   };
+
+  // =========================================
+  // PRESENCIA DEL USUARIO ACTUAL
+  // =========================================
+
+  useEffect(() => {
+    if (!user?.uid || !rtdb) return;
+
+    let connected = false;
+    let connectionRef = null;
+    let playerData = {};
+    let publicData = {};
+
+    const publishPresence = async () => {
+      if (!connected || !connectionRef) return;
+
+      const nick =
+        String(
+          publicData.nick ||
+          playerData.nick ||
+          user.displayName ||
+          user.email?.split("@")[0] ||
+          "JUGADOR"
+        ).trim();
+
+      const equipo = String(
+        publicData.equipo ||
+        playerData.equipo ||
+        ""
+      ).trim();
+
+      const fotoPerfil = String(
+        publicData.fotoPerfil ||
+        playerData.fotoPerfil ||
+        user.photoURL ||
+        ""
+      ).trim();
+
+      const marcoPerfil = String(
+        publicData.marcoPerfil ||
+        playerData.marcoPerfil ||
+        "ninguno"
+      ).trim();
+
+      try {
+        await set(connectionRef, {
+          uid: user.uid,
+          nick,
+          equipo,
+          fotoPerfil,
+          marcoPerfil,
+          connectedAt: Date.now()
+        });
+      } catch (presenceError) {
+        console.error(
+          "[LIGA4VS4] No se pudo actualizar la presencia:",
+          presenceError
+        );
+      }
+    };
+
+    const playerRef = doc(db, "jugadores", user.uid);
+    const publicProfileRef = doc(
+      db,
+      "perfiles_publicos",
+      user.uid
+    );
+
+    const unsubscribePlayer = onSnapshot(
+      playerRef,
+      (snapshot) => {
+        playerData = snapshot.exists()
+          ? snapshot.data()
+          : {};
+        publishPresence();
+      },
+      (firebaseError) => {
+        console.error(
+          "[LIGA4VS4] Error leyendo datos del jugador para presencia:",
+          firebaseError
+        );
+      }
+    );
+
+    const unsubscribePublicProfile = onSnapshot(
+      publicProfileRef,
+      (snapshot) => {
+        publicData = snapshot.exists()
+          ? snapshot.data()
+          : {};
+        publishPresence();
+      },
+      (firebaseError) => {
+        console.error(
+          "[LIGA4VS4] Error leyendo perfil público para presencia:",
+          firebaseError
+        );
+      }
+    );
+
+    const connectedRef = ref(rtdb, ".info/connected");
+
+    const unsubscribeConnection = onValue(
+      connectedRef,
+      async (snapshot) => {
+        connected = snapshot.val() === true;
+
+        if (!connected) {
+          connectionRef = null;
+          return;
+        }
+
+        try {
+          const userPresenceRef = ref(
+            rtdb,
+            `presence/${user.uid}`
+          );
+
+          connectionRef = push(userPresenceRef);
+
+          await onDisconnect(connectionRef).remove();
+
+          await publishPresence();
+
+          console.info(
+            "[LIGA4VS4] Presencia activa:",
+            user.uid
+          );
+        } catch (presenceError) {
+          console.error(
+            "[LIGA4VS4] Error iniciando presencia:",
+            presenceError
+          );
+        }
+      },
+      (firebaseError) => {
+        console.error(
+          "[LIGA4VS4] Error comprobando conexión Realtime Database:",
+          firebaseError
+        );
+      }
+    );
+
+    return () => {
+      connected = false;
+      unsubscribePlayer();
+      unsubscribePublicProfile();
+      unsubscribeConnection();
+
+      if (connectionRef) {
+        remove(connectionRef).catch((presenceError) => {
+          console.warn(
+            "[LIGA4VS4] No se pudo retirar la conexión al desmontar:",
+            presenceError
+          );
+        });
+      }
+    };
+  }, [user]);
+
+  // =========================================
+  // ESCUCHAR JUGADORES ONLINE
+  // =========================================
+
+  useEffect(() => {
+    if (!rtdb) return;
+
+    const presenceRef = ref(rtdb, "presence");
+
+    const unsubscribe = onValue(
+      presenceRef,
+      (snapshot) => {
+        const presenceData = snapshot.val() || {};
+
+        const playersOnline = Object.entries(presenceData)
+          .map(([uid, connections]) => {
+            if (!connections || typeof connections !== "object") {
+              return null;
+            }
+
+            const activeConnections = Object.values(connections)
+              .filter(
+                (connection) =>
+                  connection &&
+                  typeof connection === "object"
+              );
+
+            if (activeConnections.length === 0) {
+              return null;
+            }
+
+            activeConnections.sort(
+              (a, b) =>
+                Number(b.connectedAt || 0) -
+                Number(a.connectedAt || 0)
+            );
+
+            const latest = activeConnections[0];
+
+            return {
+              uid,
+              nick: String(latest.nick || "JUGADOR"),
+              equipo: String(latest.equipo || ""),
+              fotoPerfil: String(latest.fotoPerfil || ""),
+              marcoPerfil: String(
+                latest.marcoPerfil || "ninguno"
+              ),
+              connections: activeConnections.length
+            };
+          })
+          .filter(Boolean)
+          .sort((a, b) =>
+            a.nick.localeCompare(b.nick, "es")
+          );
+
+        setOnlinePlayers(playersOnline);
+        setOnlinePlayersError("");
+      },
+      (firebaseError) => {
+        console.error(
+          "[LIGA4VS4] Error escuchando jugadores online:",
+          firebaseError
+        );
+        setOnlinePlayersError(
+          "NO SE PUDO CARGAR LA LISTA DE JUGADORES ONLINE."
+        );
+      }
+    );
+
+    return () => unsubscribe();
+  }, []);
 
   // =========================================
   // NOTIFICACIONES
@@ -1949,6 +2196,196 @@ export default function App() {
 
         {notificationsOpen &&
           renderNotifications()}
+
+        {/* =====================================
+            JUGADORES ONLINE
+        ====================================== */}
+
+        <section
+          className="online-players-panel"
+          style={{
+            position: "relative",
+            zIndex: 10,
+            width: "100%",
+            margin: "12px 0 18px",
+            padding: "12px",
+            boxSizing: "border-box",
+            background:
+              "linear-gradient(145deg, rgba(4,22,37,0.96), rgba(2,9,18,0.98))",
+            border: "1px solid rgba(0,217,255,0.25)",
+            borderRadius: "13px",
+            boxShadow:
+              "0 0 12px rgba(0,217,255,0.08)"
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "8px",
+              marginBottom: "12px"
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "7px"
+              }}
+            >
+              <span
+                style={{
+                  width: "8px",
+                  height: "8px",
+                  flex: "0 0 8px",
+                  borderRadius: "50%",
+                  background: "#35FF8A",
+                  boxShadow: "0 0 9px #35FF8A"
+                }}
+              />
+
+              <strong
+                style={{
+                  color: "#EAFBFF",
+                  fontSize: "12px",
+                  letterSpacing: "1px"
+                }}
+              >
+                JUGADORES ONLINE
+              </strong>
+            </div>
+
+            <span
+              style={{
+                color: "#35FF8A",
+                fontSize: "11px",
+                fontWeight: "800",
+                whiteSpace: "nowrap"
+              }}
+            >
+              {onlinePlayers.length} CONECTADOS
+            </span>
+          </div>
+
+          {onlinePlayersError ? (
+            <p
+              style={{
+                color: "#FF8995",
+                fontSize: "10px",
+                textAlign: "center",
+                margin: "12px 0"
+              }}
+            >
+              {onlinePlayersError}
+            </p>
+          ) : onlinePlayers.length === 0 ? (
+            <p
+              style={{
+                color: "#8298AA",
+                fontSize: "11px",
+                textAlign: "center",
+                margin: "15px 0"
+              }}
+            >
+              NO HAY JUGADORES CONECTADOS
+            </p>
+          ) : (
+            <div
+              style={{
+                display: "flex",
+                gap: "14px",
+                overflowX: "auto",
+                overflowY: "hidden",
+                padding: "5px 2px 10px",
+                scrollbarWidth: "thin"
+              }}
+            >
+              {onlinePlayers.map((player) => (
+                <button
+                  key={player.uid}
+                  type="button"
+                  onClick={() => openPlayerMenu(player.nick)}
+                  title={`${player.nick}${player.equipo ? ` • ${player.equipo}` : ""}`}
+                  style={{
+                    flex: "0 0 68px",
+                    width: "68px",
+                    minWidth: "68px",
+                    border: "none",
+                    background: "transparent",
+                    padding: 0,
+                    cursor: "pointer",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: "6px"
+                  }}
+                >
+                  <div
+                    style={{
+                      position: "relative",
+                      width: "54px",
+                      height: "54px",
+                      display: "grid",
+                      placeItems: "center"
+                    }}
+                  >
+                    <MarcoAvatar
+                      frameId={player.marcoPerfil || "ninguno"}
+                      photoUrl={player.fotoPerfil || ""}
+                      playerName={player.nick}
+                      size={54}
+                    />
+
+                    <span
+                      aria-label="Conectado"
+                      style={{
+                        position: "absolute",
+                        right: "-1px",
+                        bottom: "1px",
+                        width: "11px",
+                        height: "11px",
+                        borderRadius: "50%",
+                        background: "#35FF8A",
+                        border: "2px solid #06111C",
+                        boxShadow: "0 0 8px rgba(53,255,138,.8)"
+                      }}
+                    />
+                  </div>
+
+                  <span
+                    style={{
+                      color: "#E5F8FF",
+                      fontSize: "10px",
+                      fontWeight: "700",
+                      width: "68px",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                      textAlign: "center"
+                    }}
+                  >
+                    {player.nick}
+                  </span>
+
+                  <span
+                    style={{
+                      color: "#819CAF",
+                      fontSize: "8px",
+                      width: "68px",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                      textAlign: "center"
+                    }}
+                  >
+                    {player.equipo || "SIN EQUIPO"}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
 
         <div
           className="menu-section-heading"
