@@ -2250,30 +2250,6 @@ export default function App() {
           ))}
         </div>
 
-        <div
-          className="championship-status"
-          style={{
-            position: "relative",
-            zIndex: 12
-          }}
-        >
-          <span className="championship-status-dot" />
-
-          <span>
-            CAMPEONATO EN CURSO
-          </span>
-        </div>
-
-        <div
-          className="menu-footer"
-          style={{
-            position: "relative",
-            zIndex: 12
-          }}
-        >
-          LIGA 4VS4 - 2026
-        </div>
-
         <button
           type="button"
           className="return-welcome-button"
