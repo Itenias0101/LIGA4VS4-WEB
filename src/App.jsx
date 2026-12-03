@@ -2769,7 +2769,7 @@ export default function App() {
 
       {renderPlayerMenu()}
       {renderExpandedProfilePhoto()}
-      {renderOwnFloatingAvatar()}
+      {showCompetitionMenu && activeSection === "inicio" && !playerView && renderOwnFloatingAvatar()}
       {renderOwnProfile()}
 
     </main>
