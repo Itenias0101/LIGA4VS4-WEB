@@ -2107,16 +2107,6 @@ export default function App() {
                 </span>
 
                 <span
-                  className="competition-card-number"
-                  style={{
-                    position: "relative",
-                    zIndex: 3
-                  }}
-                >
-                  {item.number}
-                </span>
-
-                <span
                   className="competition-card-title"
                   style={{
                     position: "relative",
