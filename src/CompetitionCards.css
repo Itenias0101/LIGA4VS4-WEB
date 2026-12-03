@@ -1,0 +1,271 @@
+/* =========================================
+   TARJETAS PREMIUM LIGA4VS4
+   Estética hielo + neón + esports
+========================================= */
+
+.competition-grid {
+  gap: 13px !important;
+  grid-template-rows: repeat(3, minmax(166px, auto)) !important;
+}
+
+.competition-card {
+  isolation: isolate;
+  min-height: 166px !important;
+  padding: 25px 9px 13px !important;
+  gap: 8px !important;
+  justify-content: flex-start !important;
+  border: 2px solid rgba(70, 221, 255, 0.82) !important;
+  border-top: 7px solid #e8fbff !important;
+  border-radius: 19px !important;
+  background:
+    radial-gradient(ellipse at 50% 43%, rgba(0, 153, 255, 0.22), transparent 57%),
+    radial-gradient(ellipse at 15% 80%, rgba(0, 217, 255, 0.12), transparent 45%),
+    linear-gradient(145deg, rgba(7, 31, 52, 0.98), rgba(2, 10, 21, 0.99)) !important;
+  color: #f2fbff !important;
+  box-shadow:
+    0 0 8px rgba(0, 217, 255, 0.52),
+    0 0 22px rgba(0, 145, 255, 0.22),
+    inset 0 0 22px rgba(0, 217, 255, 0.10),
+    inset 0 1px 0 rgba(255,255,255,0.28) !important;
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease !important;
+}
+
+.competition-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 8px 5px 8px;
+  border-radius: 13px;
+  opacity: .58;
+  background:
+    radial-gradient(ellipse at 50% 55%, transparent 0 27%, rgba(0, 11, 24, .42) 72%),
+    repeating-linear-gradient(135deg, transparent 0 15px, rgba(70, 190, 255, .035) 16px 17px);
+  pointer-events: none;
+}
+
+.competition-card::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 8%;
+  right: 8%;
+  bottom: 7px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #00d9ff, #d8fbff, #00d9ff, transparent);
+  box-shadow: 0 0 9px rgba(0,217,255,.9);
+  opacity: .9;
+  pointer-events: none;
+}
+
+.competition-card:hover {
+  transform: translateY(-4px) scale(1.012) !important;
+  border-color: #baf6ff !important;
+  box-shadow:
+    0 0 12px rgba(0, 217, 255, .8),
+    0 0 30px rgba(0, 145, 255, .35),
+    inset 0 0 25px rgba(0, 217, 255, .14) !important;
+}
+
+.competition-card:active {
+  transform: scale(.975) !important;
+}
+
+.competition-card-snow {
+  position: absolute;
+  z-index: 2;
+  top: -2px;
+  left: 7px;
+  right: 7px;
+  height: 10px;
+  border-radius: 0 0 12px 12px;
+  background: linear-gradient(180deg, #fff 0%, #e9fbff 48%, #9eddf0 100%);
+  box-shadow: 0 2px 8px rgba(255,255,255,.65);
+  pointer-events: none;
+}
+
+.competition-card-ribbon {
+  position: absolute;
+  z-index: 4;
+  top: 13px;
+  right: -29px;
+  width: 94px;
+  height: 17px;
+  transform: rotate(42deg);
+  background: linear-gradient(90deg, #8c0718, #ff4054 48%, #a90b22);
+  box-shadow: 0 2px 7px rgba(255, 30, 60, .38);
+  pointer-events: none;
+}
+
+.competition-card-snowflake {
+  position: absolute;
+  z-index: 2;
+  color: rgba(220, 249, 255, .72);
+  text-shadow: 0 0 8px rgba(0, 217, 255, .7);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.competition-card-snowflake-top {
+  top: 27px;
+  left: 13px;
+  font-size: 17px;
+}
+
+.competition-card-snowflake-bottom {
+  right: 13px;
+  bottom: 23px;
+  font-size: 12px;
+  opacity: .7;
+}
+
+.competition-card-art {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  min-height: 72px;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(47px, 12vw, 65px);
+  line-height: 1;
+  filter: drop-shadow(0 0 9px rgba(0, 194, 255, .65)) drop-shadow(0 5px 3px rgba(0,0,0,.55));
+  transform: translateY(1px);
+  transition: transform .25s ease, filter .25s ease;
+}
+
+.competition-card:hover .competition-card-art {
+  transform: translateY(-3px) scale(1.08);
+  filter: drop-shadow(0 0 13px rgba(0, 217, 255, .9)) drop-shadow(0 5px 3px rgba(0,0,0,.55));
+}
+
+.competition-card-title {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 100%;
+  min-height: 34px;
+  padding: 4px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: linear-gradient(90deg, transparent, rgba(0, 16, 31, .78) 18%, rgba(0, 16, 31, .78) 82%, transparent);
+  color: #f4fbff !important;
+  font-family: 'Orbitron', sans-serif !important;
+  font-size: clamp(9px, 2.25vw, 13px) !important;
+  font-weight: 900 !important;
+  line-height: 1.3 !important;
+  letter-spacing: .25px !important;
+  text-align: center;
+  text-shadow: 0 1px 3px #00101c, 0 0 9px rgba(0,217,255,.28);
+}
+
+.competition-card-subtitle {
+  position: relative;
+  z-index: 3;
+  width: 88%;
+  min-height: 24px;
+  margin-top: auto;
+  padding: 5px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 217, 255, .68);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(3, 35, 55, .92), rgba(2, 13, 25, .96));
+  color: #e3faff;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: clamp(8px, 1.8vw, 10px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: .15px;
+  text-align: center;
+  box-shadow: inset 0 0 8px rgba(0,217,255,.12), 0 0 7px rgba(0,217,255,.16);
+}
+
+.competition-card-arrow {
+  position: absolute;
+  z-index: 4;
+  right: 12px;
+  bottom: 22px;
+  color: #43eaff;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: .8;
+  text-shadow: 0 0 8px #00d9ff, 0 0 15px rgba(0,217,255,.7);
+  pointer-events: none;
+  animation: competitionArrowPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes competitionArrowPulse {
+  0%, 100% { opacity: .72; transform: translateX(0); }
+  50% { opacity: 1; transform: translateX(3px); }
+}
+
+.competition-card-clasificacion .competition-card-art { filter: drop-shadow(0 0 10px rgba(255, 190, 45, .78)) drop-shadow(0 5px 3px rgba(0,0,0,.55)); }
+.competition-card-proximos .competition-card-art { filter: drop-shadow(0 0 10px rgba(0, 190, 255, .9)) drop-shadow(0 5px 3px rgba(0,0,0,.55)); }
+.competition-card-equipos .competition-card-art { filter: drop-shadow(0 0 10px rgba(80, 205, 255, .85)) drop-shadow(0 5px 3px rgba(0,0,0,.55)); }
+.competition-card-jornadas .competition-card-art { filter: drop-shadow(0 0 10px rgba(0, 120, 255, .85)) drop-shadow(0 5px 3px rgba(0,0,0,.55)); }
+.competition-card-publicaciones .competition-card-art { filter: drop-shadow(0 0 10px rgba(0, 190, 255, .85)) drop-shadow(0 5px 3px rgba(0,0,0,.55)); }
+
+@media (max-width: 700px) {
+  .competition-grid {
+    gap: 10px !important;
+    grid-template-rows: repeat(3, minmax(158px, auto)) !important;
+  }
+  .competition-card {
+    min-height: 158px !important;
+    padding: 24px 6px 12px !important;
+    gap: 7px !important;
+    border-radius: 17px !important;
+  }
+  .competition-card-art {
+    min-height: 67px;
+    font-size: clamp(43px, 12vw, 58px);
+  }
+  .competition-card-title {
+    min-height: 34px;
+    font-size: clamp(8px, 2.35vw, 11px) !important;
+  }
+  .competition-card-subtitle {
+    width: 92%;
+    min-height: 23px;
+    padding: 4px 3px;
+    font-size: clamp(7px, 1.85vw, 9px);
+  }
+  .competition-card-arrow {
+    right: 9px;
+    bottom: 21px;
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 360px) {
+  .competition-grid {
+    grid-template-rows: repeat(3, minmax(148px, auto)) !important;
+  }
+  .competition-card {
+    min-height: 148px !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+  .competition-card-art {
+    min-height: 60px;
+    font-size: 43px;
+  }
+  .competition-card-subtitle {
+    font-size: 7px;
+    letter-spacing: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .competition-card,
+  .competition-card-art,
+  .competition-card-arrow {
+    animation: none !important;
+    transition: none !important;
+  }
+}
