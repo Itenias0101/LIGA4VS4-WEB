@@ -1989,8 +1989,7 @@ export default function App() {
                   background:
                     "linear-gradient(145deg, rgba(5, 28, 48, 0.94), rgba(2, 11, 22, 0.97))",
                   boxShadow:
-                    "0 0 7px rgba(0, 217, 255, 0.48), 0 0 20px rgba(0, 145, 255, 0.20), inset 0 0 18px rgba(0, 217, 255, 0.08)",
-                  position: "relative"
+                    "0 0 7px rgba(0, 217, 255, 0.48), 0 0 20px rgba(0, 145, 255, 0.20), inset 0 0 18px rgba(0, 217, 255, 0.08)"
                 }}
               >
 
@@ -2372,42 +2371,44 @@ export default function App() {
         </div>
       ) : (
         <>
-          <div
-            className="auth-only-bar"
-            style={{
-              position: "relative",
-              width: "100%",
-              minHeight: "70px",
-              display: "flex",
-              justifyContent: "flex-end",
-              alignItems: "center",
-              padding: "12px 18px",
-              boxSizing: "border-box",
-              zIndex: 20
-            }}
-          >
-            {user ? (
-              <button
-                className="login-button"
-                onClick={
-                  handleLogout
-                }
-              >
-                CERRAR SESIÓN
-              </button>
-            ) : (
-              <button
-                className="login-button"
-                onClick={() =>
-                  openMode(
-                    "login"
-                  )
-                }
-              >
-                INICIAR SESIÓN
-              </button>
-            )}
-          </div>
+          {/* =====================================
+              BOTÓN ÚNICO DE AUTENTICACIÓN
+              SIN BARRA SUPERIOR
+          ====================================== */}
+
+          {user ? (
+            <button
+              className="login-button"
+              onClick={
+                handleLogout
+              }
+              style={{
+                position: "fixed",
+                top: "32px",
+                right: "18px",
+                zIndex: 100
+              }}
+            >
+              CERRAR SESIÓN
+            </button>
+          ) : (
+            <button
+              className="login-button"
+              onClick={() =>
+                openMode(
+                  "login"
+                )
+              }
+              style={{
+                position: "fixed",
+                top: "32px",
+                right: "18px",
+                zIndex: 100
+              }}
+            >
+              INICIAR SESIÓN
+            </button>
+          )}
 
           {!showCompetitionMenu ? (
             <>
