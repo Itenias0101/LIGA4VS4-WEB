@@ -1838,12 +1838,6 @@ export default function App() {
         className="competition-menu"
         style={{
           position: "relative",
-
-          /*
-           * IMPORTANTE:
-           * Permitimos que Santa sobresalga
-           * fuera de la zona superior.
-           */
           overflow: "visible"
         }}
       >
@@ -1851,82 +1845,39 @@ export default function App() {
           className="menu-top"
           style={{
             position: "relative",
-
-            /*
-             * Un poco más de espacio vertical
-             * solamente para alojar la parte
-             * superior de Santa.
-             */
             minHeight: "125px",
             height: "125px",
-
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-
             width: "100%",
-
-            /*
-             * NO recortar Santa.
-             */
             overflow: "visible",
-
             zIndex: 1
           }}
         >
 
           {/* =====================================
               SANTA NAVIDEÑO
-
-              ARCHIVO:
               public/santa.png
-
-              QUEDA DETRÁS DE LOS ICONOS.
-
-              GRANDE PERO SIN EMPUJAR LAS TARJETAS.
           ====================================== */}
 
           <div
             className="menu-sponsor"
             style={{
               position: "absolute",
-
               left: "50%",
-
-              /*
-               * Lo subimos.
-               */
               top: "-65px",
-
               transform: "translateX(-50%)",
-
               width: "100%",
-
-              /*
-               * Altura suficiente para que
-               * el personaje sobresalga.
-               */
               height: "330px",
-
               display: "flex",
               alignItems: "flex-start",
               justifyContent: "center",
-
               overflow: "visible",
-
               pointerEvents: "none",
-
-              /*
-               * Santa debajo de las tarjetas.
-               */
               zIndex: 2,
-
-              /*
-               * Halo azul neón.
-               */
               background:
                 "radial-gradient(ellipse at center 42%, rgba(0, 217, 255, 0.34) 0%, rgba(0, 150, 255, 0.22) 20%, rgba(0, 90, 180, 0.11) 42%, transparent 70%)",
-
               filter:
                 "drop-shadow(0 0 22px rgba(0, 217, 255, 0.28))"
             }}
@@ -1937,36 +1888,16 @@ export default function App() {
               draggable="false"
               style={{
                 position: "relative",
-
-                /*
-                 * Santa grande.
-                 */
                 width: "auto",
                 height: "310px",
-
                 maxWidth: "none",
                 maxHeight: "none",
-
                 objectFit: "contain",
                 objectPosition: "center top",
-
                 display: "block",
-
-                /*
-                 * Lo subimos un poco más.
-                 */
-                transform:
-                  "translateY(-12px)",
-
-                /*
-                 * Brillo azul.
-                 */
+                transform: "translateY(-12px)",
                 filter:
                   "drop-shadow(0 0 10px rgba(0, 217, 255, 0.60)) drop-shadow(0 0 28px rgba(0, 150, 255, 0.35))",
-
-                /*
-                 * Santa detrás de las tarjetas.
-                 */
                 zIndex: 1
               }}
               onError={(event) => {
@@ -1982,7 +1913,6 @@ export default function App() {
 
           {/* =====================================
               CAMPANA DE NOTIFICACIONES
-              POR ENCIMA DE SANTA
           ====================================== */}
 
           <button
@@ -1999,12 +1929,7 @@ export default function App() {
               right: "4px",
               top: "50%",
               transform: "translateY(-50%)",
-
-              /*
-               * Campana por encima de Santa.
-               */
               zIndex: 20,
-
               margin: 0
             }}
           >
@@ -2029,10 +1954,6 @@ export default function App() {
           className="menu-section-heading"
           style={{
             position: "relative",
-
-            /*
-             * Encima de Santa.
-             */
             zIndex: 10
           }}
         >
@@ -2043,16 +1964,11 @@ export default function App() {
           className="competition-grid"
           style={{
             position: "relative",
-
-            /*
-             * Las tarjetas quedan
-             * delante de Santa.
-             */
             zIndex: 11
           }}
         >
           {menuItems.map(
-            (item) => (
+            (item, index) => (
               <button
                 key={item.id}
                 className="competition-card"
@@ -2063,25 +1979,169 @@ export default function App() {
                 }
                 style={{
                   position: "relative",
-
-                  /*
-                   * Tarjetas por encima
-                   * del personaje.
-                   */
-                  zIndex: 12
+                  zIndex: 12,
+                  overflow: "hidden",
+                  border:
+                    "1px solid rgba(0, 217, 255, 0.82)",
+                  borderTop:
+                    "4px solid rgba(235, 250, 255, 0.95)",
+                  borderRadius: "14px",
+                  background:
+                    "linear-gradient(145deg, rgba(5, 28, 48, 0.94), rgba(2, 11, 22, 0.97))",
+                  boxShadow:
+                    "0 0 7px rgba(0, 217, 255, 0.48), 0 0 20px rgba(0, 145, 255, 0.20), inset 0 0 18px rgba(0, 217, 255, 0.08)",
+                  position: "relative"
                 }}
               >
-                <span className="competition-card-number">
-                  {item.number}
+
+                {/* NIEVE SUPERIOR */}
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    top: "-2px",
+                    left: "8px",
+                    right: "8px",
+                    height: "9px",
+                    borderRadius:
+                      "0 0 10px 10px",
+                    background:
+                      "linear-gradient(180deg, #ffffff 0%, #dff7ff 58%, #a9dff0 100%)",
+                    boxShadow:
+                      "0 2px 7px rgba(255,255,255,0.55)",
+                    opacity: 0.95,
+                    zIndex: 1
+                  }}
+                />
+
+                {/* PEQUEÑA DECORACIÓN ROJA */}
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    top: "8px",
+                    right: "-20px",
+                    width: "70px",
+                    height: "10px",
+                    background:
+                      "linear-gradient(90deg, #7d0714, #ff3347, #7d0714)",
+                    transform:
+                      "rotate(35deg)",
+                    boxShadow:
+                      "0 0 7px rgba(255, 40, 65, 0.35)",
+                    opacity: 0.88,
+                    zIndex: 1
+                  }}
+                />
+
+                {/* COPOS DE NIEVE */}
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    top: "15px",
+                    left: "12px",
+                    color:
+                      "rgba(220, 248, 255, 0.72)",
+                    fontSize: "15px",
+                    lineHeight: 1,
+                    textShadow:
+                      "0 0 7px rgba(0,217,255,0.55)",
+                    zIndex: 1
+                  }}
+                >
+                  ❄
                 </span>
 
-                <span className="competition-card-icon">
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    bottom: "9px",
+                    right: "12px",
+                    color:
+                      "rgba(220, 248, 255, 0.48)",
+                    fontSize: "11px",
+                    lineHeight: 1,
+                    zIndex: 1
+                  }}
+                >
+                  ❄
+                </span>
+
+                {/* ICONO */}
+                <span
+                  className="competition-card-icon"
+                  style={{
+                    position: "relative",
+                    zIndex: 3,
+                    filter:
+                      "drop-shadow(0 0 7px rgba(0, 217, 255, 0.65))"
+                  }}
+                >
                   {item.icon}
                 </span>
 
-                <span className="competition-card-title">
+                {/* GORRITO NAVIDEÑO SOBRE EL ICONO */}
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    zIndex: 4,
+                    left:
+                      index % 2 === 0
+                        ? "calc(50% - 38px)"
+                        : "calc(50% - 35px)",
+                    top: "18px",
+                    fontSize: "25px",
+                    lineHeight: 1,
+                    transform:
+                      index % 2 === 0
+                        ? "rotate(-16deg)"
+                        : "rotate(14deg)",
+                    filter:
+                      "drop-shadow(0 2px 3px rgba(0,0,0,0.75))"
+                  }}
+                >
+                  🎅
+                </span>
+
+                <span
+                  className="competition-card-number"
+                  style={{
+                    position: "relative",
+                    zIndex: 3
+                  }}
+                >
+                  {item.number}
+                </span>
+
+                <span
+                  className="competition-card-title"
+                  style={{
+                    position: "relative",
+                    zIndex: 3
+                  }}
+                >
                   {item.title}
                 </span>
+
+                {/* BRILLO INFERIOR */}
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    left: "12%",
+                    right: "12%",
+                    bottom: "3px",
+                    height: "2px",
+                    background:
+                      "linear-gradient(90deg, transparent, rgba(0,217,255,0.85), transparent)",
+                    boxShadow:
+                      "0 0 8px rgba(0,217,255,0.8)",
+                    zIndex: 2
+                  }}
+                />
               </button>
             )
           )}
