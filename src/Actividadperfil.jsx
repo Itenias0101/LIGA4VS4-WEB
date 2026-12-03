@@ -90,7 +90,14 @@ export default function useActividadPerfil({
       return;
     }
 
+    const greetingName =
+      ownProfile?.nick ||
+      user?.displayName ||
+      user?.email?.split("@")[0] ||
+      "jugador";
+
     const messages = [
+      `¡Hola, ${greetingName}!`,
       "psss hey! ¿Puedes verme?",
       "Sabes que puedes modificarme",
       "Tócame 🥵",
@@ -118,7 +125,7 @@ export default function useActividadPerfil({
       window.clearInterval(messageInterval);
       setOwnAvatarMessage("");
     };
-  }, [showCompetitionMenu, ownProfile?.uid]);
+  }, [showCompetitionMenu, ownProfile?.uid, ownProfile?.nick, user?.displayName, user?.email]);
 
   // Referencias para distinguir toque y arrastre.
   const ownAvatarDragMovedRef = useRef(false);
@@ -1972,8 +1979,8 @@ export default function useActividadPerfil({
           }}
           style={{
             position: "fixed",
-            left: ownAvatarPosition?.left ?? 20,
-            top: ownAvatarPosition?.top ?? 100,
+            left: ownAvatarPosition?.left ?? Math.max(8, window.innerWidth - 80),
+            top: ownAvatarPosition?.top ?? Math.max(8, window.innerHeight - 260),
 
             width: "60px",
             height: "60px",
@@ -2004,12 +2011,12 @@ export default function useActividadPerfil({
               aria-live="polite"
               style={{
                 position: "absolute",
-                left: "50%",
-                bottom: "72px",
-                transform: "translateX(-50%)",
+                right: "72px",
+                top: "50%",
+                transform: "translateY(-50%)",
                 width: "max-content",
-                maxWidth: "min(250px, 76vw)",
-                minWidth: "190px",
+                maxWidth: "min(250px, 70vw)",
+                minWidth: "min(190px, 62vw)",
                 boxSizing: "border-box",
                 padding: "17px 19px 15px",
                 border: "2px solid #00DFFF",
@@ -2059,61 +2066,136 @@ export default function useActividadPerfil({
                 ❄
               </span>
 
+              {/* Nieve acumulada en el borde superior del globo */}
               <span
                 aria-hidden="true"
                 style={{
                   position: "absolute",
                   left: "12px",
                   right: "12px",
-                  top: "-7px",
-                  height: "11px",
-                  borderRadius: "12px 12px 7px 7px",
+                  top: "-8px",
+                  height: "13px",
+                  borderRadius: "13px 13px 8px 8px",
                   background:
-                    "linear-gradient(180deg, #FFFFFF 0%, #E9FBFF 52%, #9DEBFF 100%)",
-                  boxShadow: "0 0 10px rgba(220,250,255,.9)"
+                    "linear-gradient(180deg, #FFFFFF 0%, #F3FDFF 52%, #A9EFFF 100%)",
+                  boxShadow: "0 0 12px rgba(220,250,255,.95)",
+                  zIndex: 3
                 }}
               />
+              {[
+                { left: "18%", height: "12px", width: "8px" },
+                { left: "31%", height: "8px", width: "6px" },
+                { left: "57%", height: "10px", width: "7px" }
+              ].map((drip, index) => (
+                <span
+                  key={`snow-drip-${index}`}
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    top: "1px",
+                    left: drip.left,
+                    width: drip.width,
+                    height: drip.height,
+                    borderRadius: "0 0 7px 7px",
+                    background: "linear-gradient(180deg, #F8FFFF, #B8F0FF)",
+                    boxShadow: "0 2px 5px rgba(210,250,255,.45)",
+                    zIndex: 3
+                  }}
+                />
+              ))}
 
+              {/* Gorro navideño rojo con vuelta blanca y pompón */}
               <span
                 aria-hidden="true"
                 style={{
                   position: "absolute",
-                  right: "-5px",
-                  top: "-25px",
-                  fontSize: "31px",
-                  lineHeight: 1,
-                  transform: "rotate(18deg)",
-                  filter: "drop-shadow(0 2px 4px rgba(0,0,0,.55))"
+                  right: "-3px",
+                  top: "-34px",
+                  width: "55px",
+                  height: "43px",
+                  transform: "rotate(17deg)",
+                  zIndex: 4,
+                  filter: "drop-shadow(0 3px 4px rgba(0,0,0,.55))"
                 }}
               >
-                🎅
+                <span
+                  style={{
+                    position: "absolute",
+                    right: "7px",
+                    top: "0",
+                    width: "43px",
+                    height: "34px",
+                    background: "linear-gradient(145deg, #FF5360 0%, #E50925 58%, #9F0619 100%)",
+                    clipPath: "polygon(0 100%, 15% 43%, 44% 10%, 78% 0, 100% 10%, 75% 100%)",
+                    borderRadius: "70% 45% 8% 8%"
+                  }}
+                />
+                <span
+                  style={{
+                    position: "absolute",
+                    right: "2px",
+                    top: "26px",
+                    width: "48px",
+                    height: "11px",
+                    borderRadius: "50%",
+                    background: "linear-gradient(180deg, #FFFFFF, #DDF8FF)",
+                    boxShadow: "0 0 8px rgba(255,255,255,.8)"
+                  }}
+                />
+                <span
+                  style={{
+                    position: "absolute",
+                    right: "-1px",
+                    top: "31px",
+                    width: "13px",
+                    height: "13px",
+                    borderRadius: "50%",
+                    background: "radial-gradient(circle at 35% 30%, #FFFFFF, #DDF7FF 70%)",
+                    boxShadow: "0 0 8px rgba(255,255,255,.8)"
+                  }}
+                />
               </span>
 
               <span
                 style={{
                   display: "block",
-                  padding: "0 5px",
+                  padding: "0 9px",
                   color: "#19E9FF",
                   fontSize: "14px",
                   fontStyle: "italic",
                   fontWeight: 1000,
-                  textShadow: "0 0 10px rgba(0,217,255,.75)"
+                  textShadow: "0 0 10px rgba(0,217,255,.85)"
                 }}
               >
-                {ownAvatarMessage}
+                {ownAvatarMessage.startsWith("¡Hola,") ? (
+                  <>
+                    ¡Hola,{" "}
+                    <span
+                      style={{
+                        color: "#FFD84A",
+                        textShadow: "0 0 10px rgba(255,210,45,.9)"
+                      }}
+                    >
+                      {ownAvatarMessage.slice(7, -1)}
+                    </span>
+                    !
+                  </>
+                ) : (
+                  ownAvatarMessage
+                )}
               </span>
 
               <span
                 aria-hidden="true"
                 style={{
                   position: "absolute",
-                  left: "50%",
-                  bottom: "-8px",
+                  right: "-8px",
+                  top: "50%",
                   width: "14px",
                   height: "14px",
-                  transform: "translateX(-50%) rotate(45deg)",
+                  transform: "translateY(-50%) rotate(-45deg)",
+                  borderTop: "2px solid #00DFFF",
                   borderRight: "2px solid #00DFFF",
-                  borderBottom: "2px solid #00DFFF",
                   background: "#010C17",
                   boxShadow: "4px 4px 8px rgba(0,217,255,.2)"
                 }}
@@ -2245,11 +2327,11 @@ export default function useActividadPerfil({
           @keyframes ownAvatarMessageIn {
             from {
               opacity: 0;
-              transform: translate(-50%, 6px) scale(.94);
+              transform: translate(7px, -50%) scale(.94);
             }
             to {
               opacity: 1;
-              transform: translate(-50%, 0) scale(1);
+              transform: translate(0, -50%) scale(1);
             }
           }
 
