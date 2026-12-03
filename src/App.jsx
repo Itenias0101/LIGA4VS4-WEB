@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import "./WelcomeScreen.css";
+import "./CompetitionCards.css";
 import { signOut } from "firebase/auth";
 
 import {
@@ -748,37 +749,43 @@ const menuItems = [
     id: "clasificacion",
     number: "01",
     title: "CLASIFICACIÓN",
+    subtitle: "TABLA OFICIAL DEL TORNEO",
     icon: "🏆"
   },
   {
     id: "proximos",
     number: "02",
     title: "PRÓXIMOS ENFRENTAMIENTOS",
+    subtitle: "CONOCE LOS SIGUIENTES DUELOS",
     icon: "⚔️"
   },
   {
     id: "resultados",
     number: "03",
     title: "ÚLTIMOS RESULTADOS",
+    subtitle: "REVIVE LOS ENFRENTAMIENTOS",
     icon: "📊"
   },
   {
     id: "equipos",
     number: "04",
     title: "EQUIPOS",
+    subtitle: "PLANTILLAS Y JUGADORES",
     icon: "🛡️"
   },
   {
     id: "jornadas",
     number: "05",
     title: "JORNADAS",
+    subtitle: "CALENDARIO DE LA COMPETICIÓN",
     icon: "📅"
   },
   {
     id: "publicaciones",
     number: "06",
     title: "JUGADAS DESTACADAS",
-    icon: "🎥"
+    subtitle: "LAS MEJORES JUGADAS",
+    icon: "🎬"
   }
 ];
 
@@ -2214,174 +2221,33 @@ export default function App() {
             zIndex: 11
           }}
         >
-          {menuItems.map(
-            (item, index) => (
-              <button
-                key={item.id}
-                className="competition-card"
-                onClick={() =>
-                  navigateTo(
-                    item.id
-                  )
-                }
-                style={{
-                  position: "relative",
-                  zIndex: 12,
-                  overflow: "hidden",
-                  border:
-                    "1px solid rgba(0, 217, 255, 0.82)",
-                  borderTop:
-                    "4px solid rgba(235, 250, 255, 0.95)",
-                  borderRadius: "14px",
-                  background:
-                    "linear-gradient(145deg, rgba(5, 28, 48, 0.94), rgba(2, 11, 22, 0.97))",
-                  boxShadow:
-                    "0 0 7px rgba(0, 217, 255, 0.48), 0 0 20px rgba(0, 145, 255, 0.20), inset 0 0 18px rgba(0, 217, 255, 0.08)",
-                  position: "relative"
-                }}
-              >
+          {menuItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`competition-card competition-card-${item.id}`}
+              onClick={() => navigateTo(item.id)}
+            >
+              <span className="competition-card-snow" aria-hidden="true" />
+              <span className="competition-card-ribbon" aria-hidden="true" />
+              <span className="competition-card-snowflake competition-card-snowflake-top" aria-hidden="true">❄</span>
+              <span className="competition-card-snowflake competition-card-snowflake-bottom" aria-hidden="true">❄</span>
 
-                {/* NIEVE SUPERIOR */}
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    top: "-2px",
-                    left: "8px",
-                    right: "8px",
-                    height: "9px",
-                    borderRadius:
-                      "0 0 10px 10px",
-                    background:
-                      "linear-gradient(180deg, #ffffff 0%, #dff7ff 58%, #a9dff0 100%)",
-                    boxShadow:
-                      "0 2px 7px rgba(255,255,255,0.55)",
-                    opacity: 0.95,
-                    zIndex: 1
-                  }}
-                />
+              <span className="competition-card-art" aria-hidden="true">
+                {item.icon}
+              </span>
 
-                {/* PEQUEÑA DECORACIÓN ROJA */}
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    top: "8px",
-                    right: "-20px",
-                    width: "70px",
-                    height: "10px",
-                    background:
-                      "linear-gradient(90deg, #7d0714, #ff3347, #7d0714)",
-                    transform:
-                      "rotate(35deg)",
-                    boxShadow:
-                      "0 0 7px rgba(255, 40, 65, 0.35)",
-                    opacity: 0.88,
-                    zIndex: 1
-                  }}
-                />
+              <span className="competition-card-title">
+                {item.title}
+              </span>
 
-                {/* COPOS DE NIEVE */}
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    top: "15px",
-                    left: "12px",
-                    color:
-                      "rgba(220, 248, 255, 0.72)",
-                    fontSize: "15px",
-                    lineHeight: 1,
-                    textShadow:
-                      "0 0 7px rgba(0,217,255,0.55)",
-                    zIndex: 1
-                  }}
-                >
-                  ❄
-                </span>
+              <span className="competition-card-subtitle">
+                {item.subtitle}
+              </span>
 
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    bottom: "9px",
-                    right: "12px",
-                    color:
-                      "rgba(220, 248, 255, 0.48)",
-                    fontSize: "11px",
-                    lineHeight: 1,
-                    zIndex: 1
-                  }}
-                >
-                  ❄
-                </span>
-
-                {/* ICONO */}
-                <span
-                  className="competition-card-icon"
-                  style={{
-                    position: "relative",
-                    zIndex: 3,
-                    filter:
-                      "drop-shadow(0 0 7px rgba(0, 217, 255, 0.65))"
-                  }}
-                >
-                  {item.icon}
-                </span>
-
-                {/* GORRITO NAVIDEÑO SOBRE EL ICONO */}
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    zIndex: 4,
-                    left:
-                      index % 2 === 0
-                        ? "calc(50% - 38px)"
-                        : "calc(50% - 35px)",
-                    top: "18px",
-                    fontSize: "25px",
-                    lineHeight: 1,
-                    transform:
-                      index % 2 === 0
-                        ? "rotate(-16deg)"
-                        : "rotate(14deg)",
-                    filter:
-                      "drop-shadow(0 2px 3px rgba(0,0,0,0.75))"
-                  }}
-                >
-                  🎅
-                </span>
-
-                <span
-                  className="competition-card-title"
-                  style={{
-                    position: "relative",
-                    zIndex: 3
-                  }}
-                >
-                  {item.title}
-                </span>
-
-                {/* BRILLO INFERIOR */}
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    left: "12%",
-                    right: "12%",
-                    bottom: "3px",
-                    height: "2px",
-                    background:
-                      "linear-gradient(90deg, transparent, rgba(0,217,255,0.85), transparent)",
-                    boxShadow:
-                      "0 0 8px rgba(0,217,255,0.8)",
-                    zIndex: 2
-                  }}
-                />
-              </button>
-            )
-          )}
+              <span className="competition-card-arrow" aria-hidden="true">»</span>
+            </button>
+          ))}
         </div>
 
         <div
