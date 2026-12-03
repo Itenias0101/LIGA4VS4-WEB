@@ -82,10 +82,11 @@ export default function useActividadPerfil({
   const [ownAvatarDragStart, setOwnAvatarDragStart] = useState(null);
   const [ownAvatarWasDragged, setOwnAvatarWasDragged] = useState(false);
   const [ownAvatarMessage, setOwnAvatarMessage] = useState("");
+  const [ownAvatarMessagesDisabled, setOwnAvatarMessagesDisabled] = useState(false);
 
   // Mensajes aleatorios del avatar flotante.
   useEffect(() => {
-    if (!showCompetitionMenu || !ownProfile?.uid) {
+    if (!showCompetitionMenu || !ownProfile?.uid || ownAvatarMessagesDisabled) {
       setOwnAvatarMessage("");
       return;
     }
@@ -125,7 +126,7 @@ export default function useActividadPerfil({
       window.clearInterval(messageInterval);
       setOwnAvatarMessage("");
     };
-  }, [showCompetitionMenu, ownProfile?.uid, ownProfile?.nick, user?.displayName, user?.email]);
+  }, [showCompetitionMenu, ownProfile?.uid, ownProfile?.nick, user?.displayName, user?.email, ownAvatarMessagesDisabled]);
 
   // Referencias para distinguir toque y arrastre.
   const ownAvatarDragMovedRef = useRef(false);
@@ -1980,7 +1981,7 @@ export default function useActividadPerfil({
           style={{
             position: "fixed",
             left: ownAvatarPosition?.left ?? Math.max(8, window.innerWidth - 80),
-            top: ownAvatarPosition?.top ?? Math.max(8, window.innerHeight - 260),
+            top: ownAvatarPosition?.top ?? Math.max(8, window.innerHeight - 105),
 
             width: "60px",
             height: "60px",
@@ -2104,62 +2105,50 @@ export default function useActividadPerfil({
                 />
               ))}
 
-              {/* Gorro navideño rojo con vuelta blanca y pompón */}
-              <span
-                aria-hidden="true"
+              <button
+                type="button"
+                aria-label="Desactivar mensajes del avatar"
+                title="Cerrar mensajes"
+                onPointerDown={(event) => {
+                  event.stopPropagation();
+                }}
+                onClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setOwnAvatarMessagesDisabled(true);
+                  setOwnAvatarMessage("");
+                }}
                 style={{
                   position: "absolute",
-                  right: "-3px",
-                  top: "-34px",
-                  width: "55px",
-                  height: "43px",
-                  transform: "rotate(17deg)",
-                  zIndex: 4,
-                  filter: "drop-shadow(0 3px 4px rgba(0,0,0,.55))"
+                  left: "9px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  width: "25px",
+                  height: "25px",
+                  padding: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  border: "1.5px solid #00DFFF",
+                  borderRadius: "50%",
+                  background: "linear-gradient(145deg, rgba(5,42,62,.98), rgba(0,12,24,.98))",
+                  color: "#20E8FF",
+                  fontSize: "17px",
+                  fontWeight: 900,
+                  lineHeight: 1,
+                  boxShadow: "0 0 8px rgba(0,217,255,.7), inset 0 0 7px rgba(0,217,255,.18)",
+                  cursor: "pointer",
+                  pointerEvents: "auto",
+                  zIndex: 5
                 }}
               >
-                <span
-                  style={{
-                    position: "absolute",
-                    right: "7px",
-                    top: "0",
-                    width: "43px",
-                    height: "34px",
-                    background: "linear-gradient(145deg, #FF5360 0%, #E50925 58%, #9F0619 100%)",
-                    clipPath: "polygon(0 100%, 15% 43%, 44% 10%, 78% 0, 100% 10%, 75% 100%)",
-                    borderRadius: "70% 45% 8% 8%"
-                  }}
-                />
-                <span
-                  style={{
-                    position: "absolute",
-                    right: "2px",
-                    top: "26px",
-                    width: "48px",
-                    height: "11px",
-                    borderRadius: "50%",
-                    background: "linear-gradient(180deg, #FFFFFF, #DDF8FF)",
-                    boxShadow: "0 0 8px rgba(255,255,255,.8)"
-                  }}
-                />
-                <span
-                  style={{
-                    position: "absolute",
-                    right: "-1px",
-                    top: "31px",
-                    width: "13px",
-                    height: "13px",
-                    borderRadius: "50%",
-                    background: "radial-gradient(circle at 35% 30%, #FFFFFF, #DDF7FF 70%)",
-                    boxShadow: "0 0 8px rgba(255,255,255,.8)"
-                  }}
-                />
-              </span>
+                ×
+              </button>
 
               <span
                 style={{
                   display: "block",
-                  padding: "0 9px",
+                  padding: "0 9px 0 27px",
                   color: "#19E9FF",
                   fontSize: "14px",
                   fontStyle: "italic",
