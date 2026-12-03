@@ -1367,49 +1367,18 @@ export default function App() {
     });
 
   const {
-    ownProfile,
-    ownProfileLoading,
-    ownProfileOpen,
-    ownProfileError,
-    ownProfileMessage,
-    ownBiographyDraft,
-    ownBiographyEditing,
-    ownProfileSaving,
-    ownPhotoUploading,
-    ownGradientSaving,
-    ownAvatarPosition,
-    ownAvatarDragStart,
-    ownAvatarWasDragged,
-    selectedPlayer,
-    selectedPlayerPhoto,
-    playerPhotoLoading,
-    playerPhotoStatus,
-    selectedPlayerProfile,
-    biographyLikes,
-    biographyLiked,
-    biographyLikeBusy,
-    expandedProfilePhoto,
-    playerView,
-    playerStats,
-    statsLoading,
-    statsError,
-    playerPosts,
-    postsLoading,
-    postsError,
     resetOwnProfile,
     closePlayerMenu,
     openPlayerMenu,
-    openPlayerStats,
-    openPlayerPosts,
     closePlayerView,
-    toggleBiographyLike,
     renderExpandedProfilePhoto,
     renderOwnProfile,
     renderOwnFloatingAvatar,
     renderPlayerMenu,
     renderPlayerProfile,
     renderPlayerStats,
-    renderPlayerPosts
+    renderPlayerPosts,
+    playerView
   } = perfil;
 
   // =========================================
@@ -1868,49 +1837,95 @@ export default function App() {
       <section
         className="competition-menu"
         style={{
-          position: "relative"
+          position: "relative",
+
+          /*
+           * IMPORTANTE:
+           * Permitimos que Santa sobresalga
+           * fuera de la zona superior.
+           */
+          overflow: "visible"
         }}
       >
         <div
           className="menu-top"
           style={{
             position: "relative",
+
+            /*
+             * Un poco más de espacio vertical
+             * solamente para alojar la parte
+             * superior de Santa.
+             */
             minHeight: "125px",
             height: "125px",
+
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+
             width: "100%",
+
+            /*
+             * NO recortar Santa.
+             */
             overflow: "visible",
+
             zIndex: 1
           }}
         >
-          {/* =====================================
-              SANTA PRINCIPAL
-              Archivo: public/santa.png
 
-              SANTA GRANDE + HALO AZUL NEÓN.
-              QUEDA DETRÁS DE LAS TARJETAS.
+          {/* =====================================
+              SANTA NAVIDEÑO
+
+              ARCHIVO:
+              public/santa.png
+
+              QUEDA DETRÁS DE LOS ICONOS.
+
+              GRANDE PERO SIN EMPUJAR LAS TARJETAS.
           ====================================== */}
 
           <div
             className="menu-sponsor"
             style={{
               position: "absolute",
+
               left: "50%",
-              top: "-5px",
+
+              /*
+               * Lo subimos.
+               */
+              top: "-65px",
+
               transform: "translateX(-50%)",
+
               width: "100%",
-              height: "300px",
+
+              /*
+               * Altura suficiente para que
+               * el personaje sobresalga.
+               */
+              height: "330px",
+
               display: "flex",
               alignItems: "flex-start",
               justifyContent: "center",
-              overflow: "visible",
-              pointerEvents: "none",
-              zIndex: 45,
 
+              overflow: "visible",
+
+              pointerEvents: "none",
+
+              /*
+               * Santa debajo de las tarjetas.
+               */
+              zIndex: 2,
+
+              /*
+               * Halo azul neón.
+               */
               background:
-                "radial-gradient(ellipse at center 42%, rgba(0, 217, 255, 0.32) 0%, rgba(0, 150, 255, 0.20) 22%, rgba(0, 90, 180, 0.10) 42%, transparent 70%)",
+                "radial-gradient(ellipse at center 42%, rgba(0, 217, 255, 0.34) 0%, rgba(0, 150, 255, 0.22) 20%, rgba(0, 90, 180, 0.11) 42%, transparent 70%)",
 
               filter:
                 "drop-shadow(0 0 22px rgba(0, 217, 255, 0.28))"
@@ -1919,26 +1934,55 @@ export default function App() {
             <img
               src="/santa.png"
               alt="Santa Claus LIGA4VS4"
+              draggable="false"
               style={{
+                position: "relative",
+
+                /*
+                 * Santa grande.
+                 */
                 width: "auto",
-                height: "295px",
+                height: "310px",
+
                 maxWidth: "none",
+                maxHeight: "none",
+
                 objectFit: "contain",
                 objectPosition: "center top",
+
                 display: "block",
 
+                /*
+                 * Lo subimos un poco más.
+                 */
                 transform:
-                  "translateY(-20px)",
+                  "translateY(-12px)",
 
+                /*
+                 * Brillo azul.
+                 */
                 filter:
-                  "drop-shadow(0 0 10px rgba(0, 217, 255, 0.55)) drop-shadow(0 0 28px rgba(0, 150, 255, 0.30))"
+                  "drop-shadow(0 0 10px rgba(0, 217, 255, 0.60)) drop-shadow(0 0 28px rgba(0, 150, 255, 0.35))",
+
+                /*
+                 * Santa detrás de las tarjetas.
+                 */
+                zIndex: 1
+              }}
+              onError={(event) => {
+                console.error(
+                  "[LIGA4VS4] No se pudo cargar /santa.png. Revisa que el archivo esté exactamente en public/santa.png"
+                );
+
+                event.currentTarget.style.opacity =
+                  "0";
               }}
             />
           </div>
 
           {/* =====================================
               CAMPANA DE NOTIFICACIONES
-              QUEDA POR ENCIMA DE SANTA
+              POR ENCIMA DE SANTA
           ====================================== */}
 
           <button
@@ -1955,7 +1999,12 @@ export default function App() {
               right: "4px",
               top: "50%",
               transform: "translateY(-50%)",
-              zIndex: 8,
+
+              /*
+               * Campana por encima de Santa.
+               */
+              zIndex: 20,
+
               margin: 0
             }}
           >
@@ -1980,7 +2029,11 @@ export default function App() {
           className="menu-section-heading"
           style={{
             position: "relative",
-            zIndex: 5
+
+            /*
+             * Encima de Santa.
+             */
+            zIndex: 10
           }}
         >
           CENTRO DE COMPETICIÓN
@@ -1990,7 +2043,12 @@ export default function App() {
           className="competition-grid"
           style={{
             position: "relative",
-            zIndex: 6
+
+            /*
+             * Las tarjetas quedan
+             * delante de Santa.
+             */
+            zIndex: 11
           }}
         >
           {menuItems.map(
@@ -2005,7 +2063,12 @@ export default function App() {
                 }
                 style={{
                   position: "relative",
-                  zIndex: 7
+
+                  /*
+                   * Tarjetas por encima
+                   * del personaje.
+                   */
+                  zIndex: 12
                 }}
               >
                 <span className="competition-card-number">
@@ -2028,7 +2091,7 @@ export default function App() {
           className="championship-status"
           style={{
             position: "relative",
-            zIndex: 7
+            zIndex: 12
           }}
         >
           <span className="championship-status-dot" />
@@ -2042,7 +2105,7 @@ export default function App() {
           className="menu-footer"
           style={{
             position: "relative",
-            zIndex: 7
+            zIndex: 12
           }}
         >
           LIGA 4VS4 - 2026
@@ -2056,7 +2119,7 @@ export default function App() {
           }
           style={{
             position: "relative",
-            zIndex: 7
+            zIndex: 12
           }}
         >
           VOLVER A LA PANTALLA
@@ -2259,19 +2322,6 @@ export default function App() {
         </div>
       ) : (
         <>
-          {/* =====================================
-              ÚNICO BOTÓN DE SESIÓN
-              
-              SIN BARRA DE LOGO.
-              SIN L4.
-              SIN LIGA4VS4.
-              SIN "COMPETICIÓN OFICIAL".
-              
-              CAMBIA AUTOMÁTICAMENTE:
-              SIN USUARIO -> INICIAR SESIÓN
-              CON USUARIO -> CERRAR SESIÓN
-          ====================================== */}
-
           <div
             className="auth-only-bar"
             style={{
