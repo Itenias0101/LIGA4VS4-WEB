@@ -1,4 +1,4 @@
-pimport React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./WelcomeScreen.css";
 import { signOut } from "firebase/auth";
 
@@ -1907,7 +1907,7 @@ export default function App() {
               justifyContent: "center",
               overflow: "visible",
               pointerEvents: "none",
-              zIndex: 2,
+              zIndex: 1,
 
               background:
                 "radial-gradient(ellipse at center 42%, rgba(0, 217, 255, 0.32) 0%, rgba(0, 150, 255, 0.20) 22%, rgba(0, 90, 180, 0.10) 42%, transparent 70%)",
@@ -1928,7 +1928,7 @@ export default function App() {
                 display: "block",
 
                 transform:
-                  "translateY(-45px)",
+                  "translateY(-20px)",
 
                 filter:
                   "drop-shadow(0 0 10px rgba(0, 217, 255, 0.55)) drop-shadow(0 0 28px rgba(0, 150, 255, 0.30))"
