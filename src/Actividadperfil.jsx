@@ -81,6 +81,44 @@ export default function useActividadPerfil({
   const [ownAvatarPosition, setOwnAvatarPosition] = useState(null);
   const [ownAvatarDragStart, setOwnAvatarDragStart] = useState(null);
   const [ownAvatarWasDragged, setOwnAvatarWasDragged] = useState(false);
+  const [ownAvatarMessage, setOwnAvatarMessage] = useState("");
+
+  // Mensajes aleatorios del avatar flotante.
+  useEffect(() => {
+    if (!showCompetitionMenu || !ownProfile?.uid) {
+      setOwnAvatarMessage("");
+      return;
+    }
+
+    const messages = [
+      "psss hey! ¿Puedes verme?",
+      "Sabes que puedes modificarme",
+      "Tócame 🥵",
+      "¿Tú de nuevo, manco? 🙈"
+    ];
+
+    let previousIndex = -1;
+
+    const showRandomMessage = () => {
+      let nextIndex = Math.floor(Math.random() * messages.length);
+
+      // Evita repetir el mismo mensaje dos veces seguidas.
+      if (messages.length > 1 && nextIndex === previousIndex) {
+        nextIndex = (nextIndex + 1 + Math.floor(Math.random() * (messages.length - 1))) % messages.length;
+      }
+
+      previousIndex = nextIndex;
+      setOwnAvatarMessage(messages[nextIndex]);
+    };
+
+    showRandomMessage();
+    const messageInterval = window.setInterval(showRandomMessage, 10000);
+
+    return () => {
+      window.clearInterval(messageInterval);
+      setOwnAvatarMessage("");
+    };
+  }, [showCompetitionMenu, ownProfile?.uid]);
 
   // Referencias para distinguir toque y arrastre.
   const ownAvatarDragMovedRef = useRef(false);
@@ -1961,6 +1999,128 @@ export default function useActividadPerfil({
             animation: "ownProfileAvatarIn .25s ease-out"
           }}
         >
+          {ownAvatarMessage && (
+            <div
+              aria-live="polite"
+              style={{
+                position: "absolute",
+                left: "50%",
+                bottom: "72px",
+                transform: "translateX(-50%)",
+                width: "max-content",
+                maxWidth: "min(250px, 76vw)",
+                minWidth: "190px",
+                boxSizing: "border-box",
+                padding: "17px 19px 15px",
+                border: "2px solid #00DFFF",
+                borderRadius: "17px 17px 17px 7px",
+                background:
+                  "linear-gradient(145deg, rgba(3,28,47,.99), rgba(0,9,19,.99))",
+                color: "#F4FCFF",
+                fontSize: "14px",
+                fontWeight: 900,
+                lineHeight: 1.3,
+                letterSpacing: ".15px",
+                textAlign: "center",
+                whiteSpace: "normal",
+                boxShadow:
+                  "0 0 10px rgba(0,217,255,.95), 0 0 28px rgba(0,160,255,.42), inset 0 0 18px rgba(0,217,255,.12)",
+                pointerEvents: "none",
+                animation: "ownAvatarMessageIn .28s ease-out",
+                zIndex: 2
+              }}
+            >
+              <span
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  left: "9px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  color: "#00E9FF",
+                  fontSize: "19px",
+                  textShadow: "0 0 9px #00DFFF"
+                }}
+              >
+                ❄
+              </span>
+
+              <span
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  right: "10px",
+                  bottom: "9px",
+                  color: "#7CEFFF",
+                  fontSize: "13px",
+                  textShadow: "0 0 8px #00DFFF"
+                }}
+              >
+                ❄
+              </span>
+
+              <span
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  left: "12px",
+                  right: "12px",
+                  top: "-7px",
+                  height: "11px",
+                  borderRadius: "12px 12px 7px 7px",
+                  background:
+                    "linear-gradient(180deg, #FFFFFF 0%, #E9FBFF 52%, #9DEBFF 100%)",
+                  boxShadow: "0 0 10px rgba(220,250,255,.9)"
+                }}
+              />
+
+              <span
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  right: "-5px",
+                  top: "-25px",
+                  fontSize: "31px",
+                  lineHeight: 1,
+                  transform: "rotate(18deg)",
+                  filter: "drop-shadow(0 2px 4px rgba(0,0,0,.55))"
+                }}
+              >
+                🎅
+              </span>
+
+              <span
+                style={{
+                  display: "block",
+                  padding: "0 5px",
+                  color: "#19E9FF",
+                  fontSize: "14px",
+                  fontStyle: "italic",
+                  fontWeight: 1000,
+                  textShadow: "0 0 10px rgba(0,217,255,.75)"
+                }}
+              >
+                {ownAvatarMessage}
+              </span>
+
+              <span
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  left: "50%",
+                  bottom: "-8px",
+                  width: "14px",
+                  height: "14px",
+                  transform: "translateX(-50%) rotate(45deg)",
+                  borderRight: "2px solid #00DFFF",
+                  borderBottom: "2px solid #00DFFF",
+                  background: "#010C17",
+                  boxShadow: "4px 4px 8px rgba(0,217,255,.2)"
+                }}
+              />
+            </div>
+          )}
+
           {frameId !== "ninguno" ? (
             <MarcoAvatar
               frameId={frameId}
@@ -2080,6 +2240,17 @@ export default function useActividadPerfil({
             box-shadow: none !important;
 
             background: transparent !important;
+          }
+
+          @keyframes ownAvatarMessageIn {
+            from {
+              opacity: 0;
+              transform: translate(-50%, 6px) scale(.94);
+            }
+            to {
+              opacity: 1;
+              transform: translate(-50%, 0) scale(1);
+            }
           }
 
           @keyframes ownProfileAvatarIn {
