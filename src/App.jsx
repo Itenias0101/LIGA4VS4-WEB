@@ -2259,81 +2259,55 @@ export default function App() {
         </div>
       ) : (
         <>
-          {!showCompetitionMenu && (
-            <header className="welcome-header">
-              <div className="brand">
-                <span className="brand-icon">
-                  L4
-                </span>
+          {/* =====================================
+              ÚNICO BOTÓN DE SESIÓN
+              
+              SIN BARRA DE LOGO.
+              SIN L4.
+              SIN LIGA4VS4.
+              SIN "COMPETICIÓN OFICIAL".
+              
+              CAMBIA AUTOMÁTICAMENTE:
+              SIN USUARIO -> INICIAR SESIÓN
+              CON USUARIO -> CERRAR SESIÓN
+          ====================================== */}
 
-                <div>
-                  <h1>
-                    LIGA4VS4
-                  </h1>
-
-                  <p>
-                    COMPETICIÓN
-                    OFICIAL
-                  </p>
-                </div>
-              </div>
-
-              <div className="header-actions">
-                {user ? (
-                  <button
-                    className="login-button"
-                    onClick={
-                      handleLogout
-                    }
-                  >
-                    CERRAR SESIÓN
-                  </button>
-                ) : (
-                  <button
-                    className="login-button"
-                    onClick={() =>
-                      openMode(
-                        "login"
-                      )
-                    }
-                  >
-                    INICIAR SESIÓN
-                  </button>
-                )}
-              </div>
-            </header>
-          )}
-
-          {showCompetitionMenu &&
-            user && (
-              <header className="logged-header">
-                <div className="brand">
-                  <span className="brand-icon">
-                    L4
-                  </span>
-
-                  <div>
-                    <h1>
-                      LIGA4VS4
-                    </h1>
-
-                    <p>
-                      COMPETICIÓN
-                      OFICIAL
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  className="login-button"
-                  onClick={
-                    handleLogout
-                  }
-                >
-                  CERRAR SESIÓN
-                </button>
-              </header>
+          <div
+            className="auth-only-bar"
+            style={{
+              position: "relative",
+              width: "100%",
+              minHeight: "70px",
+              display: "flex",
+              justifyContent: "flex-end",
+              alignItems: "center",
+              padding: "12px 18px",
+              boxSizing: "border-box",
+              zIndex: 20
+            }}
+          >
+            {user ? (
+              <button
+                className="login-button"
+                onClick={
+                  handleLogout
+                }
+              >
+                CERRAR SESIÓN
+              </button>
+            ) : (
+              <button
+                className="login-button"
+                onClick={() =>
+                  openMode(
+                    "login"
+                  )
+                }
+              >
+                INICIAR SESIÓN
+              </button>
             )}
+          </div>
 
           {!showCompetitionMenu ? (
             <>
