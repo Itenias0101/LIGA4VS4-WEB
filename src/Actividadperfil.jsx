@@ -1981,7 +1981,7 @@ export default function useActividadPerfil({
           style={{
             position: "fixed",
             left: ownAvatarPosition?.left ?? Math.max(8, window.innerWidth - 80),
-            top: ownAvatarPosition?.top ?? Math.max(8, window.innerHeight - 125),
+            top: ownAvatarPosition?.top ?? Math.max(8, window.innerHeight - 95),
 
             width: "60px",
             height: "60px",
@@ -2067,44 +2067,6 @@ export default function useActividadPerfil({
                 ❄
               </span>
 
-              {/* Nieve acumulada en el borde superior del globo */}
-              <span
-                aria-hidden="true"
-                style={{
-                  position: "absolute",
-                  left: "12px",
-                  right: "12px",
-                  top: "-8px",
-                  height: "13px",
-                  borderRadius: "13px 13px 8px 8px",
-                  background:
-                    "linear-gradient(180deg, #FFFFFF 0%, #F3FDFF 52%, #A9EFFF 100%)",
-                  boxShadow: "0 0 12px rgba(220,250,255,.95)",
-                  zIndex: 3
-                }}
-              />
-              {[
-                { left: "18%", height: "12px", width: "8px" },
-                { left: "31%", height: "8px", width: "6px" },
-                { left: "57%", height: "10px", width: "7px" }
-              ].map((drip, index) => (
-                <span
-                  key={`snow-drip-${index}`}
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    top: "1px",
-                    left: drip.left,
-                    width: drip.width,
-                    height: drip.height,
-                    borderRadius: "0 0 7px 7px",
-                    background: "linear-gradient(180deg, #F8FFFF, #B8F0FF)",
-                    boxShadow: "0 2px 5px rgba(210,250,255,.45)",
-                    zIndex: 3
-                  }}
-                />
-              ))}
-
               <button
                 type="button"
                 aria-label="Desactivar mensajes del avatar"
@@ -2120,7 +2082,7 @@ export default function useActividadPerfil({
                 }}
                 style={{
                   position: "absolute",
-                  left: "9px",
+                  left: "-34px",
                   top: "50%",
                   transform: "translateY(-50%)",
                   width: "25px",
@@ -2148,7 +2110,7 @@ export default function useActividadPerfil({
               <span
                 style={{
                   display: "block",
-                  padding: "0 9px 0 27px",
+                  padding: "0 9px",
                   color: "#19E9FF",
                   fontSize: "14px",
                   fontStyle: "italic",
