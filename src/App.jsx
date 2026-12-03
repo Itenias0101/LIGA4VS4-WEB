@@ -2665,7 +2665,7 @@ export default function App() {
                         type="button"
                         onClick={() => openPlayerMenu(player.nick)}
                         aria-label={`Ver perfil de ${player.nick}`}
-                        style={{ width: "27px", height: "27px", flex: "0 0 27px", padding: 0, marginLeft: "-4px", border: "1px solid rgba(0,217,255,0.65)", borderRadius: "50%", overflow: "hidden", background: "rgba(0,0,0,0.25)", cursor: "pointer" }}
+                        style={{ width: "27px", height: "27px", flex: "0 0 27px", padding: 0, marginLeft: "5px", border: "1px solid rgba(0,217,255,0.65)", borderRadius: "50%", overflow: "hidden", background: "rgba(0,0,0,0.25)", cursor: "pointer" }}
                       >
                         <MarcoAvatar frameId={player.marcoPerfil || "ninguno"} photoUrl={player.fotoPerfil || ""} playerName={player.nick} size={25} />
                       </button>
