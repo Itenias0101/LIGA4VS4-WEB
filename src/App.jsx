@@ -2248,7 +2248,141 @@ export default function App() {
               <span className="competition-card-arrow" aria-hidden="true">»</span>
             </button>
           ))}
+
+          {/* Personaje navideño: animación exclusiva del menú INICIO */}
+          <div className="liga-mascot-stage" aria-hidden="true">
+            <img
+              className="liga-mascot-sprite liga-mascot-fall"
+              src="/lig4vs4_personaje_1_transparente.webp"
+              alt=""
+              draggable="false"
+            />
+            <img
+              className="liga-mascot-sprite liga-mascot-impact"
+              src="/lig4vs4_personaje_2_transparente.webp"
+              alt=""
+              draggable="false"
+            />
+            <div className="liga-mascot-walker">
+              <img
+                className="liga-mascot-sprite liga-mascot-stand"
+                src="/lig4vs4_personaje_3_transparente.webp"
+                alt=""
+                draggable="false"
+              />
+            </div>
+          </div>
         </div>
+
+        <style>{`
+          /* Estos estilos solo afectan al personaje dentro de .competition-grid */
+          .competition-grid {
+            isolation: isolate;
+          }
+
+          .liga-mascot-stage {
+            position: absolute;
+            left: 5%;
+            bottom: 0;
+            width: clamp(54px, 11vw, 76px);
+            height: clamp(54px, 11vw, 76px);
+            z-index: 30;
+            pointer-events: none;
+            overflow: visible;
+          }
+
+          .liga-mascot-sprite {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center bottom;
+            user-select: none;
+            -webkit-user-drag: none;
+          }
+
+          .liga-mascot-fall {
+            opacity: 0;
+            animation: ligaMascotFall 1.55s cubic-bezier(.18,.72,.24,1) .25s both,
+                       ligaMascotFallHide .12s ease 1.72s forwards;
+          }
+
+          .liga-mascot-impact {
+            opacity: 0;
+            animation: ligaMascotImpact .78s ease 1.68s both;
+          }
+
+          .liga-mascot-walker {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            animation: ligaMascotWalkAcross 3.8s linear 3.05s forwards;
+          }
+
+          .liga-mascot-stand {
+            opacity: 1;
+            animation: ligaMascotClean .72s ease 2.42s both,
+                       ligaMascotWalkBob .34s ease-in-out 3.2s infinite;
+          }
+
+          @keyframes ligaMascotFall {
+            0% {
+              opacity: 1;
+              transform: translateY(-78vh) rotate(-12deg) scale(.92);
+            }
+            72% {
+              transform: translateY(8px) rotate(5deg) scale(1.04);
+            }
+            86% {
+              transform: translateY(-5px) rotate(-3deg) scale(.98);
+            }
+            100% {
+              opacity: 1;
+              transform: translateY(0) rotate(0) scale(1);
+            }
+          }
+
+          @keyframes ligaMascotFallHide {
+            to { opacity: 0; }
+          }
+
+          @keyframes ligaMascotImpact {
+            0%, 100% { opacity: 0; }
+            8%, 78% { opacity: 1; }
+          }
+
+          @keyframes ligaMascotClean {
+            0% { opacity: 0; transform: rotate(0) translateY(0); }
+            12% { opacity: 1; transform: rotate(-9deg) translateY(-2px); }
+            30% { transform: rotate(8deg) translateY(0); }
+            48% { transform: rotate(-6deg) translateY(-1px); }
+            68% { transform: rotate(5deg) translateY(0); }
+            100% { opacity: 1; transform: rotate(0) translateY(0); }
+          }
+
+          @keyframes ligaMascotWalkAcross {
+            0% { opacity: 1; transform: translateX(0); }
+            94% { opacity: 1; }
+            100% { opacity: 0; transform: translateX(calc(100vw + 90px)); }
+          }
+
+          @keyframes ligaMascotWalkBob {
+            0%, 100% { margin-bottom: 0; }
+            50% { margin-bottom: 3px; }
+          }
+
+          @media (prefers-reduced-motion: reduce) {
+            .liga-mascot-stage,
+            .liga-mascot-sprite,
+            .liga-mascot-walker {
+              animation: none !important;
+              opacity: 0 !important;
+            }
+          }
+        `}</style>
 
         <button
           type="button"
