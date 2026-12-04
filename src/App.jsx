@@ -2856,7 +2856,7 @@ export default function App() {
             <style>{`
               .liga-mascot-stage {
                 position: fixed !important;
-                inset: auto auto 42px 5% !important;
+                inset: auto auto 20px 5% !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 border: 0 !important;
