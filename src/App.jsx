@@ -2249,18 +2249,29 @@ export default function App() {
             </button>
           ))}
 
+          {/* Precarga de las imágenes para que los cambios de pose sean fluidos */}
+          <link rel="preload" as="image" href="/Personaje%20cayendo.webp" fetchPriority="high" />
+          <link rel="preload" as="image" href="/Personaje%20golpeando%20el%20suelo.webp" fetchPriority="high" />
+          <link rel="preload" as="image" href="/Personaje%20de%20pie.webp" fetchPriority="high" />
+
           {/* Personaje navideño: animación exclusiva del menú INICIO */}
           <div className="liga-mascot-stage" aria-hidden="true">
             <img
               className="liga-mascot-sprite liga-mascot-fall"
               src="/Personaje%20cayendo.webp"
               alt=""
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
               draggable="false"
             />
             <img
               className="liga-mascot-sprite liga-mascot-impact"
               src="/Personaje%20golpeando%20el%20suelo.webp"
               alt=""
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
               draggable="false"
             />
             <div className="liga-mascot-walker">
@@ -2268,6 +2279,9 @@ export default function App() {
                 className="liga-mascot-sprite liga-mascot-stand"
                 src="/Personaje%20de%20pie.webp"
                 alt=""
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
                 draggable="false"
               />
             </div>
@@ -2281,12 +2295,12 @@ export default function App() {
           }
 
           .liga-mascot-stage {
-            position: absolute;
+            position: fixed;
             left: 5%;
-            bottom: 0;
-            width: clamp(54px, 11vw, 76px);
-            height: clamp(54px, 11vw, 76px);
-            z-index: 30;
+            bottom: 42px;
+            width: clamp(54px, 11vw, 68px);
+            height: clamp(54px, 11vw, 68px);
+            z-index: 10020;
             pointer-events: none;
             overflow: visible;
           }
@@ -2307,31 +2321,35 @@ export default function App() {
           .liga-mascot-fall {
             opacity: 0;
             animation: ligaMascotFall 1.55s cubic-bezier(.18,.72,.24,1) .25s both,
-                       ligaMascotFallHide .12s ease 1.72s forwards;
+                       ligaMascotFallHide .16s ease 1.68s forwards;
+            will-change: transform, opacity;
           }
 
           .liga-mascot-impact {
             opacity: 0;
-            animation: ligaMascotImpact .78s ease 1.68s both;
+            animation: ligaMascotImpact .82s ease 1.62s both;
+            will-change: opacity, transform;
           }
 
           .liga-mascot-walker {
             position: absolute;
             inset: 0;
             opacity: 0;
-            animation: ligaMascotWalkAcross 3.8s linear 3.05s forwards;
+            animation: ligaMascotWalkAcross 3.8s linear 2.34s forwards;
+            will-change: transform, opacity;
           }
 
           .liga-mascot-stand {
-            opacity: 1;
-            animation: ligaMascotClean .72s ease 2.42s both,
-                       ligaMascotWalkBob .34s ease-in-out 3.2s infinite;
+            opacity: 0;
+            animation: ligaMascotClean .66s ease 2.34s both,
+                       ligaMascotWalkBob .34s ease-in-out 2.95s infinite;
+            will-change: transform, opacity;
           }
 
           @keyframes ligaMascotFall {
             0% {
               opacity: 1;
-              transform: translateY(-78vh) rotate(-12deg) scale(.92);
+              transform: translateY(-96vh) rotate(-12deg) scale(.92);
             }
             72% {
               transform: translateY(8px) rotate(5deg) scale(1.04);
@@ -2350,17 +2368,20 @@ export default function App() {
           }
 
           @keyframes ligaMascotImpact {
-            0%, 100% { opacity: 0; }
-            8%, 78% { opacity: 1; }
+            0% { opacity: 0; transform: translateY(-2px) scale(1.02); }
+            7% { opacity: 1; transform: translateY(0) scale(1); }
+            66% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(1px) scale(.99); }
           }
 
           @keyframes ligaMascotClean {
-            0% { opacity: 0; transform: rotate(0) translateY(0); }
-            12% { opacity: 1; transform: rotate(-9deg) translateY(-2px); }
-            30% { transform: rotate(8deg) translateY(0); }
-            48% { transform: rotate(-6deg) translateY(-1px); }
-            68% { transform: rotate(5deg) translateY(0); }
-            100% { opacity: 1; transform: rotate(0) translateY(0); }
+            0% { opacity: 0; transform: translateY(2px) rotate(0) scale(.98); }
+            7% { opacity: 1; transform: translateY(0) rotate(-5deg) scale(1); }
+            23% { transform: translateY(-2px) rotate(7deg); }
+            40% { transform: translateY(0) rotate(-6deg); }
+            57% { transform: translateY(-1px) rotate(5deg); }
+            76% { transform: translateY(0) rotate(-2deg); }
+            100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
           }
 
           @keyframes ligaMascotWalkAcross {
