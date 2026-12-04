@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import "./WelcomeScreen.css";
 import "./CompetitionCards.css";
 import { signOut } from "firebase/auth";
@@ -2254,156 +2255,6 @@ export default function App() {
           <link rel="preload" as="image" href="/Personaje%20golpeando%20el%20suelo.webp" fetchPriority="high" />
           <link rel="preload" as="image" href="/Personaje%20de%20pie.webp" fetchPriority="high" />
 
-          {/* Personaje navideño: animación exclusiva del menú INICIO */}
-          <div className="liga-mascot-stage" aria-hidden="true">
-            <img
-              className="liga-mascot-sprite liga-mascot-fall"
-              src="/Personaje%20cayendo.webp"
-              alt=""
-              loading="eager"
-              decoding="async"
-              fetchPriority="high"
-              draggable="false"
-            />
-            <img
-              className="liga-mascot-sprite liga-mascot-impact"
-              src="/Personaje%20golpeando%20el%20suelo.webp"
-              alt=""
-              loading="eager"
-              decoding="async"
-              fetchPriority="high"
-              draggable="false"
-            />
-            <div className="liga-mascot-walker">
-              <img
-                className="liga-mascot-sprite liga-mascot-stand"
-                src="/Personaje%20de%20pie.webp"
-                alt=""
-                loading="eager"
-                decoding="async"
-                fetchPriority="high"
-                draggable="false"
-              />
-            </div>
-          </div>
-        </div>
-
-        <style>{`
-          /* Estos estilos solo afectan al personaje dentro de .competition-grid */
-          .competition-grid {
-            isolation: isolate;
-          }
-
-          .liga-mascot-stage {
-            position: fixed;
-            left: 5%;
-            bottom: 42px;
-            width: clamp(54px, 11vw, 68px);
-            height: clamp(54px, 11vw, 68px);
-            z-index: 99999 !important;
-            pointer-events: none;
-            overflow: visible;
-          }
-
-          .liga-mascot-sprite {
-            position: absolute;
-            left: 0;
-            bottom: 0;
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            object-position: center bottom;
-            user-select: none;
-            -webkit-user-drag: none;
-          }
-
-          .liga-mascot-fall {
-            opacity: 0;
-            animation: ligaMascotFall 1.55s cubic-bezier(.18,.72,.24,1) .25s both,
-                       ligaMascotFallHide .16s ease 1.68s forwards;
-            will-change: transform, opacity;
-          }
-
-          .liga-mascot-impact {
-            opacity: 0;
-            animation: ligaMascotImpact .82s ease 1.62s both;
-            will-change: opacity, transform;
-          }
-
-          .liga-mascot-walker {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            animation: ligaMascotWalkAcross 3.8s linear 2.34s forwards;
-            will-change: transform, opacity;
-          }
-
-          .liga-mascot-stand {
-            opacity: 0;
-            animation: ligaMascotClean .66s ease 2.34s both,
-                       ligaMascotWalkBob .34s ease-in-out 2.95s infinite;
-            will-change: transform, opacity;
-          }
-
-          @keyframes ligaMascotFall {
-            0% {
-              opacity: 1;
-              transform: translateY(-96vh) rotate(-12deg) scale(.92);
-            }
-            72% {
-              transform: translateY(8px) rotate(5deg) scale(1.04);
-            }
-            86% {
-              transform: translateY(-5px) rotate(-3deg) scale(.98);
-            }
-            100% {
-              opacity: 1;
-              transform: translateY(0) rotate(0) scale(1);
-            }
-          }
-
-          @keyframes ligaMascotFallHide {
-            to { opacity: 0; }
-          }
-
-          @keyframes ligaMascotImpact {
-            0% { opacity: 0; transform: translateY(-2px) scale(1.02); }
-            7% { opacity: 1; transform: translateY(0) scale(1); }
-            66% { opacity: 1; transform: translateY(0) scale(1); }
-            100% { opacity: 0; transform: translateY(1px) scale(.99); }
-          }
-
-          @keyframes ligaMascotClean {
-            0% { opacity: 0; transform: translateY(2px) rotate(0) scale(.98); }
-            7% { opacity: 1; transform: translateY(0) rotate(-5deg) scale(1); }
-            23% { transform: translateY(-2px) rotate(7deg); }
-            40% { transform: translateY(0) rotate(-6deg); }
-            57% { transform: translateY(-1px) rotate(5deg); }
-            76% { transform: translateY(0) rotate(-2deg); }
-            100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
-          }
-
-          @keyframes ligaMascotWalkAcross {
-            0% { opacity: 1; transform: translateX(0); }
-            94% { opacity: 1; }
-            100% { opacity: 0; transform: translateX(calc(100vw + 90px)); }
-          }
-
-          @keyframes ligaMascotWalkBob {
-            0%, 100% { margin-bottom: 0; }
-            50% { margin-bottom: 3px; }
-          }
-
-          @media (prefers-reduced-motion: reduce) {
-            .liga-mascot-stage,
-            .liga-mascot-sprite,
-            .liga-mascot-walker {
-              animation: none !important;
-              opacity: 0 !important;
-            }
-          }
-        `}</style>
 
         <button
           type="button"
@@ -2926,6 +2777,165 @@ export default function App() {
       {renderExpandedProfilePhoto()}
       {showCompetitionMenu && activeSection === "inicio" && !playerView && renderOwnFloatingAvatar()}
       {renderOwnProfile()}
+
+      {/* MASCOTA LIGA4VS4: PORTAL DIRECTO AL BODY PARA QUEDAR SOBRE TODA LA APP */}
+      {showCompetitionMenu &&
+        activeSection === "inicio" &&
+        !playerView &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <>
+            <div className="liga-mascot-stage" aria-hidden="true">
+              <img
+                className="liga-mascot-sprite liga-mascot-fall"
+                src="/Personaje%20cayendo.webp"
+                alt=""
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+                draggable="false"
+              />
+
+              <img
+                className="liga-mascot-sprite liga-mascot-impact"
+                src="/Personaje%20golpeando%20el%20suelo.webp"
+                alt=""
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+                draggable="false"
+              />
+
+              <div className="liga-mascot-walker">
+                <img
+                  className="liga-mascot-sprite liga-mascot-stand"
+                  src="/Personaje%20de%20pie.webp"
+                  alt=""
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                  draggable="false"
+                />
+              </div>
+            </div>
+
+            <style>{`
+              .liga-mascot-stage {
+                position: fixed !important;
+                left: 5%;
+                bottom: 42px;
+                width: clamp(54px, 11vw, 68px);
+                height: clamp(54px, 11vw, 68px);
+                z-index: 2147483647 !important;
+                pointer-events: none !important;
+                overflow: visible !important;
+                isolation: auto !important;
+              }
+
+              .liga-mascot-sprite {
+                position: absolute;
+                left: 0;
+                bottom: 0;
+                display: block;
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                object-position: center bottom;
+                user-select: none;
+                -webkit-user-drag: none;
+              }
+
+              .liga-mascot-fall {
+                opacity: 0;
+                animation:
+                  ligaMascotFall 1.55s cubic-bezier(.18,.72,.24,1) .25s both,
+                  ligaMascotFallHide .16s ease 1.68s forwards;
+                will-change: transform, opacity;
+              }
+
+              .liga-mascot-impact {
+                opacity: 0;
+                animation: ligaMascotImpact .82s ease 1.62s both;
+                will-change: opacity, transform;
+              }
+
+              .liga-mascot-walker {
+                position: absolute;
+                inset: 0;
+                opacity: 0;
+                animation: ligaMascotWalkAcross 3.8s linear 2.34s forwards;
+                will-change: transform, opacity;
+              }
+
+              .liga-mascot-stand {
+                opacity: 0;
+                animation:
+                  ligaMascotClean .66s ease 2.34s both,
+                  ligaMascotWalkBob .34s ease-in-out 2.95s infinite;
+                will-change: transform, opacity;
+              }
+
+              @keyframes ligaMascotFall {
+                0% {
+                  opacity: 1;
+                  transform: translateY(-96vh) rotate(-12deg) scale(.92);
+                }
+                72% {
+                  transform: translateY(8px) rotate(5deg) scale(1.04);
+                }
+                86% {
+                  transform: translateY(-5px) rotate(-3deg) scale(.98);
+                }
+                100% {
+                  opacity: 1;
+                  transform: translateY(0) rotate(0) scale(1);
+                }
+              }
+
+              @keyframes ligaMascotFallHide {
+                to { opacity: 0; }
+              }
+
+              @keyframes ligaMascotImpact {
+                0% { opacity: 0; transform: translateY(-2px) scale(1.02); }
+                7% { opacity: 1; transform: translateY(0) scale(1); }
+                66% { opacity: 1; transform: translateY(0) scale(1); }
+                100% { opacity: 0; transform: translateY(1px) scale(.99); }
+              }
+
+              @keyframes ligaMascotClean {
+                0% { opacity: 0; transform: translateY(2px) rotate(0) scale(.98); }
+                7% { opacity: 1; transform: translateY(0) rotate(-5deg) scale(1); }
+                23% { transform: translateY(-2px) rotate(7deg); }
+                40% { transform: translateY(0) rotate(-6deg); }
+                57% { transform: translateY(-1px) rotate(5deg); }
+                76% { transform: translateY(0) rotate(-2deg); }
+                100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+              }
+
+              @keyframes ligaMascotWalkAcross {
+                0% { opacity: 1; transform: translateX(0); }
+                94% { opacity: 1; }
+                100% { opacity: 0; transform: translateX(calc(100vw + 90px)); }
+              }
+
+              @keyframes ligaMascotWalkBob {
+                0%, 100% { margin-bottom: 0; }
+                50% { margin-bottom: 3px; }
+              }
+
+              @media (prefers-reduced-motion: reduce) {
+                .liga-mascot-stage,
+                .liga-mascot-sprite,
+                .liga-mascot-walker {
+                  animation: none !important;
+                  opacity: 0 !important;
+                }
+              }
+            `}</style>
+          </>,
+          document.body
+        )}
 
     </main>
   );
