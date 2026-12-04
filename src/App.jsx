@@ -2253,20 +2253,20 @@ export default function App() {
           <div className="liga-mascot-stage" aria-hidden="true">
             <img
               className="liga-mascot-sprite liga-mascot-fall"
-              src="/lig4vs4_personaje_1_transparente.webp"
+              src="/Personaje%20cayendo.webp"
               alt=""
               draggable="false"
             />
             <img
               className="liga-mascot-sprite liga-mascot-impact"
-              src="/lig4vs4_personaje_2_transparente.webp"
+              src="/Personaje%20golpeando%20el%20suelo.webp"
               alt=""
               draggable="false"
             />
             <div className="liga-mascot-walker">
               <img
                 className="liga-mascot-sprite liga-mascot-stand"
-                src="/lig4vs4_personaje_3_transparente.webp"
+                src="/Personaje%20de%20pie.webp"
                 alt=""
                 draggable="false"
               />
