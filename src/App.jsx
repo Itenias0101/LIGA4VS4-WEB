@@ -2254,7 +2254,7 @@ export default function App() {
           <link rel="preload" as="image" href="/Personaje%20cayendo.webp" fetchPriority="high" />
           <link rel="preload" as="image" href="/Personaje%20golpeando%20el%20suelo.webp" fetchPriority="high" />
           <link rel="preload" as="image" href="/Personaje%20de%20pie.webp" fetchPriority="high" />
-
+        </div>
 
         <button
           type="button"
