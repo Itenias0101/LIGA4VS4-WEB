@@ -2300,7 +2300,7 @@ export default function App() {
             bottom: 42px;
             width: clamp(54px, 11vw, 68px);
             height: clamp(54px, 11vw, 68px);
-            z-index: 10020;
+            z-index: 99999 !important;
             pointer-events: none;
             overflow: visible;
           }
