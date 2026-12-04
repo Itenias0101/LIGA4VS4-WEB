@@ -30,6 +30,7 @@ import Clasificacion from "./Clasificacion.jsx";
 import ProximosEnfrentamientos from "./ProximosEnfrentamientos.jsx";
 import UltimosResultados from "./UltimosResultados.jsx";
 import Publicaciones from "./Publicaciones.jsx";
+import CompetitionPreview from "./CompetitionPreview.jsx";
 import InicioSesion from "./InicioSesion.jsx";
 import WelcomeScreen from "./WelcomeScreen.jsx";
 import useActividadPerfil from "./Actividadperfil.jsx";
@@ -874,6 +875,9 @@ export default function App() {
   const [matches, setMatches] = useState([]);
   const [players, setPlayers] = useState([]);
 
+  // Última publicación real para la vista previa del menú
+  const [latestPublication, setLatestPublication] = useState(null);
+
   const [matchesLoading, setMatchesLoading] =
     useState(true);
 
@@ -938,6 +942,40 @@ export default function App() {
           active: false,
           message: ""
         });
+      }
+    );
+
+    return () => unsubscribe();
+  }, []);
+
+  // =========================================
+  // ÚLTIMA PUBLICACIÓN PARA VISTA PREVIA
+  // =========================================
+
+  useEffect(() => {
+    const publicacionesRef = collection(db, "publicaciones");
+    const ultimaPublicacionQuery = query(
+      publicacionesRef,
+      orderBy("createdAt", "desc"),
+      limit(1)
+    );
+
+    const unsubscribe = onSnapshot(
+      ultimaPublicacionQuery,
+      (snapshot) => {
+        const documento = snapshot.docs[0];
+        setLatestPublication(
+          documento
+            ? { id: documento.id, ...documento.data() }
+            : null
+        );
+      },
+      (firebaseError) => {
+        console.warn(
+          "[LIGA4VS4] No se pudo cargar la publicación para la vista previa:",
+          firebaseError
+        );
+        setLatestPublication(null);
       }
     );
 
@@ -2214,40 +2252,51 @@ export default function App() {
           CENTRO DE COMPETICIÓN
         </div>
 
-        <div
-          className="competition-grid"
-          style={{
-            position: "relative",
-            zIndex: 11
-          }}
-        >
-          {menuItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`competition-card competition-card-${item.id}`}
-              onClick={() => navigateTo(item.id)}
-            >
-              <span className="competition-card-snow" aria-hidden="true" />
-              <span className="competition-card-ribbon" aria-hidden="true" />
-              <span className="competition-card-snowflake competition-card-snowflake-top" aria-hidden="true">❄</span>
-              <span className="competition-card-snowflake competition-card-snowflake-bottom" aria-hidden="true">❄</span>
+        <div className="competition-cycle-stage">
+          <div
+            className="competition-grid competition-original-grid"
+            style={{
+              position: "relative",
+              zIndex: 11
+            }}
+          >
+            {menuItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`competition-card competition-card-${item.id}`}
+                onClick={() => navigateTo(item.id)}
+              >
+                <span className="competition-card-snow" aria-hidden="true" />
+                <span className="competition-card-ribbon" aria-hidden="true" />
+                <span className="competition-card-snowflake competition-card-snowflake-top" aria-hidden="true">❄</span>
+                <span className="competition-card-snowflake competition-card-snowflake-bottom" aria-hidden="true">❄</span>
 
-              <span className="competition-card-art" aria-hidden="true">
-                {item.icon}
-              </span>
+                <span className="competition-card-art" aria-hidden="true">
+                  {item.icon}
+                </span>
 
-              <span className="competition-card-title">
-                {item.title}
-              </span>
+                <span className="competition-card-title">
+                  {item.title}
+                </span>
 
-              <span className="competition-card-subtitle">
-                {item.subtitle}
-              </span>
+                <span className="competition-card-subtitle">
+                  {item.subtitle}
+                </span>
 
-              <span className="competition-card-arrow" aria-hidden="true">»</span>
-            </button>
-          ))}
+                <span className="competition-card-arrow" aria-hidden="true">»</span>
+              </button>
+            ))}
+          </div>
+
+          <CompetitionPreview
+            matches={matches}
+            players={players}
+            publication={latestPublication}
+            getTeamShield={getTeamShield}
+            matchesLoading={matchesLoading}
+            playersLoading={playersLoading}
+          />
         </div>
 
         <button
