@@ -1623,6 +1623,7 @@ export default function App() {
 
   const {
     resetOwnProfile,
+    ownProfile,
     closePlayerMenu,
     openPlayerMenu,
     closePlayerView,
@@ -2138,8 +2139,16 @@ export default function App() {
             }}
           >
             <img
-              src="/santa.png"
-              alt="Santa Claus LIGA4VS4"
+              src={
+                String(ownProfile?.operadorImagenUrl || "").trim().startsWith("https://")
+                  ? ownProfile.operadorImagenUrl
+                  : "/santa.png"
+              }
+              alt={
+                ownProfile?.operadorNombre
+                  ? `Operador ${ownProfile.operadorNombre} de LIGA4VS4`
+                  : "Santa Claus LIGA4VS4"
+              }
               draggable="false"
               style={{
                 position: "relative",
@@ -2156,12 +2165,22 @@ export default function App() {
                 zIndex: 1
               }}
               onError={(event) => {
-                console.error(
-                  "[LIGA4VS4] No se pudo cargar /santa.png. Revisa que el archivo esté exactamente en public/santa.png"
+                const fallbackImage = "/santa.png";
+
+                if (event.currentTarget.src.endsWith(fallbackImage)) {
+                  console.error(
+                    "[LIGA4VS4] No se pudo cargar /santa.png. Revisa que el archivo esté exactamente en public/santa.png"
+                  );
+                  event.currentTarget.style.opacity = "0";
+                  return;
+                }
+
+                console.warn(
+                  "[LIGA4VS4] No se pudo cargar la imagen del operador. Se mostrará Santa como alternativa."
                 );
 
-                event.currentTarget.style.opacity =
-                  "0";
+                event.currentTarget.src = fallbackImage;
+                event.currentTarget.alt = "Santa Claus LIGA4VS4";
               }}
             />
           </div>
