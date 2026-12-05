@@ -619,17 +619,6 @@ const parsePlayerStatsCSV = (csvText) => {
     losses: findHeaderIndex(
       headers,
       ["MAPASPERDIDOS", "PERDIDOS"]
-    ),
-    pointTime: findHeaderIndex(
-      headers,
-      [
-        "TIEMPOENPTO",
-        "TIEMPOENPUNTO",
-        "TIEMPOENELPUNTO",
-        "TIEMPOPTO",
-        "TIEMPOOBJETIVO",
-        "TIEMPOENOBJETIVO"
-      ]
     )
   };
 
@@ -682,11 +671,6 @@ const parsePlayerStatsCSV = (csvText) => {
           ? parseNumber(row[indexes.losses])
           : 0;
 
-      const pointTime =
-        indexes.pointTime >= 0
-          ? String(row[indexes.pointTime] || "").trim()
-          : "";
-
       return {
         player,
         normalizedPlayer:
@@ -704,7 +688,6 @@ const parsePlayerStatsCSV = (csvText) => {
         maps,
         wins,
         losses,
-        pointTime,
         hasMaps: indexes.maps >= 0,
         hasWins: indexes.wins >= 0,
         hasLosses: indexes.losses >= 0
@@ -893,12 +876,6 @@ export default function App() {
 
   const [expandedTeam, setExpandedTeam] =
     useState(null);
-
-  const [menuPlayerStats, setMenuPlayerStats] =
-    useState(null);
-
-  const [menuStatsLoading, setMenuStatsLoading] =
-    useState(false);
 
   // =========================================
   // BARRA DE AVISOS FIRESTORE
@@ -1414,64 +1391,6 @@ export default function App() {
   } = perfil;
 
   // =========================================
-  // ESTADÍSTICAS DEL JUGADOR EN EL MENÚ PRINCIPAL
-  // =========================================
-
-  useEffect(() => {
-    const officialNick = String(ownProfile?.nick || "").trim();
-
-    if (!user || !officialNick) {
-      setMenuPlayerStats(null);
-      setMenuStatsLoading(false);
-      return undefined;
-    }
-
-    let active = true;
-    setMenuStatsLoading(true);
-
-    const loadMenuStats = async () => {
-      try {
-        const response = await fetch(STATS_CSV_URL, {
-          cache: "no-store"
-        });
-
-        if (!response.ok) {
-          throw new Error(
-            `No se pudieron cargar las estadísticas (${response.status}).`
-          );
-        }
-
-        const csvText = await response.text();
-        const allStats = parsePlayerStatsCSV(csvText);
-        const stats = getPlayerStats(allStats, officialNick);
-
-        if (active) {
-          setMenuPlayerStats(stats);
-        }
-      } catch (statsError) {
-        console.error(
-          "[LIGA4VS4] Error cargando estadísticas del menú:",
-          statsError
-        );
-
-        if (active) {
-          setMenuPlayerStats(null);
-        }
-      } finally {
-        if (active) {
-          setMenuStatsLoading(false);
-        }
-      }
-    };
-
-    loadMenuStats();
-
-    return () => {
-      active = false;
-    };
-  }, [user?.uid, ownProfile?.nick]);
-
-  // =========================================
   // CERRAR SESIÓN
   // =========================================
 
@@ -1935,365 +1854,89 @@ export default function App() {
           className="menu-top"
           style={{
             position: "relative",
-            minHeight: "315px",
-            height: "315px",
-            marginTop: "-58px",
-            display: "block",
+            minHeight: "125px",
+            height: "125px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
             width: "100%",
             overflow: "visible",
             zIndex: 1
           }}
         >
+
+          {/* =====================================
+              SANTA NAVIDEÑO
+              public/santa.png
+          ====================================== */}
+
           <div
-            className="menu-hologram-scene"
+            className="menu-sponsor"
             style={{
               position: "absolute",
-              inset: 0,
+              left: "50%",
+              top: "-65px",
+              transform: "translateX(-50%)",
               width: "100%",
-              height: "100%",
+              height: "330px",
+              display: "flex",
+              alignItems: "flex-start",
+              justifyContent: "center",
               overflow: "visible",
-              pointerEvents: "none"
+              pointerEvents: "none",
+              zIndex: 2,
+              background:
+                "radial-gradient(ellipse at center 42%, rgba(0, 217, 255, 0.34) 0%, rgba(0, 150, 255, 0.22) 20%, rgba(0, 90, 180, 0.11) 42%, transparent 70%)",
+              filter:
+                "drop-shadow(0 0 22px rgba(0, 217, 255, 0.28))"
             }}
           >
-            <div
-              className="menu-teleport-aura"
+            <img
+              src={
+                String(ownProfile?.operadorImagenUrl || "").trim().startsWith("https://")
+                  ? ownProfile.operadorImagenUrl
+                  : "/santa.png"
+              }
+              alt={
+                ownProfile?.operadorNombre
+                  ? `Operador ${ownProfile.operadorNombre} de LIGA4VS4`
+                  : "Santa Claus LIGA4VS4"
+              }
+              draggable="false"
               style={{
-                position: "absolute",
-                left: "50%",
-                top: "-5px",
-                transform: "translateX(-50%)",
-                width: "min(74vw, 365px)",
-                height: "min(74vw, 365px)",
-                borderRadius: "50%",
-                background: "radial-gradient(circle, rgba(0,217,255,.19) 0%, rgba(0,120,255,.12) 42%, rgba(0,217,255,.035) 62%, transparent 72%)",
-                boxShadow: "0 0 35px rgba(0,190,255,.22), inset 0 0 28px rgba(0,217,255,.16)"
+                position: "relative",
+                width: "auto",
+                height: "310px",
+                maxWidth: "none",
+                maxHeight: "none",
+                objectFit: "contain",
+                objectPosition: "center top",
+                display: "block",
+                transform: "translateY(-12px)",
+                filter:
+                  "drop-shadow(0 0 10px rgba(0, 217, 255, 0.60)) drop-shadow(0 0 28px rgba(0, 150, 255, 0.35))",
+                zIndex: 1
               }}
-            />
+              onError={(event) => {
+                const fallbackImage = "/santa.png";
 
-            <div
-              className="menu-teleport-ring menu-teleport-ring-outer"
-              style={{
-                position: "absolute",
-                left: "50%",
-                top: "-2px",
-                transform: "translateX(-50%)",
-                width: "min(70vw, 350px)",
-                height: "min(70vw, 350px)",
-                border: "3px solid rgba(0,217,255,.88)",
-                borderRadius: "50%",
-                boxShadow: "0 0 10px #00D9FF, inset 0 0 15px rgba(0,217,255,.55)"
-              }}
-            />
-
-            <div
-              className="menu-teleport-ring menu-teleport-ring-inner"
-              style={{
-                position: "absolute",
-                left: "50%",
-                top: "20px",
-                transform: "translateX(-50%)",
-                width: "min(61vw, 310px)",
-                height: "min(61vw, 310px)",
-                border: "1px dashed rgba(88,226,255,.8)",
-                borderRadius: "50%",
-                boxShadow: "0 0 18px rgba(0,217,255,.35), inset 0 0 20px rgba(0,217,255,.20)"
-              }}
-            />
-
-            <div
-              className="menu-teleport-floor"
-              style={{
-                position: "absolute",
-                left: "50%",
-                top: "230px",
-                transform: "translateX(-50%)",
-                width: "min(84vw, 470px)",
-                height: "68px",
-                borderRadius: "50%",
-                border: "3px solid #00D9FF",
-                background: "radial-gradient(ellipse, rgba(0,217,255,.36) 0%, rgba(0,120,255,.13) 48%, transparent 72%)",
-                boxShadow: "0 0 12px #00D9FF, 0 0 32px rgba(0,217,255,.72), inset 0 0 16px rgba(0,217,255,.65)"
-              }}
-            />
-
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 1000 455"
-              preserveAspectRatio="none"
-              style={{
-                position: "absolute",
-                inset: 0,
-                width: "100%",
-                height: "100%",
-                overflow: "visible",
-                zIndex: 2,
-                pointerEvents: "none",
-                filter: "drop-shadow(0 0 5px #00D9FF) drop-shadow(0 0 11px rgba(0,217,255,.75))"
-              }}
-            >
-              <g fill="none" stroke="#00D9FF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
-                {/* Las conexiones nacen detrás del operador y se abren hacia los laterales. */}
-                <path d="M 445 155 L 365 155 L 300 112 L 55 112" />
-                <path d="M 555 155 L 635 155 L 700 112 L 945 112" />
-                <path d="M 435 245 L 365 245 L 300 225 L 55 225" />
-                <path d="M 565 245 L 635 245 L 700 225 L 945 225" />
-              </g>
-              <g fill="#D9FCFF" stroke="#00D9FF" strokeWidth="3">
-                <circle cx="445" cy="155" r="5" />
-                <circle cx="555" cy="155" r="5" />
-                <circle cx="435" cy="245" r="5" />
-                <circle cx="565" cy="245" r="5" />
-                <circle cx="300" cy="112" r="4" />
-                <circle cx="700" cy="112" r="4" />
-                <circle cx="300" cy="225" r="4" />
-                <circle cx="700" cy="225" r="4" />
-              </g>
-            </svg>
-
-            {/* Estadísticas flotantes: solo texto y números, sin recuadros. */}
-            <div className="menu-stat-text menu-stat-kills" style={{ position: "absolute", left: "4%", top: "32px", width: "24%", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "1px", color: "#F4FCFF", textAlign: "left", zIndex: 4, pointerEvents: "none", textShadow: "0 0 8px rgba(0,217,255,.45)" }}>
-              <span style={{ fontSize: "clamp(11px, 3.5vw, 17px)", fontWeight: 900, letterSpacing: ".06em" }}>KILLS</span>
-              <strong style={{ color: "#00E9FF", fontSize: "clamp(20px, 6vw, 30px)", lineHeight: 1.05, textShadow: "0 0 12px rgba(0,217,255,.8)" }}>
-                {menuStatsLoading ? "..." : formatNumber(menuPlayerStats?.kills || 0)}
-              </strong>
-            </div>
-
-            <div className="menu-stat-text menu-stat-deaths" style={{ position: "absolute", right: "4%", top: "32px", width: "24%", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "1px", color: "#F4FCFF", textAlign: "right", zIndex: 4, pointerEvents: "none", textShadow: "0 0 8px rgba(0,217,255,.45)" }}>
-              <span style={{ fontSize: "clamp(11px, 3.5vw, 17px)", fontWeight: 900, letterSpacing: ".06em" }}>MUERTES</span>
-              <strong style={{ color: "#00E9FF", fontSize: "clamp(20px, 6vw, 30px)", lineHeight: 1.05, textShadow: "0 0 12px rgba(0,217,255,.8)" }}>
-                {menuStatsLoading ? "..." : formatNumber(menuPlayerStats?.deaths || 0)}
-              </strong>
-            </div>
-
-            <div className="menu-stat-text menu-stat-assists" style={{ position: "absolute", left: "4%", top: "185px", width: "24%", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "1px", color: "#F4FCFF", textAlign: "left", zIndex: 4, pointerEvents: "none", textShadow: "0 0 8px rgba(0,217,255,.45)" }}>
-              <span style={{ fontSize: "clamp(10px, 3vw, 15px)", fontWeight: 900, letterSpacing: ".02em" }}>ASISTENCIAS</span>
-              <strong style={{ color: "#00E9FF", fontSize: "clamp(20px, 6vw, 30px)", lineHeight: 1.05, textShadow: "0 0 12px rgba(0,217,255,.8)" }}>
-                {menuStatsLoading ? "..." : formatNumber(menuPlayerStats?.assists || 0)}
-              </strong>
-            </div>
-
-            <div className="menu-stat-text menu-stat-time" style={{ position: "absolute", right: "4%", top: "185px", width: "24%", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "1px", color: "#F4FCFF", textAlign: "right", zIndex: 4, pointerEvents: "none", textShadow: "0 0 8px rgba(0,217,255,.45)" }}>
-              <span style={{ fontSize: "clamp(8px, 2.7vw, 13px)", fontWeight: 900, letterSpacing: ".015em", whiteSpace: "nowrap" }}>TIEMPO EN PTO</span>
-              <strong style={{ color: "#00E9FF", fontSize: "clamp(14px, 4.3vw, 23px)", lineHeight: 1.1, whiteSpace: "nowrap", textShadow: "0 0 12px rgba(0,217,255,.8)" }}>
-                {menuStatsLoading ? "..." : (menuPlayerStats?.pointTime || "—")}
-              </strong>
-            </div>
-
-            <div
-              className="menu-sponsor"
-              style={{
-                position: "absolute",
-                left: "50%",
-                top: "-10px",
-                transform: "translateX(-50%)",
-                width: "49%",
-                height: "300px",
-                display: "flex",
-                alignItems: "flex-start",
-                justifyContent: "center",
-                overflow: "visible",
-                pointerEvents: "none",
-                zIndex: 3,
-                background: "radial-gradient(ellipse at center 78%, rgba(0,217,255,.22), transparent 68%)"
-              }}
-            >
-              <img
-                src={
-                  String(ownProfile?.operadorImagenUrl || "").trim().startsWith("https://")
-                    ? ownProfile.operadorImagenUrl
-                    : "/santa.png"
+                if (event.currentTarget.src.endsWith(fallbackImage)) {
+                  console.error(
+                    "[LIGA4VS4] No se pudo cargar /santa.png. Revisa que el archivo esté exactamente en public/santa.png"
+                  );
+                  event.currentTarget.style.opacity = "0";
+                  return;
                 }
-                alt={
-                  ownProfile?.operadorNombre
-                    ? `Operador ${ownProfile.operadorNombre} de LIGA4VS4`
-                    : "Operador del participante"
-                }
-                draggable="false"
-                style={{
-                  position: "relative",
-                  width: "auto",
-                  height: "300px",
-                  maxWidth: "none",
-                  maxHeight: "none",
-                  objectFit: "contain",
-                  objectPosition: "center top",
-                  display: "block",
-                  transform: "translateY(-2px)",
-                  filter: "drop-shadow(0 0 10px rgba(0,217,255,.85)) drop-shadow(0 0 28px rgba(0,150,255,.55))",
-                  zIndex: 1
-                }}
-                onError={(event) => {
-                  const fallbackImage = "/santa.png";
 
-                  if (event.currentTarget.src.endsWith(fallbackImage)) {
-                    event.currentTarget.style.opacity = "0";
-                    return;
-                  }
+                console.warn(
+                  "[LIGA4VS4] No se pudo cargar la imagen del operador. Se mostrará Santa como alternativa."
+                );
 
-                  event.currentTarget.src = fallbackImage;
-                  event.currentTarget.alt = "Operador del participante";
-                }}
-              />
-            </div>
-
-            <div
-              className="menu-player-nameplate"
-              style={{
-                position: "absolute",
-                left: "50%",
-                bottom: "-18px",
-                transform: "translateX(-50%)",
-                minWidth: "42%",
-                maxWidth: "70%",
-                padding: "9px 24px",
-                boxSizing: "border-box",
-                textAlign: "center",
-                color: "#F3FCFF",
-                fontSize: "clamp(17px, 4.8vw, 25px)",
-                fontWeight: 1000,
-                letterSpacing: ".08em",
-                textTransform: "uppercase",
-                border: "2px solid #00D9FF",
-                background: "linear-gradient(180deg, rgba(0,33,57,.97), rgba(0,7,18,.98))",
-                clipPath: "polygon(8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%, 0 50%)",
-                boxShadow: "0 0 12px rgba(0,217,255,.8), inset 0 0 15px rgba(0,217,255,.25)",
-                textShadow: "0 0 9px rgba(0,217,255,.65)",
-                zIndex: 5
+                event.currentTarget.src = fallbackImage;
+                event.currentTarget.alt = "Santa Claus LIGA4VS4";
               }}
-            >
-              {String(
-                ownProfile?.nick ||
-                user?.displayName ||
-                user?.email?.split("@")[0] ||
-                "PARTICIPANTE"
-              ).trim()}
-            </div>
+            />
           </div>
-
-        <div
-          className="menu-section-heading"
-          style={{
-            position: "relative",
-            zIndex: 10,
-            margin: "22px auto 12px",
-            width: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "10px",
-            color: "#EAFBFF",
-            fontFamily: "Orbitron, sans-serif",
-            fontSize: "clamp(10px, 2.8vw, 15px)",
-            fontWeight: 900,
-            letterSpacing: ".16em",
-            textAlign: "center",
-            textShadow: "0 0 9px rgba(0,217,255,.75)"
-          }}
-        >
-          <span style={{ height: "2px", width: "12%", background: "linear-gradient(90deg, transparent, #00D9FF)", boxShadow: "0 0 8px #00D9FF" }} />
-          CENTRO DE COMPETICIÓN
-          <span style={{ height: "2px", width: "12%", background: "linear-gradient(90deg, #00D9FF, transparent)", boxShadow: "0 0 8px #00D9FF" }} />
-        </div>
-
-          <style>{`
-            @keyframes menuTeleportPulse {
-              0%, 100% { opacity: .72; transform: translateX(-50%) scale(.98); }
-              50% { opacity: 1; transform: translateX(-50%) scale(1.025); }
-            }
-            @keyframes menuTeleportSpin {
-              from { transform: translateX(-50%) rotate(0deg); }
-              to { transform: translateX(-50%) rotate(360deg); }
-            }
-            .menu-teleport-aura { animation: menuTeleportPulse 3.2s ease-in-out infinite; }
-            .menu-teleport-ring-outer { animation: menuTeleportSpin 18s linear infinite; border-style: dashed !important; }
-            .menu-teleport-ring-inner { animation: menuTeleportSpin 12s linear infinite reverse; }
-            .menu-teleport-floor { animation: menuTeleportPulse 2.2s ease-in-out infinite; }
-            /* Distribución final: portal elevado y tarjetas en 3 x 2. */
-            .competition-grid {
-              display: grid !important;
-              grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-              grid-template-rows: repeat(2, minmax(138px, auto)) !important;
-              gap: 8px !important;
-              margin-top: 0 !important;
-            }
-            .competition-card {
-              min-width: 0 !important;
-              min-height: 138px !important;
-              padding: 12px 4px 8px !important;
-              gap: 4px !important;
-            }
-            .competition-card-art {
-              height: clamp(34px, 5.5vh, 44px) !important;
-              font-size: clamp(31px, 8.5vw, 43px) !important;
-            }
-            .competition-card-title {
-              min-height: 28px !important;
-              padding: 2px 1px !important;
-              font-size: clamp(7px, 2vw, 9px) !important;
-              line-height: 1.12 !important;
-            }
-            .competition-card-subtitle {
-              width: 94% !important;
-              min-height: 28px !important;
-              padding: 3px 2px !important;
-              font-size: clamp(6px, 1.65vw, 8px) !important;
-              line-height: 1.05 !important;
-            }
-            .competition-card-arrow {
-              right: 5px !important;
-              bottom: 13px !important;
-              font-size: 16px !important;
-            }
-            @media (max-width: 420px) {
-              .menu-top {
-                min-height: 315px !important;
-                height: 315px !important;
-                margin-top: -58px !important;
-              }
-              .menu-sponsor {
-                top: -10px !important;
-                width: 49% !important;
-                height: 300px !important;
-              }
-              .menu-sponsor img { height: 300px !important; }
-              .menu-stat-text { width: 25% !important; }
-              .menu-stat-kills, .menu-stat-deaths { top: 32px !important; }
-              .menu-stat-assists, .menu-stat-time { top: 185px !important; }
-              .menu-stat-time strong { font-size: clamp(12px, 3.8vw, 18px) !important; }
-              .menu-player-nameplate { bottom: -18px !important; }
-              .menu-teleport-floor { top: 230px !important; width: 84vw !important; }
-              .menu-section-heading { margin: 22px auto 12px !important; }
-              .competition-grid {
-                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-                grid-template-rows: repeat(2, minmax(108px, auto)) !important;
-                gap: 7px !important;
-              }
-              .competition-card { min-height: 108px !important; padding: 10px 4px 7px !important; }
-              .competition-card-art {
-                height: 38px !important;
-                font-size: clamp(30px, 8vw, 39px) !important;
-              }
-              .competition-card-title { font-size: clamp(6.5px, 1.9vw, 8px) !important; }
-              .competition-card-subtitle { min-height: 25px !important; font-size: clamp(6px, 1.55vw, 7.5px) !important; }
-            }
-            @media (max-width: 360px) {
-              .competition-grid {
-                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-                grid-template-rows: repeat(2, minmax(102px, auto)) !important;
-                gap: 6px !important;
-              }
-              .competition-card { min-height: 102px !important; padding: 9px 3px 6px !important; }
-              .competition-card-art { height: 34px !important; font-size: 31px !important; }
-              .competition-card-title { font-size: 6.5px !important; }
-              .competition-card-subtitle { font-size: 5.8px !important; letter-spacing: 0 !important; }
-            }
-            @media (prefers-reduced-motion: reduce) {
-              .menu-teleport-aura, .menu-teleport-ring-outer,
-              .menu-teleport-ring-inner, .menu-teleport-floor {
-                animation: none !important;
-              }
-            }
-          `}</style>
 
           {/* =====================================
               NOTIFICACIONES: CAMPANA / MASCOTA
@@ -2377,16 +2020,20 @@ export default function App() {
           renderNotifications()}
 
         <div
+          className="menu-section-heading"
+          style={{
+            position: "relative",
+            zIndex: 10
+          }}
+        >
+          CENTRO DE COMPETICIÓN
+        </div>
+
+        <div
           className="competition-grid"
           style={{
             position: "relative",
-            zIndex: 11,
-            display: "grid",
-            gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-            gridTemplateRows: "repeat(2, minmax(108px, auto))",
-            gap: "8px",
-            width: "100%",
-            alignItems: "stretch"
+            zIndex: 11
           }}
         >
           {menuItems.map((item) => (
@@ -2939,7 +2586,7 @@ export default function App() {
           style={{
             position: "fixed",
             right: "20px",
-            bottom: "175px",
+            bottom: "130px",
             width: "40px",
             height: "40px",
             minWidth: "40px",
