@@ -1391,6 +1391,81 @@ export default function App() {
   } = perfil;
 
   // =========================================
+  // ESTADÍSTICAS HOLOGRÁFICAS DEL PORTAL
+  // =========================================
+
+  const [portalStatsExpanded, setPortalStatsExpanded] = useState(false);
+  const [portalStats, setPortalStats] = useState(null);
+  const [portalStatsLoading, setPortalStatsLoading] = useState(false);
+  const [portalStatsError, setPortalStatsError] = useState("");
+
+  useEffect(() => {
+    const nick = String(
+      ownProfile?.nick ||
+      user?.displayName ||
+      user?.email?.split("@")[0] ||
+      ""
+    ).trim();
+
+    if (!showCompetitionMenu || !nick) {
+      setPortalStatsExpanded(false);
+      setPortalStats(null);
+      setPortalStatsError("");
+      setPortalStatsLoading(false);
+      return undefined;
+    }
+
+    let active = true;
+
+    const loadPortalStats = async () => {
+      setPortalStatsLoading(true);
+      setPortalStatsError("");
+
+      try {
+        const response = await fetch(STATS_CSV_URL, { cache: "no-store" });
+
+        if (!response.ok) {
+          throw new Error(`No se pudo descargar el CSV (${response.status}).`);
+        }
+
+        const csvText = await response.text();
+        const allStats = parsePlayerStatsCSV(csvText);
+        const stats = getPlayerStats(allStats, nick);
+
+        if (!active) return;
+
+        setPortalStats(stats);
+        if (!stats) {
+          setPortalStatsError("SIN ESTADÍSTICAS REGISTRADAS");
+        }
+      } catch (statsError) {
+        console.error("Error cargando estadísticas del portal:", statsError);
+        if (active) {
+          setPortalStats(null);
+          setPortalStatsError("NO SE PUDIERON CARGAR LAS ESTADÍSTICAS");
+        }
+      } finally {
+        if (active) setPortalStatsLoading(false);
+      }
+    };
+
+    loadPortalStats();
+
+    return () => {
+      active = false;
+    };
+  }, [
+    ownProfile?.nick,
+    user?.displayName,
+    user?.email,
+    showCompetitionMenu
+  ]);
+
+  const togglePortalStats = () => {
+    setPortalStatsExpanded((expanded) => !expanded);
+  };
+
+  // =========================================
   // CERRAR SESIÓN
   // =========================================
 
@@ -1908,6 +1983,10 @@ export default function App() {
             justify-content: space-evenly;
             padding: 8px 3px 12px;
             overflow: hidden;
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+            transition: opacity .35s ease, transform .4s ease, visibility .35s ease;
             border: 1px solid rgba(0, 224, 255, .82);
             border-top: 2px solid rgba(232, 248, 255, .95);
             border-bottom: 2px solid rgba(255, 49, 72, .95);
@@ -2059,7 +2138,9 @@ export default function App() {
 
           {/* Nick del jugador en placa vertical, alineada con la primera fila. */}
           <aside
-            className="menu-player-nick-plate"
+            className={`menu-player-nick-plate ${
+              portalStatsExpanded ? "is-hidden" : ""
+            }`}
             aria-label={`Jugador ${menuPlayerNick}`}
             title={menuPlayerNick}
             style={{
@@ -2085,7 +2166,9 @@ export default function App() {
           ====================================== */}
 
           <div
-            className="menu-sponsor menu-portal-scene"
+            className={`menu-sponsor menu-portal-scene ${
+              portalStatsExpanded ? "stats-expanded" : ""
+            }`}
             style={{
               position: "absolute",
               left: "50%",
@@ -2116,7 +2199,48 @@ export default function App() {
               <i />
             </div>
 
-            <div className="menu-portal-character">
+            {/* Líneas holográficas y métricas que se despliegan detrás del operador. */}
+            <div
+              className="menu-portal-stats"
+              id="menu-portal-stats"
+              aria-hidden={!portalStatsExpanded}
+            >
+              <div className="menu-portal-stat menu-stat-kills">
+                <span>BAJAS</span>
+                <strong>{portalStatsLoading ? "···" : portalStats ? formatNumber(portalStats.kills) : "--"}</strong>
+              </div>
+              <div className="menu-portal-stat menu-stat-deaths">
+                <span>MUERTES</span>
+                <strong>{portalStatsLoading ? "···" : portalStats ? formatNumber(portalStats.deaths) : "--"}</strong>
+              </div>
+              <div className="menu-portal-stat menu-stat-assists">
+                <span>ASISTENCIAS</span>
+                <strong>{portalStatsLoading ? "···" : portalStats ? formatNumber(portalStats.assists) : "--"}</strong>
+              </div>
+              <div className="menu-portal-stat menu-stat-kd">
+                <span>K/D</span>
+                <strong>{portalStatsLoading ? "···" : portalStats ? formatNumber(portalStats.kd, 2) : "--"}</strong>
+              </div>
+              <div className="menu-portal-stat menu-stat-rank">
+                <span>RANGO</span>
+                <strong>{portalStatsLoading ? "···" : portalStats ? `#${portalStats.ranking}` : "--"}</strong>
+              </div>
+              {portalStatsError && !portalStatsLoading && (
+                <small className="menu-portal-stats-message">
+                  {portalStatsError}
+                </small>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="menu-portal-character"
+              onClick={togglePortalStats}
+              aria-label={portalStatsExpanded ? "Ocultar estadísticas del jugador" : "Mostrar estadísticas del jugador"}
+              aria-expanded={portalStatsExpanded}
+              aria-controls="menu-portal-stats"
+              title="Toca para ver tus estadísticas"
+            >
               <img
                 src={
                   String(ownProfile?.operadorImagenUrl || "").trim().startsWith("https://")
@@ -2165,7 +2289,7 @@ export default function App() {
                   zIndex: 1
                 }}
               />
-            </div>
+            </button>
 
             <div className="menu-portal-floor" aria-hidden="true">
               <span className="menu-portal-floor-inner" />
@@ -2230,15 +2354,149 @@ export default function App() {
                 filter: blur(8px);
               }
 
+              /* El operador se mantiene delante de los indicadores y es el botón de despliegue. */
               .menu-portal-character {
                 position: relative;
-                z-index: 3;
+                z-index: 5;
                 height: 310px;
                 display: flex;
                 justify-content: center;
                 align-items: flex-start;
+                border: 0;
+                padding: 0;
+                margin: 0;
+                color: inherit;
+                background: transparent;
+                appearance: none;
+                -webkit-appearance: none;
+                cursor: pointer;
+                pointer-events: auto;
                 animation: menuPortalCharacterLift 1.75s cubic-bezier(.16,.76,.24,1) both;
                 will-change: transform;
+                -webkit-tap-highlight-color: transparent;
+              }
+
+              .menu-portal-character:focus-visible {
+                outline: 2px solid rgba(0, 230, 255, .95);
+                outline-offset: -8px;
+                border-radius: 18px;
+              }
+
+              /* Rayos detrás del personaje: se abren desde el centro hacia los lados. */
+              .menu-portal-stats {
+                position: absolute;
+                inset: 0;
+                z-index: 3;
+                pointer-events: none;
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity .42s ease, visibility .42s ease;
+              }
+
+              .menu-portal-stat {
+                position: absolute;
+                width: clamp(78px, 23vw, 112px);
+                min-height: 43px;
+                box-sizing: border-box;
+                padding: 6px 8px 5px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                gap: 2px;
+                border: 1px solid rgba(0, 225, 255, .82);
+                border-left: 2px solid rgba(0, 225, 255, .98);
+                border-radius: 7px;
+                background: linear-gradient(110deg, rgba(2, 18, 32, .96), rgba(4, 36, 55, .82));
+                box-shadow: 0 0 9px rgba(0, 217, 255, .5), inset 0 0 10px rgba(0, 217, 255, .12);
+                color: #eafcff;
+                text-align: left;
+                opacity: 0;
+                transform: translateX(0) scale(.82);
+                transition: opacity .42s ease, transform .55s cubic-bezier(.2,.8,.2,1);
+              }
+
+              .menu-portal-stat span {
+                color: #78eaff;
+                font-size: clamp(7px, 1.9vw, 9px);
+                line-height: 1;
+                font-weight: 900;
+                letter-spacing: .8px;
+              }
+
+              .menu-portal-stat strong {
+                color: #fff;
+                font-size: clamp(14px, 3.7vw, 19px);
+                line-height: 1.05;
+                font-weight: 1000;
+                text-shadow: 0 0 8px rgba(0, 217, 255, .8);
+                font-variant-numeric: tabular-nums;
+              }
+
+              .menu-stat-kills { top: 88px; left: 2%; }
+              .menu-stat-deaths { top: 163px; left: 2%; border-left-color: rgba(255, 63, 85, .98); border-color: rgba(255, 63, 85, .75); box-shadow: 0 0 9px rgba(255, 45, 75, .36), inset 0 0 10px rgba(255, 45, 75, .1); }
+              .menu-stat-assists { top: 88px; right: 2%; border-left: 1px solid rgba(0, 225, 255, .82); border-right: 2px solid rgba(0, 225, 255, .98); text-align: right; }
+              .menu-stat-kd { top: 163px; right: 2%; border-left: 1px solid rgba(255, 63, 85, .75); border-right: 2px solid rgba(255, 63, 85, .98); text-align: right; border-color: rgba(255, 63, 85, .75); }
+              .menu-stat-rank { top: 224px; left: 50%; width: 86px; min-height: 38px; transform: translate(-50%, 0) scale(.82); text-align: center; align-items: center; border-color: rgba(255, 205, 86, .9); box-shadow: 0 0 11px rgba(255, 190, 65, .38), inset 0 0 10px rgba(255, 190, 65, .12); }
+              .menu-stat-rank span { color: #ffd77a; }
+
+              .menu-stat-kills::after,
+              .menu-stat-deaths::after,
+              .menu-stat-assists::before,
+              .menu-stat-kd::before {
+                content: "";
+                position: absolute;
+                top: 50%;
+                width: clamp(22px, 8vw, 46px);
+                height: 2px;
+                background: linear-gradient(90deg, rgba(0, 217, 255, .95), rgba(0, 217, 255, .08));
+                box-shadow: 0 0 7px rgba(0, 217, 255, .9);
+              }
+              .menu-stat-kills::after, .menu-stat-deaths::after { left: 100%; }
+              .menu-stat-assists::before, .menu-stat-kd::before { right: 100%; transform: rotate(180deg); }
+              .menu-stat-deaths::after, .menu-stat-kd::before { background: linear-gradient(90deg, rgba(255, 60, 82, .95), rgba(255, 60, 82, .08)); box-shadow: 0 0 7px rgba(255, 60, 82, .8); }
+
+              .menu-portal-stats-message {
+                position: absolute;
+                left: 50%;
+                top: 268px;
+                transform: translateX(-50%);
+                width: 80%;
+                color: #ffb5bf;
+                font-size: 7px;
+                font-weight: 900;
+                text-align: center;
+                letter-spacing: .4px;
+                text-shadow: 0 0 7px rgba(255, 40, 70, .7);
+              }
+
+              .menu-portal-scene.stats-expanded .menu-portal-stats {
+                opacity: 1;
+                visibility: visible;
+              }
+
+              .menu-portal-scene.stats-expanded .menu-portal-stat {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+              }
+
+              .menu-portal-scene.stats-expanded .menu-stat-kills,
+              .menu-portal-scene.stats-expanded .menu-stat-deaths {
+                transform: translateX(0) scale(1);
+              }
+
+              .menu-portal-scene.stats-expanded .menu-stat-assists,
+              .menu-portal-scene.stats-expanded .menu-stat-kd {
+                transform: translateX(0) scale(1);
+              }
+
+              .menu-portal-scene.stats-expanded .menu-stat-rank {
+                transform: translate(-50%, 0) scale(1);
+              }
+
+              .menu-player-nick-plate.is-hidden {
+                opacity: 0;
+                visibility: hidden;
+                transform: translateX(-12px);
               }
 
               .menu-portal-character img {
@@ -2364,6 +2622,11 @@ export default function App() {
               }
 
               @media (prefers-reduced-motion: reduce) {
+                .menu-portal-stats,
+                .menu-portal-stat,
+                .menu-player-nick-plate {
+                  transition: none !important;
+                }
                 .menu-portal-character,
                 .menu-portal-character img,
                 .menu-portal-halo,
