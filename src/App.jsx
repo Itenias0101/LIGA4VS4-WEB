@@ -1838,6 +1838,26 @@ export default function App() {
     };
 
   // =========================================
+  // NICK DEL JUGADOR PARA LA PLACA VERTICAL
+  // =========================================
+
+  const menuPlayerNick = String(
+    ownProfile?.nick ||
+    user?.displayName ||
+    user?.email?.split("@")[0] ||
+    "JUGADOR"
+  ).trim().toUpperCase();
+
+  const menuPlayerNickLetters = Array.from(
+    menuPlayerNick.replace(/\s+/g, "")
+  );
+
+  const menuPlayerNickFontSize = Math.max(
+    8,
+    Math.min(18, 170 / Math.max(menuPlayerNickLetters.length, 1))
+  );
+
+  // =========================================
   // MENÚ PRINCIPAL
   // =========================================
 
@@ -1871,6 +1891,83 @@ export default function App() {
           .menu-notifications-mascot img {
             transform: scaleX(-1) !important;
             animation: none !important;
+          }
+
+          /* Placa vertical del nick: ocupa desde el inicio del portal
+             hasta el borde superior de la primera fila de tarjetas. */
+          .menu-player-nick-plate {
+            position: absolute;
+            left: 3px;
+            top: 0;
+            bottom: 0;
+            width: clamp(34px, 9vw, 43px);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-evenly;
+            padding: 8px 3px 12px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 224, 255, .82);
+            border-top: 2px solid rgba(232, 248, 255, .95);
+            border-bottom: 2px solid rgba(255, 49, 72, .95);
+            border-radius: 10px 10px 5px 5px;
+            background:
+              linear-gradient(180deg, rgba(220, 232, 244, .18), transparent 17%, rgba(10, 13, 22, .93) 46%, rgba(90, 0, 15, .72) 100%),
+              linear-gradient(90deg, rgba(0, 0, 0, .96), rgba(28, 35, 48, .88) 48%, rgba(0, 0, 0, .96));
+            box-shadow:
+              0 0 8px rgba(0, 217, 255, .42),
+              0 0 15px rgba(255, 35, 58, .28),
+              inset 0 0 10px rgba(0, 217, 255, .13),
+              inset 0 0 15px rgba(255, 30, 50, .12);
+            z-index: 7;
+            pointer-events: none;
+          }
+
+          .menu-player-nick-letters {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-evenly;
+            min-height: 0;
+          }
+
+          .menu-player-nick-letter {
+            display: block;
+            color: #F1F5FA;
+            font-family: "Orbitron", "Rajdhani", "Arial Black", sans-serif;
+            font-size: var(--nick-letter-size, 15px);
+            font-weight: 1000;
+            line-height: .9;
+            letter-spacing: -.8px;
+            -webkit-text-stroke: .35px rgba(255, 255, 255, .8);
+            text-shadow:
+              0 1px 0 #697789,
+              0 0 3px rgba(255, 255, 255, .95),
+              0 0 7px rgba(255, 45, 65, .95),
+              0 0 12px rgba(255, 0, 35, .55);
+          }
+
+          .menu-player-nick-plate::before {
+            content: "";
+            position: absolute;
+            inset: 5px 5px;
+            border-left: 1px solid rgba(255, 63, 83, .7);
+            border-right: 1px solid rgba(0, 220, 255, .35);
+            pointer-events: none;
+          }
+
+          .menu-player-nick-plate::after {
+            content: "◆";
+            position: absolute;
+            bottom: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #FF405B;
+            font-size: 8px;
+            text-shadow: 0 0 7px #FF173C;
           }
 
           @media (max-width: 700px) {
@@ -1959,6 +2056,27 @@ export default function App() {
             zIndex: 1
           }}
         >
+
+          {/* Nick del jugador en placa vertical, alineada con la primera fila. */}
+          <aside
+            className="menu-player-nick-plate"
+            aria-label={`Jugador ${menuPlayerNick}`}
+            title={menuPlayerNick}
+            style={{
+              "--nick-letter-size": `${menuPlayerNickFontSize}px`
+            }}
+          >
+            <div className="menu-player-nick-letters">
+              {menuPlayerNickLetters.map((letter, index) => (
+                <span
+                  className="menu-player-nick-letter"
+                  key={`${letter}-${index}`}
+                >
+                  {letter}
+                </span>
+              ))}
+            </div>
+          </aside>
 
           {/* =====================================
               PORTAL DE TELETRANSPORTE + OPERADOR
