@@ -2330,13 +2330,6 @@ export default function App() {
               zIndex: 20
             }}
           >
-            {user ? (
-              <>
-                <button className="login-button" onClick={handleLogout} style={{ flex: "0 0 auto", whiteSpace: "nowrap" }}>
-                  CERRAR SESIÓN
-                </button>
-              </>
-            ) : (
               <button
                 className="login-button"
                 onClick={() =>
