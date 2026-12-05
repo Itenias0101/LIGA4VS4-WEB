@@ -872,6 +872,69 @@ export default function UltimosResultados({
   transform: translate(-50%, -50%) scaleX(-1);
 }
 
+/* Después de romper el escudo, la mascota vuelve al escudo ganador. */
+.ur-batalla-izquierda .ur-mascota-regresando {
+  animation: ur-regresar-izquierda 2.35s cubic-bezier(.42,0,.58,1) 4.95s forwards;
+}
+
+.ur-batalla-derecha .ur-mascota-regresando {
+  animation: ur-regresar-derecha 2.35s cubic-bezier(.42,0,.58,1) 4.95s forwards;
+  transform: translate(-50%, -50%) scaleX(-1);
+}
+
+.ur-dialogo-regreso {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  z-index: 15;
+  max-width: 190px;
+  padding: 8px 12px;
+  border: 1px solid rgba(0,217,255,.9);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(5,18,31,.98), rgba(10,43,61,.97));
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.15;
+  font-weight: 1000;
+  letter-spacing: .25px;
+  white-space: nowrap;
+  box-shadow: 0 0 14px rgba(0,217,255,.45);
+  opacity: 0;
+  transform: translateX(-50%) translateY(5px) scale(.8);
+  animation: ur-dialogo-aparece 1.65s ease 5.65s forwards;
+}
+
+.ur-dialogo-regreso::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  background: #09283a;
+  border-right: 1px solid rgba(0,217,255,.9);
+  border-bottom: 1px solid rgba(0,217,255,.9);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@keyframes ur-dialogo-aparece {
+  0% { opacity: 0; transform: translateX(-50%) translateY(5px) scale(.8); }
+  12%, 82% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-3px) scale(.96); }
+}
+
+@keyframes ur-regresar-izquierda {
+  0% { left: 70%; top: 55%; opacity: 1; transform: translate(-50%,-50%) scale(1); }
+  88% { opacity: 1; }
+  100% { left: 18%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scale(.62); }
+}
+
+@keyframes ur-regresar-derecha {
+  0% { left: 30%; top: 55%; opacity: 1; transform: translate(-50%,-50%) scaleX(-1) scale(1); }
+  88% { opacity: 1; }
+  100% { left: 82%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scaleX(-1) scale(.62); }
+}
+
 @keyframes ur-caminar-izquierda {
   0% { left: 18%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scale(0.72); }
   8% { opacity: 1; }
@@ -1858,6 +1921,14 @@ export default function UltimosResultados({
                         alt=""
                         className="ur-mascota-batalla ur-mascota-disparando"
                       />
+                      <img
+                        src="/Caminando.gif"
+                        alt=""
+                        className="ur-mascota-batalla ur-mascota-regresando"
+                      />
+                      <span className="ur-dialogo-regreso">
+                        NO ESTUVO TAN DIFÍCIL
+                      </span>
                     </div>
                   )}
                 </div>
