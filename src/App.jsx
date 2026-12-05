@@ -2167,34 +2167,76 @@ export default function App() {
           </div>
 
           {/* =====================================
-              CAMPANA DE NOTIFICACIONES
+              NOTIFICACIONES: CAMPANA / MASCOTA
+              Sin pendientes: campana
+              Con pendientes: mascota animada
+              Archivo: public/mascota_sola_fondo_transparente.gif
           ====================================== */}
 
           <button
-            className="menu-notifications"
+            type="button"
+            className={`menu-notifications ${
+              unreadNotifications > 0
+                ? "menu-notifications-mascot"
+                : ""
+            }`}
             onClick={() =>
               setNotificationsOpen(
                 (previous) =>
                   !previous
               )
             }
-            aria-label="Abrir notificaciones"
+            aria-label={
+              unreadNotifications > 0
+                ? `Abrir notificaciones. ${unreadNotifications} sin leer`
+                : "Abrir notificaciones"
+            }
+            title={
+              unreadNotifications > 0
+                ? `${unreadNotifications} notificación(es) sin leer`
+                : "Notificaciones"
+            }
             style={{
               position: "absolute",
               right: "4px",
               top: "50%",
               transform: "translateY(-50%)",
               zIndex: 20,
-              margin: 0
+              margin: 0,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              overflow: "visible"
             }}
           >
-            🔔
+            {unreadNotifications > 0 ? (
+              <img
+                src="/mascota_sola_fondo_transparente.gif"
+                alt="Mascota de LIGA 4VS4 anunciando notificaciones"
+                draggable="false"
+                style={{
+                  display: "block",
+                  width: "58px",
+                  height: "58px",
+                  objectFit: "contain",
+                  pointerEvents: "none",
+                  filter:
+                    "drop-shadow(0 0 5px rgba(0, 217, 255, 0.75))"
+                }}
+                onError={(event) => {
+                  console.error(
+                    "[LIGA4VS4] No se pudo cargar /mascota_sola_fondo_transparente.gif. Comprueba que esté dentro de public."
+                  );
+                  event.currentTarget.style.display = "none";
+                }}
+              />
+            ) : (
+              <span aria-hidden="true">🔔</span>
+            )}
 
-            {unreadNotifications >
-              0 && (
+            {unreadNotifications > 0 && (
               <span className="notification-counter">
-                {unreadNotifications >
-                99
+                {unreadNotifications > 99
                   ? "99+"
                   : unreadNotifications}
               </span>
