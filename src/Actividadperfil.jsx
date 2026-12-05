@@ -1184,6 +1184,50 @@ export default function useActividadPerfil({
     }
   };
 
+  const unequipOwnOperator = async () => {
+    if (!user?.uid || !ownProfile?.operadorId || operatorsSaving) return;
+
+    const confirmed = window.confirm(
+      "¿DESEAS DESEQUIPAR TU OPERADOR ACTUAL?"
+    );
+    if (!confirmed) return;
+
+    setOperatorsSaving(true);
+    setOwnProfileError("");
+    setOwnProfileMessage("");
+
+    try {
+      await requestOperatorCatalog("deselectOperator");
+
+      const emptyOperatorFields = {
+        operadorId: "",
+        operadorNombre: "",
+        operadorDescripcion: "",
+        operadorImagenUrl: "",
+        operadorImagenKey: ""
+      };
+
+      setOwnProfile((previous) =>
+        previous ? { ...previous, ...emptyOperatorFields } : previous
+      );
+
+      setSelectedPlayerProfile((previous) => {
+        if (previous?.uid !== user.uid) return previous;
+        return { ...previous, ...emptyOperatorFields };
+      });
+
+      setOperatorDraftId("");
+      setOwnProfileMessage("OPERADOR DESEQUIPADO CORRECTAMENTE.");
+    } catch (error) {
+      console.error("Error desequipando el operador:", error);
+      setOwnProfileError(
+        error.message || "NO SE PUDO DESEQUIPAR EL OPERADOR."
+      );
+    } finally {
+      setOperatorsSaving(false);
+    }
+  };
+
   // =========================================
   // GUARDAR BIOGRAFÍA
   // =========================================
@@ -1838,6 +1882,31 @@ export default function useActividadPerfil({
                         <strong style={{ display: "block", color: "#FFD36A", fontSize: "11px" }}>{ownProfile.operadorNombre}</strong>
                       </span>
                     </div>
+                  )}
+
+                  {ownProfile.operadorNombre && (
+                    <button
+                      type="button"
+                      onClick={unequipOwnOperator}
+                      disabled={operatorsSaving}
+                      style={{
+                        width: "100%",
+                        maxWidth: "260px",
+                        marginTop: "9px",
+                        padding: "11px 14px",
+                        borderRadius: "9px",
+                        border: "1px solid rgba(255,85,105,.65)",
+                        background: "linear-gradient(135deg,rgba(150,25,45,.3),rgba(65,10,20,.42))",
+                        color: "#FF8292",
+                        fontSize: "11px",
+                        fontWeight: 1000,
+                        letterSpacing: "1px",
+                        cursor: operatorsSaving ? "wait" : "pointer",
+                        opacity: operatorsSaving ? 0.65 : 1
+                      }}
+                    >
+                      {operatorsSaving ? "DESEQUIPANDO..." : "DESEQUIPAR OPERADOR"}
+                    </button>
                   )}
                 </div>
 
