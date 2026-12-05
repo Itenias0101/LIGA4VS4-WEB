@@ -1867,9 +1867,9 @@ export default function App() {
             backdrop-filter: blur(2px) !important;
           }
 
-          /* La mascota de notificaciones permanece fija, sin giros. */
+          /* La mascota sube y gira suavemente sin girar el contador rojo. */
           .menu-notifications-mascot img {
-            transform: none !important;
+            transform: scaleX(-1) !important;
             animation: none !important;
           }
 
@@ -1877,7 +1877,7 @@ export default function App() {
             .competition-grid {
               grid-template-rows: repeat(3, 94px) !important;
               gap: 6px !important;
-              margin-top: -72px !important;
+              margin-top: 0 !important;
             }
 
             .competition-card {
@@ -1936,10 +1936,7 @@ export default function App() {
           }
 
           @media (prefers-reduced-motion: reduce) {
-            .menu-notifications-mascot img {
-              animation: none !important;
-              transform: none !important;
-            }
+            .menu-notifications-mascot img { animation: none !important; }
           }
         `}</style>
         <div
@@ -2309,6 +2306,7 @@ export default function App() {
                   width: "58px",
                   height: "58px",
                   objectFit: "contain",
+                  transform: "scaleX(-1)",
                   pointerEvents: "none",
                   filter:
                     "drop-shadow(0 0 5px rgba(0, 217, 255, 0.75))"
