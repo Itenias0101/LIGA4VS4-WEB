@@ -1,11 +1,19 @@
 
-const CACHE_NAME = "liga4vs4-shell-v1";
-const APP_SHELL = ["/", "/manifest.webmanifest", "/icon.svg"];
+const CACHE_NAME = "liga4vs4-shell-v2";
+
+const APP_SHELL = [
+  "/",
+  "/manifest.webmanifest",
+  "/icon.svg"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.addAll(APP_SHELL)
+    )
   );
+
   self.skipWaiting();
 });
 
@@ -17,15 +25,15 @@ self.addEventListener("activate", (event) => {
           .filter((key) => key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       )
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
   const url = new URL(event.request.url);
+
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
@@ -33,10 +41,12 @@ self.addEventListener("fetch", (event) => {
       .then((response) => {
         if (response.ok && response.type === "basic") {
           const copy = response.clone();
+
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, copy);
           });
         }
+
         return response;
       })
       .catch(() =>
