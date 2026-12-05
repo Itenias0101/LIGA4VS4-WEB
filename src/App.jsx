@@ -619,6 +619,17 @@ const parsePlayerStatsCSV = (csvText) => {
     losses: findHeaderIndex(
       headers,
       ["MAPASPERDIDOS", "PERDIDOS"]
+    ),
+    pointTime: findHeaderIndex(
+      headers,
+      [
+        "TIEMPOENPTO",
+        "TIEMPOENPUNTO",
+        "TIEMPOENELPUNTO",
+        "TIEMPOPTO",
+        "TIEMPOOBJETIVO",
+        "TIEMPOENOBJETIVO"
+      ]
     )
   };
 
@@ -671,6 +682,11 @@ const parsePlayerStatsCSV = (csvText) => {
           ? parseNumber(row[indexes.losses])
           : 0;
 
+      const pointTime =
+        indexes.pointTime >= 0
+          ? String(row[indexes.pointTime] || "").trim()
+          : "";
+
       return {
         player,
         normalizedPlayer:
@@ -688,6 +704,7 @@ const parsePlayerStatsCSV = (csvText) => {
         maps,
         wins,
         losses,
+        pointTime,
         hasMaps: indexes.maps >= 0,
         hasWins: indexes.wins >= 0,
         hasLosses: indexes.losses >= 0
@@ -876,6 +893,12 @@ export default function App() {
 
   const [expandedTeam, setExpandedTeam] =
     useState(null);
+
+  const [menuPlayerStats, setMenuPlayerStats] =
+    useState(null);
+
+  const [menuStatsLoading, setMenuStatsLoading] =
+    useState(false);
 
   // =========================================
   // BARRA DE AVISOS FIRESTORE
@@ -1391,6 +1414,64 @@ export default function App() {
   } = perfil;
 
   // =========================================
+  // ESTADÍSTICAS DEL JUGADOR EN EL MENÚ PRINCIPAL
+  // =========================================
+
+  useEffect(() => {
+    const officialNick = String(ownProfile?.nick || "").trim();
+
+    if (!user || !officialNick) {
+      setMenuPlayerStats(null);
+      setMenuStatsLoading(false);
+      return undefined;
+    }
+
+    let active = true;
+    setMenuStatsLoading(true);
+
+    const loadMenuStats = async () => {
+      try {
+        const response = await fetch(STATS_CSV_URL, {
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error(
+            `No se pudieron cargar las estadísticas (${response.status}).`
+          );
+        }
+
+        const csvText = await response.text();
+        const allStats = parsePlayerStatsCSV(csvText);
+        const stats = getPlayerStats(allStats, officialNick);
+
+        if (active) {
+          setMenuPlayerStats(stats);
+        }
+      } catch (statsError) {
+        console.error(
+          "[LIGA4VS4] Error cargando estadísticas del menú:",
+          statsError
+        );
+
+        if (active) {
+          setMenuPlayerStats(null);
+        }
+      } finally {
+        if (active) {
+          setMenuStatsLoading(false);
+        }
+      }
+    };
+
+    loadMenuStats();
+
+    return () => {
+      active = false;
+    };
+  }, [user?.uid, ownProfile?.nick]);
+
+  // =========================================
   // CERRAR SESIÓN
   // =========================================
 
@@ -1854,89 +1935,270 @@ export default function App() {
           className="menu-top"
           style={{
             position: "relative",
-            minHeight: "125px",
-            height: "125px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            minHeight: "455px",
+            height: "455px",
+            display: "block",
             width: "100%",
             overflow: "visible",
             zIndex: 1
           }}
         >
-
-          {/* =====================================
-              SANTA NAVIDEÑO
-              public/santa.png
-          ====================================== */}
-
           <div
-            className="menu-sponsor"
+            className="menu-hologram-scene"
             style={{
               position: "absolute",
-              left: "50%",
-              top: "-65px",
-              transform: "translateX(-50%)",
+              inset: 0,
               width: "100%",
-              height: "330px",
-              display: "flex",
-              alignItems: "flex-start",
-              justifyContent: "center",
+              height: "100%",
               overflow: "visible",
-              pointerEvents: "none",
-              zIndex: 2,
-              background:
-                "radial-gradient(ellipse at center 42%, rgba(0, 217, 255, 0.34) 0%, rgba(0, 150, 255, 0.22) 20%, rgba(0, 90, 180, 0.11) 42%, transparent 70%)",
-              filter:
-                "drop-shadow(0 0 22px rgba(0, 217, 255, 0.28))"
+              pointerEvents: "none"
             }}
           >
-            <img
-              src={
-                String(ownProfile?.operadorImagenUrl || "").trim().startsWith("https://")
-                  ? ownProfile.operadorImagenUrl
-                  : "/santa.png"
-              }
-              alt={
-                ownProfile?.operadorNombre
-                  ? `Operador ${ownProfile.operadorNombre} de LIGA4VS4`
-                  : "Santa Claus LIGA4VS4"
-              }
-              draggable="false"
+            <div
+              className="menu-teleport-aura"
               style={{
-                position: "relative",
-                width: "auto",
-                height: "310px",
-                maxWidth: "none",
-                maxHeight: "none",
-                objectFit: "contain",
-                objectPosition: "center top",
-                display: "block",
-                transform: "translateY(-12px)",
-                filter:
-                  "drop-shadow(0 0 10px rgba(0, 217, 255, 0.60)) drop-shadow(0 0 28px rgba(0, 150, 255, 0.35))",
-                zIndex: 1
-              }}
-              onError={(event) => {
-                const fallbackImage = "/santa.png";
-
-                if (event.currentTarget.src.endsWith(fallbackImage)) {
-                  console.error(
-                    "[LIGA4VS4] No se pudo cargar /santa.png. Revisa que el archivo esté exactamente en public/santa.png"
-                  );
-                  event.currentTarget.style.opacity = "0";
-                  return;
-                }
-
-                console.warn(
-                  "[LIGA4VS4] No se pudo cargar la imagen del operador. Se mostrará Santa como alternativa."
-                );
-
-                event.currentTarget.src = fallbackImage;
-                event.currentTarget.alt = "Santa Claus LIGA4VS4";
+                position: "absolute",
+                left: "50%",
+                top: "8px",
+                transform: "translateX(-50%)",
+                width: "min(76vw, 390px)",
+                height: "min(76vw, 390px)",
+                borderRadius: "50%",
+                background: "radial-gradient(circle, rgba(0,217,255,.19) 0%, rgba(0,120,255,.12) 42%, rgba(0,217,255,.035) 62%, transparent 72%)",
+                boxShadow: "0 0 35px rgba(0,190,255,.22), inset 0 0 28px rgba(0,217,255,.16)"
               }}
             />
+
+            <div
+              className="menu-teleport-ring menu-teleport-ring-outer"
+              style={{
+                position: "absolute",
+                left: "50%",
+                top: "15px",
+                transform: "translateX(-50%)",
+                width: "min(72vw, 365px)",
+                height: "min(72vw, 365px)",
+                border: "2px solid rgba(0,217,255,.78)",
+                borderRadius: "50%",
+                boxShadow: "0 0 10px #00D9FF, inset 0 0 15px rgba(0,217,255,.55)"
+              }}
+            />
+
+            <div
+              className="menu-teleport-ring menu-teleport-ring-inner"
+              style={{
+                position: "absolute",
+                left: "50%",
+                top: "34px",
+                transform: "translateX(-50%)",
+                width: "min(62vw, 315px)",
+                height: "min(62vw, 315px)",
+                border: "1px dashed rgba(88,226,255,.8)",
+                borderRadius: "50%",
+                boxShadow: "0 0 18px rgba(0,217,255,.35), inset 0 0 20px rgba(0,217,255,.20)"
+              }}
+            />
+
+            <div
+              className="menu-teleport-floor"
+              style={{
+                position: "absolute",
+                left: "50%",
+                top: "318px",
+                transform: "translateX(-50%)",
+                width: "min(92vw, 520px)",
+                height: "68px",
+                borderRadius: "50%",
+                border: "3px solid #00D9FF",
+                background: "radial-gradient(ellipse, rgba(0,217,255,.36) 0%, rgba(0,120,255,.13) 48%, transparent 72%)",
+                boxShadow: "0 0 12px #00D9FF, 0 0 32px rgba(0,217,255,.72), inset 0 0 16px rgba(0,217,255,.65)"
+              }}
+            />
+
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 1000 455"
+              preserveAspectRatio="none"
+              style={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                overflow: "visible",
+                zIndex: 2,
+                pointerEvents: "none",
+                filter: "drop-shadow(0 0 5px #00D9FF) drop-shadow(0 0 11px rgba(0,217,255,.75))"
+              }}
+            >
+              <g fill="none" stroke="#00D9FF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+                {/* Las conexiones nacen detrás del operador y se abren hacia los laterales. */}
+                <path d="M 445 155 L 365 155 L 300 112 L 55 112" />
+                <path d="M 555 155 L 635 155 L 700 112 L 945 112" />
+                <path d="M 435 335 L 365 335 L 300 320 L 55 320" />
+                <path d="M 565 335 L 635 335 L 700 320 L 945 320" />
+              </g>
+              <g fill="#D9FCFF" stroke="#00D9FF" strokeWidth="3">
+                <circle cx="445" cy="155" r="5" />
+                <circle cx="555" cy="155" r="5" />
+                <circle cx="435" cy="335" r="5" />
+                <circle cx="565" cy="335" r="5" />
+                <circle cx="300" cy="112" r="4" />
+                <circle cx="700" cy="112" r="4" />
+                <circle cx="300" cy="320" r="4" />
+                <circle cx="700" cy="320" r="4" />
+              </g>
+            </svg>
+
+            {/* Estadísticas flotantes: solo texto y números, sin recuadros. */}
+            <div className="menu-stat-text menu-stat-kills" style={{ position: "absolute", left: "4%", top: "48px", width: "24%", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "1px", color: "#F4FCFF", textAlign: "left", zIndex: 4, pointerEvents: "none", textShadow: "0 0 8px rgba(0,217,255,.45)" }}>
+              <span style={{ fontSize: "clamp(11px, 3.5vw, 17px)", fontWeight: 900, letterSpacing: ".06em" }}>KILLS</span>
+              <strong style={{ color: "#00E9FF", fontSize: "clamp(20px, 6vw, 30px)", lineHeight: 1.05, textShadow: "0 0 12px rgba(0,217,255,.8)" }}>
+                {menuStatsLoading ? "..." : formatNumber(menuPlayerStats?.kills || 0)}
+              </strong>
+            </div>
+
+            <div className="menu-stat-text menu-stat-deaths" style={{ position: "absolute", right: "4%", top: "48px", width: "24%", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "1px", color: "#F4FCFF", textAlign: "right", zIndex: 4, pointerEvents: "none", textShadow: "0 0 8px rgba(0,217,255,.45)" }}>
+              <span style={{ fontSize: "clamp(11px, 3.5vw, 17px)", fontWeight: 900, letterSpacing: ".06em" }}>MUERTES</span>
+              <strong style={{ color: "#00E9FF", fontSize: "clamp(20px, 6vw, 30px)", lineHeight: 1.05, textShadow: "0 0 12px rgba(0,217,255,.8)" }}>
+                {menuStatsLoading ? "..." : formatNumber(menuPlayerStats?.deaths || 0)}
+              </strong>
+            </div>
+
+            <div className="menu-stat-text menu-stat-assists" style={{ position: "absolute", left: "4%", top: "260px", width: "24%", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "1px", color: "#F4FCFF", textAlign: "left", zIndex: 4, pointerEvents: "none", textShadow: "0 0 8px rgba(0,217,255,.45)" }}>
+              <span style={{ fontSize: "clamp(10px, 3vw, 15px)", fontWeight: 900, letterSpacing: ".02em" }}>ASISTENCIAS</span>
+              <strong style={{ color: "#00E9FF", fontSize: "clamp(20px, 6vw, 30px)", lineHeight: 1.05, textShadow: "0 0 12px rgba(0,217,255,.8)" }}>
+                {menuStatsLoading ? "..." : formatNumber(menuPlayerStats?.assists || 0)}
+              </strong>
+            </div>
+
+            <div className="menu-stat-text menu-stat-time" style={{ position: "absolute", right: "4%", top: "260px", width: "24%", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "1px", color: "#F4FCFF", textAlign: "right", zIndex: 4, pointerEvents: "none", textShadow: "0 0 8px rgba(0,217,255,.45)" }}>
+              <span style={{ fontSize: "clamp(8px, 2.7vw, 13px)", fontWeight: 900, letterSpacing: ".015em", whiteSpace: "nowrap" }}>TIEMPO EN PTO</span>
+              <strong style={{ color: "#00E9FF", fontSize: "clamp(14px, 4.3vw, 23px)", lineHeight: 1.1, whiteSpace: "nowrap", textShadow: "0 0 12px rgba(0,217,255,.8)" }}>
+                {menuStatsLoading ? "..." : (menuPlayerStats?.pointTime || "—")}
+              </strong>
+            </div>
+
+            <div
+              className="menu-sponsor"
+              style={{
+                position: "absolute",
+                left: "50%",
+                top: "-4px",
+                transform: "translateX(-50%)",
+                width: "48%",
+                height: "365px",
+                display: "flex",
+                alignItems: "flex-start",
+                justifyContent: "center",
+                overflow: "visible",
+                pointerEvents: "none",
+                zIndex: 3,
+                background: "radial-gradient(ellipse at center 78%, rgba(0,217,255,.22), transparent 68%)"
+              }}
+            >
+              <img
+                src={
+                  String(ownProfile?.operadorImagenUrl || "").trim().startsWith("https://")
+                    ? ownProfile.operadorImagenUrl
+                    : "/santa.png"
+                }
+                alt={
+                  ownProfile?.operadorNombre
+                    ? `Operador ${ownProfile.operadorNombre} de LIGA4VS4`
+                    : "Operador del participante"
+                }
+                draggable="false"
+                style={{
+                  position: "relative",
+                  width: "auto",
+                  height: "350px",
+                  maxWidth: "none",
+                  maxHeight: "none",
+                  objectFit: "contain",
+                  objectPosition: "center top",
+                  display: "block",
+                  transform: "translateY(-2px)",
+                  filter: "drop-shadow(0 0 10px rgba(0,217,255,.85)) drop-shadow(0 0 28px rgba(0,150,255,.55))",
+                  zIndex: 1
+                }}
+                onError={(event) => {
+                  const fallbackImage = "/santa.png";
+
+                  if (event.currentTarget.src.endsWith(fallbackImage)) {
+                    event.currentTarget.style.opacity = "0";
+                    return;
+                  }
+
+                  event.currentTarget.src = fallbackImage;
+                  event.currentTarget.alt = "Operador del participante";
+                }}
+              />
+            </div>
+
+            <div
+              className="menu-player-nameplate"
+              style={{
+                position: "absolute",
+                left: "50%",
+                bottom: "0",
+                transform: "translateX(-50%)",
+                minWidth: "42%",
+                maxWidth: "70%",
+                padding: "9px 24px",
+                boxSizing: "border-box",
+                textAlign: "center",
+                color: "#F3FCFF",
+                fontSize: "clamp(17px, 4.8vw, 25px)",
+                fontWeight: 1000,
+                letterSpacing: ".08em",
+                textTransform: "uppercase",
+                border: "2px solid #00D9FF",
+                background: "linear-gradient(180deg, rgba(0,33,57,.97), rgba(0,7,18,.98))",
+                clipPath: "polygon(8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%, 0 50%)",
+                boxShadow: "0 0 12px rgba(0,217,255,.8), inset 0 0 15px rgba(0,217,255,.25)",
+                textShadow: "0 0 9px rgba(0,217,255,.65)",
+                zIndex: 5
+              }}
+            >
+              {String(
+                ownProfile?.nick ||
+                user?.displayName ||
+                user?.email?.split("@")[0] ||
+                "PARTICIPANTE"
+              ).trim()}
+            </div>
           </div>
+
+          <style>{`
+            @keyframes menuTeleportPulse {
+              0%, 100% { opacity: .72; transform: translateX(-50%) scale(.98); }
+              50% { opacity: 1; transform: translateX(-50%) scale(1.025); }
+            }
+            @keyframes menuTeleportSpin {
+              from { transform: translateX(-50%) rotate(0deg); }
+              to { transform: translateX(-50%) rotate(360deg); }
+            }
+            .menu-teleport-aura { animation: menuTeleportPulse 3.2s ease-in-out infinite; }
+            .menu-teleport-ring-outer { animation: menuTeleportSpin 18s linear infinite; border-style: dashed !important; }
+            .menu-teleport-ring-inner { animation: menuTeleportSpin 12s linear infinite reverse; }
+            .menu-teleport-floor { animation: menuTeleportPulse 2.2s ease-in-out infinite; }
+            @media (max-width: 420px) {
+              .menu-top { min-height: 430px !important; height: 430px !important; }
+              .menu-sponsor { width: 54% !important; height: 340px !important; }
+              .menu-sponsor img { height: 325px !important; }
+              .menu-stat-text { width: 25% !important; }
+              .menu-stat-assists, .menu-stat-time { top: 250px !important; }
+              .menu-stat-time strong { font-size: clamp(13px, 4vw, 19px) !important; }
+              .menu-player-nameplate { bottom: 0 !important; }
+              .menu-teleport-floor { top: 300px !important; }
+            }
+            @media (prefers-reduced-motion: reduce) {
+              .menu-teleport-aura, .menu-teleport-ring-outer,
+              .menu-teleport-ring-inner, .menu-teleport-floor {
+                animation: none !important;
+              }
+            }
+          `}</style>
 
           {/* =====================================
               NOTIFICACIONES: CAMPANA / MASCOTA
