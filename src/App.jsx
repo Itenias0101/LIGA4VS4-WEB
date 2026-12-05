@@ -1874,6 +1874,12 @@ export default function App() {
           }
 
           @media (max-width: 700px) {
+            /* Acerca las seis tarjetas a la plataforma del portal. */
+            .menu-top {
+              min-height: 195px !important;
+              height: 195px !important;
+            }
+
             .competition-grid {
               grid-template-rows: repeat(3, 94px) !important;
               gap: 6px !important;
