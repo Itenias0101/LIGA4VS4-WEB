@@ -1962,22 +1962,22 @@ export default function App() {
             <style>{`
               .menu-portal-scene {
                 isolation: isolate;
-                background: radial-gradient(ellipse at 50% 48%, rgba(0,217,255,.30) 0%, rgba(0,150,255,.16) 27%, rgba(0,90,180,.07) 48%, transparent 72%);
+                background: radial-gradient(ellipse at 50% 55%, rgba(0,217,255,.34) 0%, rgba(0,150,255,.20) 30%, rgba(0,90,180,.09) 52%, transparent 74%);
                 filter: drop-shadow(0 0 22px rgba(0,217,255,.24));
               }
 
               .menu-portal-halo {
                 position: absolute;
                 left: 50%;
-                top: 7px;
-                width: min(78vw, 306px);
+                top: 2px;
+                width: min(84vw, 340px);
                 aspect-ratio: 1;
                 transform: translateX(-50%);
                 border: 2px solid rgba(0,220,255,.82);
                 border-radius: 50%;
                 z-index: 0;
-                background: radial-gradient(circle, rgba(0,217,255,.17) 0%, rgba(0,100,190,.09) 48%, transparent 72%);
-                box-shadow: 0 0 12px rgba(0,217,255,.9), inset 0 0 22px rgba(0,217,255,.42), 0 0 42px rgba(0,145,255,.38);
+                background: radial-gradient(circle, rgba(0,217,255,.25) 0%, rgba(0,145,230,.15) 43%, rgba(0,65,130,.08) 64%, transparent 76%);
+                box-shadow: 0 0 15px rgba(0,225,255,1), inset 0 0 28px rgba(0,217,255,.55), 0 0 52px rgba(0,145,255,.52), 0 0 86px rgba(0,110,255,.22);
                 animation: menuPortalHaloPulse 3.2s ease-in-out infinite;
               }
 
@@ -2039,14 +2039,14 @@ export default function App() {
                 left: 50%;
                 bottom: 31px;
                 width: min(72%, 270px);
-                height: 112px;
+                height: 142px;
                 transform: translateX(-50%);
                 display: flex;
                 justify-content: space-evenly;
                 align-items: flex-end;
                 z-index: 2;
-                opacity: .82;
-                filter: drop-shadow(0 0 7px #00dfff);
+                opacity: .94;
+                filter: drop-shadow(0 0 9px #00dfff) drop-shadow(0 0 18px rgba(0,160,255,.7));
                 overflow: hidden;
                 -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 22%, #000 78%, transparent 100%);
                 mask-image: linear-gradient(to top, transparent 0%, #000 22%, #000 78%, transparent 100%);
@@ -2070,15 +2070,19 @@ export default function App() {
                 position: absolute;
                 left: 50%;
                 bottom: 0;
-                width: min(98%, 440px);
-                height: 55px;
+                width: min(98%, 460px);
+                height: 66px;
                 transform: translateX(-50%);
                 border: 3px solid rgba(0,225,255,.98);
                 border-radius: 50%;
                 z-index: 4;
-                background: radial-gradient(ellipse at center, rgba(0,232,255,.30) 0%, rgba(0,140,220,.13) 48%, rgba(0,15,35,.08) 72%, transparent 100%);
-                box-shadow: 0 0 9px #00eaff, 0 0 22px rgba(0,217,255,.92), 0 0 48px rgba(0,145,255,.55), inset 0 0 15px rgba(0,225,255,.7);
+                background: radial-gradient(ellipse at center, rgba(130,250,255,.48) 0%, rgba(0,225,255,.27) 22%, rgba(0,140,220,.16) 49%, rgba(0,15,35,.08) 72%, transparent 100%);
+                box-shadow: 0 0 11px #00eaff, 0 0 26px rgba(0,217,255,1), 0 0 58px rgba(0,145,255,.72), inset 0 0 19px rgba(0,225,255,.9);
                 animation: menuPortalFloorPulse 2.4s ease-in-out infinite;
+              }
+
+              .menu-portal-floor {
+                transform: translateX(-50%) perspective(520px) rotateX(7deg);
               }
 
               .menu-portal-floor::before,
@@ -2193,8 +2197,8 @@ export default function App() {
             style={{
               position: "absolute",
               right: "4px",
-              top: "50%",
-              transform: "translateY(-50%)",
+              top: "4px",
+              transform: "none",
               zIndex: 20,
               margin: 0,
               display: "flex",
@@ -2242,20 +2246,11 @@ export default function App() {
           renderNotifications()}
 
         <div
-          className="menu-section-heading"
-          style={{
-            position: "relative",
-            zIndex: 10
-          }}
-        >
-          CENTRO DE COMPETICIÓN
-        </div>
-
-        <div
           className="competition-grid"
           style={{
             position: "relative",
-            zIndex: 11
+            zIndex: 11,
+            marginTop: "42px"
           }}
         >
           {menuItems.map((item) => (
@@ -2264,6 +2259,12 @@ export default function App() {
               type="button"
               className={`competition-card competition-card-${item.id}`}
               onClick={() => navigateTo(item.id)}
+              style={{
+                minHeight: "0",
+                height: "clamp(142px, 39vw, 166px)",
+                paddingTop: "8px",
+                paddingBottom: "9px"
+              }}
             >
               <span className="competition-card-snow" aria-hidden="true" />
               <span className="competition-card-ribbon" aria-hidden="true" />
