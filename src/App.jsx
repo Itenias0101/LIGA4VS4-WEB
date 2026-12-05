@@ -1852,73 +1852,104 @@ export default function App() {
       >
         {/* Ajuste vertical exclusivo de las seis tarjetas en móviles. */}
         <style>{`
+          /* Panel de avisos tipo cristal: deja ver el personaje y el portal detrás. */
+          .menu-notifications-panel {
+            background: rgba(3, 16, 30, .48) !important;
+            -webkit-backdrop-filter: blur(3px) saturate(125%) !important;
+            backdrop-filter: blur(3px) saturate(125%) !important;
+            border: 1px solid rgba(0, 217, 255, .72) !important;
+            box-shadow: 0 0 22px rgba(0, 217, 255, .22), inset 0 0 24px rgba(0, 217, 255, .055) !important;
+          }
+
+          .menu-notifications-panel .notification-item {
+            background: rgba(4, 25, 43, .42) !important;
+            -webkit-backdrop-filter: blur(2px) !important;
+            backdrop-filter: blur(2px) !important;
+          }
+
+          /* La mascota sube y gira suavemente sin girar el contador rojo. */
+          .menu-notifications-mascot img {
+            transform-origin: 50% 50%;
+            animation: menuNotificationMascotSpin 8s linear infinite;
+          }
+
+          @keyframes menuNotificationMascotSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+          }
+
           @media (max-width: 700px) {
             .competition-grid {
-              grid-template-rows: repeat(3, clamp(116px, 14vh, 126px)) !important;
-              gap: 7px !important;
+              grid-template-rows: repeat(3, 94px) !important;
+              gap: 6px !important;
+              margin-top: 0 !important;
             }
 
             .competition-card {
               min-height: 0 !important;
-              height: clamp(116px, 14vh, 126px) !important;
-              padding: 9px 5px 7px !important;
-              gap: 3px !important;
+              height: 94px !important;
+              padding: 6px 4px 5px !important;
+              gap: 2px !important;
               justify-content: flex-start !important;
             }
 
             .competition-card-art {
-              height: 39px !important;
-              min-height: 39px !important;
-              font-size: clamp(34px, 9vw, 44px) !important;
-              flex: 0 0 39px !important;
+              height: 31px !important;
+              min-height: 31px !important;
+              font-size: clamp(30px, 8vw, 38px) !important;
+              flex: 0 0 31px !important;
             }
 
             .competition-card-title {
-              min-height: 24px !important;
-              padding: 2px 2px !important;
-              font-size: clamp(7px, 2vw, 9px) !important;
-              line-height: 1.1 !important;
-            }
-
-            .competition-card-subtitle {
-              min-height: 18px !important;
-              padding: 2px 2px !important;
-              font-size: clamp(6.5px, 1.65vw, 8px) !important;
+              min-height: 21px !important;
+              padding: 1px 2px !important;
+              font-size: clamp(6.5px, 1.85vw, 8.5px) !important;
               line-height: 1.05 !important;
             }
 
+            .competition-card-subtitle {
+              min-height: 17px !important;
+              padding: 2px 2px !important;
+              font-size: clamp(6px, 1.55vw, 7.5px) !important;
+              line-height: 1 !important;
+            }
+
             .competition-card-arrow {
-              right: 7px !important;
-              bottom: 12px !important;
-              font-size: 18px !important;
+              right: 6px !important;
+              bottom: 10px !important;
+              font-size: 16px !important;
             }
           }
 
           @media (max-width: 360px) {
             .competition-grid {
-              grid-template-rows: repeat(3, 112px) !important;
-              gap: 6px !important;
+              grid-template-rows: repeat(3, 88px) !important;
+              gap: 5px !important;
             }
 
             .competition-card {
-              height: 112px !important;
-              padding: 8px 4px 6px !important;
+              height: 88px !important;
+              padding: 5px 3px 4px !important;
             }
 
             .competition-card-art {
-              height: 35px !important;
-              min-height: 35px !important;
-              flex-basis: 35px !important;
-              font-size: 35px !important;
+              height: 28px !important;
+              min-height: 28px !important;
+              flex-basis: 28px !important;
+              font-size: 30px !important;
             }
+          }
+
+          @media (prefers-reduced-motion: reduce) {
+            .menu-notifications-mascot img { animation: none !important; }
           }
         `}</style>
         <div
           className="menu-top"
           style={{
             position: "relative",
-            minHeight: "125px",
-            height: "125px",
+            minHeight: "285px",
+            height: "285px",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -2260,7 +2291,7 @@ export default function App() {
             style={{
               position: "absolute",
               right: "4px",
-              top: "4px",
+              top: "-12px",
               transform: "none",
               zIndex: 20,
               margin: 0,
@@ -2313,7 +2344,7 @@ export default function App() {
           style={{
             position: "relative",
             zIndex: 11,
-            marginTop: "42px"
+            marginTop: "0px"
           }}
         >
           {menuItems.map((item) => (
@@ -2324,9 +2355,9 @@ export default function App() {
               onClick={() => navigateTo(item.id)}
               style={{
                 minHeight: "0",
-                height: "clamp(116px, 14vh, 126px)",
-                paddingTop: "9px",
-                paddingBottom: "7px"
+                height: "94px",
+                paddingTop: "6px",
+                paddingBottom: "5px"
               }}
             >
               <span className="competition-card-snow" aria-hidden="true" />
