@@ -864,15 +864,16 @@ export default function UltimosResultados({
 }
 
 .ur-batalla-izquierda .ur-mascota-disparando {
-  animation: ur-disparar-izquierda 1.25s ease 3.05s forwards;
+  animation: ur-disparar-izquierda 1.25s ease 2.95s forwards;
 }
 
 .ur-batalla-derecha .ur-mascota-disparando {
-  animation: ur-disparar-derecha 1.25s ease 3.05s forwards;
+  animation: ur-disparar-derecha 1.25s ease 2.95s forwards;
   transform: translate(-50%, -50%) scaleX(-1);
 }
 
-/* La mascota y su globo forman un solo grupo: el texto viaja con ella. */
+/* La mascota y su globo forman un solo grupo: el texto viaja con ella.
+   El regreso comienza justo al terminar el disparo y dura más para salir con calma. */
 .ur-regreso-grupo {
   position: absolute;
   z-index: 15;
@@ -890,11 +891,11 @@ export default function UltimosResultados({
 }
 
 .ur-batalla-izquierda .ur-regreso-grupo {
-  animation: ur-grupo-regreso-izquierda 2.35s cubic-bezier(.42,0,.58,1) 4.95s forwards;
+  animation: ur-grupo-regreso-izquierda 2.9s cubic-bezier(.35,0,.25,1) 4.2s forwards;
 }
 
 .ur-batalla-derecha .ur-regreso-grupo {
-  animation: ur-grupo-regreso-derecha 2.35s cubic-bezier(.42,0,.58,1) 4.95s forwards;
+  animation: ur-grupo-regreso-derecha 2.9s cubic-bezier(.35,0,.25,1) 4.2s forwards;
 }
 
 .ur-mascota-regreso-img {
@@ -912,11 +913,11 @@ export default function UltimosResultados({
 
 /* Giro de 180° al comenzar el regreso, sin voltear el texto. */
 .ur-batalla-izquierda .ur-mascota-regreso-img {
-  animation: ur-giro-regreso-izquierda .55s ease 4.95s both;
+  animation: ur-giro-regreso-izquierda .55s ease 4.2s both;
 }
 
 .ur-batalla-derecha .ur-mascota-regreso-img {
-  animation: ur-giro-regreso-derecha .55s ease 4.95s both;
+  animation: ur-giro-regreso-derecha .55s ease 4.2s both;
 }
 
 .ur-dialogo-regreso {
@@ -984,14 +985,12 @@ export default function UltimosResultados({
 }
 
 @keyframes ur-disparar-izquierda {
-  0% { left: 70%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scale(1); }
-  8%, 82% { opacity: 1; }
+  0%, 82% { left: 70%; top: 55%; opacity: 1; transform: translate(-50%,-50%) scale(1); }
   100% { left: 70%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scale(1); }
 }
 
 @keyframes ur-disparar-derecha {
-  0% { left: 30%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scaleX(-1); }
-  8%, 82% { opacity: 1; }
+  0%, 82% { left: 30%; top: 55%; opacity: 1; transform: translate(-50%,-50%) scaleX(-1); }
   100% { left: 30%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scaleX(-1); }
 }
 
