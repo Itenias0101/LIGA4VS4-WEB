@@ -875,25 +875,25 @@ export default function UltimosResultados({
 @keyframes ur-caminar-izquierda {
   0% { left: 18%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scale(0.72); }
   8% { opacity: 1; }
-  100% { left: 76%; top: 55%; opacity: 1; transform: translate(-50%,-50%) scale(1); }
+  100% { left: 70%; top: 55%; opacity: 1; transform: translate(-50%,-50%) scale(1); }
 }
 
 @keyframes ur-caminar-derecha {
   0% { left: 82%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scaleX(-1) scale(.72); }
   8% { opacity: 1; }
-  100% { left: 24%; top: 55%; opacity: 1; transform: translate(-50%,-50%) scaleX(-1) scale(1); }
+  100% { left: 30%; top: 55%; opacity: 1; transform: translate(-50%,-50%) scaleX(-1) scale(1); }
 }
 
 @keyframes ur-disparar-izquierda {
-  0% { left: 76%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scale(1); }
+  0% { left: 70%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scale(1); }
   8%, 82% { opacity: 1; }
-  100% { left: 76%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scale(1); }
+  100% { left: 70%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scale(1); }
 }
 
 @keyframes ur-disparar-derecha {
-  0% { left: 24%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scaleX(-1); }
+  0% { left: 30%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scaleX(-1); }
   8%, 82% { opacity: 1; }
-  100% { left: 24%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scaleX(-1); }
+  100% { left: 30%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scaleX(-1); }
 }
 
 .ur-escudo-destruible-activo .ur-escudo-principal {
