@@ -2315,31 +2315,30 @@ export default function App() {
         </div>
       ) : (
         <>
-          {!user && (
-            <div
-              className="auth-only-bar"
-              style={{
-                position: "relative",
-                width: "100%",
-                minHeight: "58px",
-                display: "flex",
-                justifyContent: "flex-end",
-                alignItems: "center",
-                gap: "8px",
-                padding: "8px 18px",
-                boxSizing: "border-box",
-                zIndex: 20
-              }}
-            >
+          <div
+            className="auth-only-bar"
+            style={{
+              position: "relative",
+              width: "100%",
+              minHeight: "58px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: "8px",
+              padding: "8px 18px",
+              boxSizing: "border-box",
+              zIndex: 20
+            }}
+          >
+            {!user && (
               <button
-                type="button"
                 className="login-button"
                 onClick={() => openMode("login")}
               >
                 INICIAR SESIÓN
               </button>
-            </div>
-          )}
+            )}
+          </div>
 
           {!showCompetitionMenu ? (
             <>
@@ -2577,45 +2576,69 @@ export default function App() {
 
       {renderPlayerMenu()}
       {renderExpandedProfilePhoto()}
-      {showCompetitionMenu && activeSection === "inicio" && !playerView && (
-        <>
-          {renderOwnFloatingAvatar()}
-
-          {user && (
-            <button
-              type="button"
-              onClick={handleLogout}
-              aria-label="Cerrar sesión"
-              title="CERRAR SESIÓN"
-              style={{
-                position: "fixed",
-                right: "31px",
-                bottom: "174px",
-                width: "38px",
-                height: "38px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                padding: 0,
-                borderRadius: "50%",
-                border: "1.5px solid #00F0FF",
-                background: "radial-gradient(circle at 35% 30%, rgba(0,245,255,.28), rgba(0,12,25,.96) 72%)",
-                color: "#8FFFFF",
-                fontSize: "27px",
-                fontWeight: 900,
-                lineHeight: 1,
-                cursor: "pointer",
-                boxShadow: "0 0 7px #00EFFF, 0 0 16px rgba(0,220,255,.85), inset 0 0 9px rgba(0,230,255,.35)",
-                textShadow: "0 0 8px #00EFFF",
-                zIndex: 10001,
-                WebkitTapHighlightColor: "transparent",
-                animation: "ownProfileAvatarIn .25s ease-out"
-              }}
-            >
-              ⏻
-            </button>
-          )}
-        </>
+      {showCompetitionMenu && activeSection === "inicio" && !playerView && renderOwnFloatingAvatar()}
+      {showCompetitionMenu && activeSection === "inicio" && !playerView && user && (
+        <button
+          type="button"
+          onClick={handleLogout}
+          aria-label="Cerrar sesión"
+          title="CERRAR SESIÓN"
+          style={{
+            position: "fixed",
+            right: "56px",
+            bottom: "235px",
+            width: "40px",
+            height: "40px",
+            minWidth: "40px",
+            minHeight: "40px",
+            padding: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: "50%",
+            border: "1.5px solid #00F0FF",
+            background: "radial-gradient(circle at 35% 30%, rgba(0,245,255,.30), rgba(0,12,25,.98) 72%)",
+            color: "#D9FFFF",
+            boxShadow: "0 0 8px rgba(0,239,255,.95), 0 0 18px rgba(0,220,255,.75), inset 0 0 10px rgba(0,230,255,.38)",
+            cursor: "pointer",
+            zIndex: 10020,
+            appearance: "none",
+            WebkitTapHighlightColor: "transparent"
+          }}
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            style={{
+              display: "block",
+              width: "24px",
+              height: "24px",
+              flex: "0 0 24px",
+              overflow: "visible",
+              pointerEvents: "none",
+              filter: "drop-shadow(0 0 3px #00EFFF) drop-shadow(0 0 7px #00DFFF)"
+            }}
+          >
+            <path
+              d="M12 2.5V12"
+              fill="none"
+              stroke="#D9FFFF"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M7.05 5.95a8 8 0 1 0 9.9 0"
+              fill="none"
+              stroke="#D9FFFF"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
       )}
       {renderOwnProfile()}
 
