@@ -2586,7 +2586,7 @@ export default function App() {
           style={{
             position: "fixed",
             right: "20px",
-            bottom: "120px",
+            bottom: "100px",
             width: "40px",
             height: "40px",
             minWidth: "40px",
