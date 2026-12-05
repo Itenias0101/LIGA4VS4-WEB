@@ -168,6 +168,17 @@ export default function useActividadPerfil({
   const [marcoSaving, setMarcoSaving] = useState(false);
 
   // =========================================
+  // CATÁLOGO DE OPERADORES
+  // =========================================
+
+  const [operatorsOpen, setOperatorsOpen] = useState(false);
+  const [operatorsLoading, setOperatorsLoading] = useState(false);
+  const [operatorsSaving, setOperatorsSaving] = useState(false);
+  const [operatorsList, setOperatorsList] = useState([]);
+  const [operatorDraftId, setOperatorDraftId] = useState("");
+  const [operatorsError, setOperatorsError] = useState("");
+
+  // =========================================
   // PERFIL PÚBLICO
   // =========================================
 
@@ -370,7 +381,12 @@ export default function useActividadPerfil({
         biografia: String(profile.biografia || ""),
         fotoPerfil: photo.startsWith("https://") ? photo : "",
         gradientePerfil: String(profile.gradientePerfil || ""),
-        marcoPerfil: String(profile.marcoPerfil || "ninguno")
+        marcoPerfil: String(profile.marcoPerfil || "ninguno"),
+        operadorId: String(profile.operadorId || ""),
+        operadorNombre: String(profile.operadorNombre || ""),
+        operadorDescripcion: String(profile.operadorDescripcion || ""),
+        operadorImagenUrl: String(profile.operadorImagenUrl || ""),
+        operadorImagenKey: String(profile.operadorImagenKey || "")
       };
 
       setSelectedPlayerProfile(profileData);
@@ -417,7 +433,12 @@ export default function useActividadPerfil({
           biografia: String(profile.biografia || ""),
           fotoPerfil: photo.startsWith("https://") ? photo : "",
           gradientePerfil: String(profile.gradientePerfil || ""),
-          marcoPerfil: String(profile.marcoPerfil || "ninguno")
+          marcoPerfil: String(profile.marcoPerfil || "ninguno"),
+          operadorId: String(profile.operadorId || ""),
+          operadorNombre: String(profile.operadorNombre || ""),
+          operadorDescripcion: String(profile.operadorDescripcion || ""),
+          operadorImagenUrl: String(profile.operadorImagenUrl || ""),
+          operadorImagenKey: String(profile.operadorImagenKey || "")
         };
 
         setSelectedPlayerProfile((previous) => {
@@ -473,7 +494,12 @@ export default function useActividadPerfil({
         ? String(ownProfile.fotoPerfil)
         : "",
       gradientePerfil: String(ownProfile.gradientePerfil || ""),
-      marcoPerfil: String(ownProfile.marcoPerfil || "ninguno")
+      marcoPerfil: String(ownProfile.marcoPerfil || "ninguno"),
+      operadorId: String(ownProfile.operadorId || ""),
+      operadorNombre: String(ownProfile.operadorNombre || ""),
+      operadorDescripcion: String(ownProfile.operadorDescripcion || ""),
+      operadorImagenUrl: String(ownProfile.operadorImagenUrl || ""),
+      operadorImagenKey: String(ownProfile.operadorImagenKey || "")
     };
 
     setSelectedPlayer(publicProfile.nick);
@@ -590,7 +616,12 @@ export default function useActividadPerfil({
         ? String(ownProfile.fotoPerfil)
         : "",
       gradientePerfil: String(ownProfile.gradientePerfil || ""),
-      marcoPerfil: String(ownProfile.marcoPerfil || "ninguno")
+      marcoPerfil: String(ownProfile.marcoPerfil || "ninguno"),
+      operadorId: String(ownProfile.operadorId || ""),
+      operadorNombre: String(ownProfile.operadorNombre || ""),
+      operadorDescripcion: String(ownProfile.operadorDescripcion || ""),
+      operadorImagenUrl: String(ownProfile.operadorImagenUrl || ""),
+      operadorImagenKey: String(ownProfile.operadorImagenKey || "")
     };
 
     setSelectedPlayerProfile(ownPublicProfile);
@@ -805,6 +836,11 @@ export default function useActividadPerfil({
           : "",
         gradientePerfil: String(data.gradientePerfil || ""),
         marcoPerfil: String(data.marcoPerfil || "ninguno"),
+        operadorId: String(data.operadorId || ""),
+        operadorNombre: String(data.operadorNombre || ""),
+        operadorDescripcion: String(data.operadorDescripcion || ""),
+        operadorImagenUrl: String(data.operadorImagenUrl || ""),
+        operadorImagenKey: String(data.operadorImagenKey || ""),
         marcosDesbloqueados: Array.isArray(data.marcosDesbloqueados)
           ? data.marcosDesbloqueados.filter((id) => typeof id === "string")
           : []
@@ -839,6 +875,16 @@ export default function useActividadPerfil({
 
               ...(Object.prototype.hasOwnProperty.call(data, "marcoPerfil")
                 ? { marcoPerfil: profile.marcoPerfil }
+                : {}),
+
+              ...(Object.prototype.hasOwnProperty.call(data, "operadorId")
+                ? {
+                    operadorId: profile.operadorId,
+                    operadorNombre: profile.operadorNombre,
+                    operadorDescripcion: profile.operadorDescripcion,
+                    operadorImagenUrl: profile.operadorImagenUrl,
+                    operadorImagenKey: profile.operadorImagenKey
+                  }
                 : {}),
 
               ...(Object.prototype.hasOwnProperty.call(
@@ -986,6 +1032,155 @@ export default function useActividadPerfil({
       );
     } finally {
       setMarcoSaving(false);
+    }
+  };
+
+  // =========================================
+  // CATÁLOGO Y EQUIPAMIENTO DE OPERADORES
+  // =========================================
+
+  const requestOperatorCatalog = async (action, extra = {}) => {
+    if (!user?.uid) throw new Error("INICIA SESIÓN PARA CONTINUAR.");
+
+    const token = await user.getIdToken(true);
+    if (!token) throw new Error("NO SE PUDO VALIDAR TU SESIÓN DE FIREBASE.");
+
+    const response = await fetch(MEDIA_WORKER_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: JSON.stringify({ action, ...extra })
+    });
+
+    const responseText = await response.text();
+    let result = {};
+    try {
+      result = JSON.parse(responseText);
+    } catch {
+      throw new Error("EL SERVIDOR DEVOLVIÓ UNA RESPUESTA NO VÁLIDA.");
+    }
+
+    if (!response.ok || result.success !== true) {
+      throw new Error(
+        result.error || result.message || `ERROR DEL SERVIDOR (${response.status}).`
+      );
+    }
+
+    return result;
+  };
+
+  const openOperatorsCatalog = async () => {
+    if (!user?.uid || !ownProfile) return;
+
+    setOperatorsOpen(true);
+    setOperatorsLoading(true);
+    setOperatorsError("");
+    setOperatorDraftId(ownProfile.operadorId || "");
+
+    try {
+      const result = await requestOperatorCatalog("listActiveOperators");
+      const rawOperators = Array.isArray(result.operadores)
+        ? result.operadores
+        : Array.isArray(result.operators)
+          ? result.operators
+          : Array.isArray(result.data)
+            ? result.data
+            : [];
+
+      const normalized = rawOperators
+        .map((operator) => ({
+          id: String(operator.id || operator.operadorId || operator.uid || ""),
+          nombre: String(operator.nombre || operator.name || "OPERADOR"),
+          descripcion: String(operator.descripcion || operator.description || ""),
+          imagenUrl: String(operator.imagenUrl || operator.imageUrl || operator.url || ""),
+          imagenKey: String(operator.imagenKey || operator.imageKey || ""),
+          activo: operator.activo !== false
+        }))
+        .filter((operator) => operator.id && operator.activo && operator.imagenUrl.startsWith("https://"));
+
+      setOperatorsList(normalized);
+      if (!normalized.length) {
+        setOperatorsError("TODAVÍA NO HAY OPERADORES ACTIVOS EN EL CATÁLOGO.");
+      }
+    } catch (error) {
+      console.error("Error cargando el catálogo de operadores:", error);
+      setOperatorsError(error.message || "NO SE PUDO CARGAR EL CATÁLOGO.");
+    } finally {
+      setOperatorsLoading(false);
+    }
+  };
+
+  const closeOperatorsCatalog = () => {
+    if (operatorsSaving) return;
+    setOperatorsOpen(false);
+    setOperatorsError("");
+  };
+
+  const saveOwnOperator = async () => {
+    if (!user?.uid || !ownProfile || !operatorDraftId || operatorsSaving) return;
+
+    const selectedOperator = operatorsList.find(
+      (operator) => operator.id === operatorDraftId
+    );
+
+    if (!selectedOperator) {
+      setOperatorsError("SELECCIONA UN OPERADOR DISPONIBLE.");
+      return;
+    }
+
+    setOperatorsSaving(true);
+    setOperatorsError("");
+    setOwnProfileMessage("");
+    setOwnProfileError("");
+
+    try {
+      await requestOperatorCatalog("selectOperator", {
+        operadorId: selectedOperator.id
+      });
+
+      const operatorFields = {
+        operadorId: selectedOperator.id,
+        operadorNombre: selectedOperator.nombre,
+        operadorDescripcion: selectedOperator.descripcion,
+        operadorImagenUrl: selectedOperator.imagenUrl,
+        operadorImagenKey: selectedOperator.imagenKey
+      };
+
+      const updatedProfile = {
+        ...ownProfile,
+        ...operatorFields
+      };
+
+      setOwnProfile(updatedProfile);
+
+      if (updatedProfile.estado === "ASIGNADO" && updatedProfile.nick && updatedProfile.equipo) {
+        await setDoc(
+          doc(db, "perfiles_publicos", user.uid),
+          {
+            uid: user.uid,
+            nick: updatedProfile.nick,
+            equipo: updatedProfile.equipo,
+            ...operatorFields
+          },
+          { merge: true }
+        );
+      }
+
+      setSelectedPlayerProfile((previous) => {
+        if (previous?.uid !== user.uid) return previous;
+        return { ...previous, ...operatorFields };
+      });
+
+      setOwnProfileMessage(`OPERADOR ${selectedOperator.nombre.toUpperCase()} EQUIPADO CORRECTAMENTE.`);
+      setOperatorsOpen(false);
+    } catch (error) {
+      console.error("Error equipando el operador:", error);
+      setOperatorsError(error.message || "NO SE PUDO EQUIPAR EL OPERADOR.");
+    } finally {
+      setOperatorsSaving(false);
     }
   };
 
@@ -1592,6 +1787,58 @@ export default function useActividadPerfil({
                         frame.id === (ownProfile.marcoPerfil || "ninguno")
                     )?.nombre || "Sin marco"}
                   </small>
+                  <button
+                    type="button"
+                    onClick={openOperatorsCatalog}
+                    disabled={operatorsLoading || operatorsSaving}
+                    style={{
+                      width: "100%",
+                      maxWidth: "260px",
+                      marginTop: "12px",
+                      padding: "12px 15px",
+                      borderRadius: "9px",
+                      border: "1px solid rgba(255,190,65,.7)",
+                      background: "linear-gradient(135deg,rgba(160,105,20,.28),rgba(65,42,8,.35))",
+                      color: "#FFD36A",
+                      fontSize: "12px",
+                      fontWeight: 1000,
+                      letterSpacing: "1px",
+                      cursor: "pointer",
+                      boxShadow: "0 0 16px rgba(255,190,65,.10)"
+                    }}
+                  >
+                    {operatorsLoading ? "CARGANDO OPERADORES..." : "⚔ ELEGIR OPERADOR"}
+                  </button>
+
+                  {ownProfile.operadorNombre && (
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "9px",
+                        marginTop: "12px",
+                        padding: "8px 11px",
+                        borderRadius: "10px",
+                        border: "1px solid rgba(255,190,65,.25)",
+                        background: "rgba(255,190,65,.06)",
+                        maxWidth: "260px",
+                        width: "100%",
+                        boxSizing: "border-box"
+                      }}
+                    >
+                      {ownProfile.operadorImagenUrl && (
+                        <img
+                          src={ownProfile.operadorImagenUrl}
+                          alt={ownProfile.operadorNombre}
+                          style={{ width: "38px", height: "38px", objectFit: "contain" }}
+                        />
+                      )}
+                      <span style={{ textAlign: "left", minWidth: 0 }}>
+                        <small style={{ display: "block", color: "#AABBCB", fontSize: "9px" }}>OPERADOR EQUIPADO</small>
+                        <strong style={{ display: "block", color: "#FFD36A", fontSize: "11px" }}>{ownProfile.operadorNombre}</strong>
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div
@@ -1964,6 +2211,109 @@ export default function useActividadPerfil({
           playerName={displayName}
           marcosDesbloqueados={ownProfile?.marcosDesbloqueados || []}
         />
+
+        {operatorsOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Catálogo de operadores"
+            onClick={closeOperatorsCatalog}
+            style={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 10070,
+              display: "grid",
+              placeItems: "center",
+              padding: "14px",
+              background: "rgba(0,0,0,.88)",
+              backdropFilter: "blur(8px)"
+            }}
+          >
+            <section
+              onClick={(event) => event.stopPropagation()}
+              style={{
+                width: "min(100%, 620px)",
+                maxHeight: "90vh",
+                overflowY: "auto",
+                boxSizing: "border-box",
+                padding: "20px 16px",
+                borderRadius: "17px",
+                border: "1px solid rgba(255,190,65,.48)",
+                background: "linear-gradient(145deg,#171306,#080B12 58%,#17202B)",
+                color: "#fff",
+                boxShadow: "0 0 38px rgba(255,190,65,.12)"
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", marginBottom: "7px" }}>
+                <div>
+                  <small style={{ color: "#FFD36A", fontWeight: 900, letterSpacing: "1.5px" }}>LIGA4VS4 · ARMAMENTO</small>
+                  <h2 style={{ margin: "5px 0 0", fontSize: "21px" }}>ELIGE TU OPERADOR</h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={closeOperatorsCatalog}
+                  disabled={operatorsSaving}
+                  aria-label="Cerrar catálogo"
+                  style={{ width: "38px", height: "38px", borderRadius: "50%", border: "1px solid rgba(255,190,65,.4)", background: "rgba(0,0,0,.35)", color: "#fff", fontSize: "23px", cursor: "pointer" }}
+                >×</button>
+              </div>
+
+              <p style={{ color: "#AABBCB", fontSize: "12px", lineHeight: 1.5, margin: "8px 0 15px" }}>
+                Selecciona un personaje del catálogo oficial. Tu elección se guardará en tu cuenta y aparecerá en tu perfil público.
+              </p>
+
+              {operatorsLoading ? (
+                <div className="matches-state"><span className="matches-spinner" /><p>CARGANDO CATÁLOGO...</p></div>
+              ) : operatorsList.length > 0 ? (
+                <>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: "10px" }}>
+                    {operatorsList.map((operator) => {
+                      const active = operatorDraftId === operator.id;
+                      return (
+                        <button
+                          key={operator.id}
+                          type="button"
+                          onClick={() => setOperatorDraftId(operator.id)}
+                          style={{
+                            minWidth: 0,
+                            padding: "10px",
+                            borderRadius: "12px",
+                            border: active ? "2px solid #FFD36A" : "1px solid rgba(255,255,255,.14)",
+                            background: active ? "linear-gradient(145deg,rgba(255,190,65,.17),rgba(10,14,22,.95))" : "rgba(255,255,255,.035)",
+                            color: "#fff",
+                            textAlign: "center",
+                            cursor: "pointer",
+                            boxShadow: active ? "0 0 17px rgba(255,190,65,.16)" : "none"
+                          }}
+                        >
+                          <div style={{ height: "118px", display: "grid", placeItems: "center", marginBottom: "7px" }}>
+                            <img src={operator.imagenUrl} alt={operator.nombre} loading="lazy" style={{ maxWidth: "100%", maxHeight: "116px", objectFit: "contain" }} />
+                          </div>
+                          <strong style={{ display: "block", color: active ? "#FFD36A" : "#EAF2F8", fontSize: "12px", letterSpacing: ".5px" }}>{operator.nombre}</strong>
+                          {operator.descripcion && <small style={{ display: "block", marginTop: "5px", color: "#91A5B7", fontSize: "10px", lineHeight: 1.35 }}>{operator.descripcion}</small>}
+                          {active && <small style={{ display: "block", marginTop: "7px", color: "#FFD36A", fontWeight: 900 }}>✓ SELECCIONADO</small>}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={saveOwnOperator}
+                    disabled={!operatorDraftId || operatorsSaving}
+                    style={{ width: "100%", marginTop: "16px", padding: "14px", border: 0, borderRadius: "9px", background: operatorsSaving ? "#6F633F" : "linear-gradient(135deg,#FFD36A,#D68A20)", color: "#171006", fontWeight: 1000, letterSpacing: "1px", cursor: operatorsSaving ? "wait" : "pointer" }}
+                  >
+                    {operatorsSaving ? "EQUIPANDO OPERADOR..." : "CONFIRMAR Y EQUIPAR"}
+                  </button>
+                </>
+              ) : null}
+
+              {operatorsError && (
+                <p style={{ color: "#FF9AA5", fontSize: "12px", textAlign: "center", fontWeight: 800, margin: "14px 0 0" }}>{operatorsError}</p>
+              )}
+            </section>
+          </div>
+        )}
       </>
     );
   };
@@ -2423,6 +2773,12 @@ export default function useActividadPerfil({
               {selectedPlayerProfile.equipo}
             </p>
           )}
+          {selectedPlayerProfile?.operadorNombre && (
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", margin: "9px 0", color: "#FFD36A", fontSize: "11px", fontWeight: 900 }}>
+              {selectedPlayerProfile.operadorImagenUrl && <img src={selectedPlayerProfile.operadorImagenUrl} alt="" style={{ width: "34px", height: "34px", objectFit: "contain" }} />}
+              <span>OPERADOR: {selectedPlayerProfile.operadorNombre}</span>
+            </div>
+          )}
 
           {selectedPlayerProfile?.biografia && (
             <p
@@ -2658,6 +3014,12 @@ export default function useActividadPerfil({
         >
           {selectedPlayerProfile?.equipo || ""}
         </small>
+        {selectedPlayerProfile?.operadorNombre && (
+          <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "6px", color: "#FFD36A", fontSize: "10px", fontWeight: 900 }}>
+            {selectedPlayerProfile.operadorImagenUrl && <img src={selectedPlayerProfile.operadorImagenUrl} alt="" style={{ width: "27px", height: "27px", objectFit: "contain" }} />}
+            <span>{selectedPlayerProfile.operadorNombre}</span>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -3214,6 +3576,10 @@ export default function useActividadPerfil({
     ownAvatarPosition,
     ownAvatarDragStart,
     ownAvatarWasDragged,
+    operatorsOpen,
+    operatorsLoading,
+    operatorsSaving,
+    operatorsList,
 
     selectedPlayer,
     selectedPlayerPhoto,
