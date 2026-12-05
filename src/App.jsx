@@ -2386,7 +2386,8 @@ export default function App() {
               .menu-portal-stats {
                 position: absolute;
                 inset: 0;
-                z-index: 3;
+                /* Paneles y rayos por delante del operador. */
+                z-index: 7;
                 pointer-events: none;
                 opacity: 0;
                 visibility: hidden;
@@ -2395,10 +2396,10 @@ export default function App() {
 
               .menu-portal-stat {
                 position: absolute;
-                width: clamp(78px, 23vw, 112px);
-                min-height: 43px;
+                width: clamp(96px, 28vw, 138px);
+                min-height: 62px;
                 box-sizing: border-box;
-                padding: 6px 8px 5px;
+                padding: 9px 10px 8px;
                 display: flex;
                 flex-direction: column;
                 justify-content: center;
@@ -2417,16 +2418,16 @@ export default function App() {
 
               .menu-portal-stat span {
                 color: #78eaff;
-                font-size: clamp(7px, 1.9vw, 9px);
-                line-height: 1;
+                font-size: clamp(10px, 2.8vw, 13px);
+                line-height: 1.08;
                 font-weight: 900;
                 letter-spacing: .8px;
               }
 
               .menu-portal-stat strong {
                 color: #fff;
-                font-size: clamp(14px, 3.7vw, 19px);
-                line-height: 1.05;
+                font-size: clamp(22px, 5.8vw, 29px);
+                line-height: 1.08;
                 font-weight: 1000;
                 text-shadow: 0 0 8px rgba(0, 217, 255, .8);
                 font-variant-numeric: tabular-nums;
@@ -2436,7 +2437,7 @@ export default function App() {
               .menu-stat-deaths { top: 163px; left: 2%; border-left-color: rgba(255, 63, 85, .98); border-color: rgba(255, 63, 85, .75); box-shadow: 0 0 9px rgba(255, 45, 75, .36), inset 0 0 10px rgba(255, 45, 75, .1); }
               .menu-stat-assists { top: 88px; right: 2%; border-left: 1px solid rgba(0, 225, 255, .82); border-right: 2px solid rgba(0, 225, 255, .98); text-align: right; }
               .menu-stat-kd { top: 163px; right: 2%; border-left: 1px solid rgba(255, 63, 85, .75); border-right: 2px solid rgba(255, 63, 85, .98); text-align: right; border-color: rgba(255, 63, 85, .75); }
-              .menu-stat-rank { top: 224px; left: 50%; width: 86px; min-height: 38px; transform: translate(-50%, 0) scale(.82); text-align: center; align-items: center; border-color: rgba(255, 205, 86, .9); box-shadow: 0 0 11px rgba(255, 190, 65, .38), inset 0 0 10px rgba(255, 190, 65, .12); }
+              .menu-stat-rank { top: 224px; left: 50%; width: 112px; min-height: 52px; transform: translate(-50%, 0) scale(.82); text-align: center; align-items: center; border-color: rgba(255, 205, 86, .9); box-shadow: 0 0 11px rgba(255, 190, 65, .38), inset 0 0 10px rgba(255, 190, 65, .12); }
               .menu-stat-rank span { color: #ffd77a; }
 
               .menu-stat-kills::after,
@@ -2497,6 +2498,14 @@ export default function App() {
                 opacity: 0;
                 visibility: hidden;
                 transform: translateX(-12px);
+              }
+
+              .menu-notifications.portal-notifications-hidden {
+                opacity: 0 !important;
+                visibility: hidden !important;
+                pointer-events: none !important;
+                transform: translateY(-10px) scale(.82) !important;
+                transition: opacity .28s ease, transform .28s ease, visibility .28s ease !important;
               }
 
               .menu-portal-character img {
@@ -2653,7 +2662,7 @@ export default function App() {
               unreadNotifications > 0
                 ? "menu-notifications-mascot"
                 : ""
-            }`}
+            } ${portalStatsExpanded ? "portal-notifications-hidden" : ""}`}
             onClick={() =>
               setNotificationsOpen(
                 (previous) =>
