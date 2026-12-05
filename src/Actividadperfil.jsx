@@ -52,6 +52,34 @@ export const normalizeNick = (value) =>
     .trim()
     .toLowerCase();
 
+// Convierte valores de Firestore en texto visible y evita "[object Object]".
+const toDisplayText = (value, fallback = "") => {
+  if (value === null || value === undefined) return fallback;
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  if (Array.isArray(value)) {
+    return value.map((item) => toDisplayText(item, "")).filter(Boolean).join(", ");
+  }
+  if (typeof value === "object") {
+    const keys = [
+      "texto", "text", "descripcion", "description", "contenido",
+      "content", "mensaje", "message", "nombre", "nick", "displayName", "value"
+    ];
+    for (const key of keys) {
+      if (value[key] !== undefined && value[key] !== null) {
+        return toDisplayText(value[key], fallback);
+      }
+    }
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return fallback;
+    }
+  }
+  return fallback;
+};
+
+
 export default function useActividadPerfil({
   user,
   db,
@@ -3045,7 +3073,16 @@ export default function useActividadPerfil({
         }}
       >
         {playerPosts.map((post) => {
-          const isVideo = String(post.mediaType || "").startsWith("video/");
+          const postNick = toDisplayText(
+            post.nick || post.nombre || selectedPlayer,
+            "JUGADOR"
+          );
+          const postTeam = toDisplayText(
+            post.equipo || selectedPlayerProfile?.equipo
+          );
+          const postDescription = toDisplayText(post.descripcion);
+          const postMediaUrl = toDisplayText(post.mediaUrl);
+          const isVideo = toDisplayText(post.mediaType).startsWith("video/");
 
           return (
             <article
@@ -3071,9 +3108,7 @@ export default function useActividadPerfil({
                   photoUrl={selectedPlayerProfile?.fotoPerfil || ""}
                   playerName={
                     selectedPlayerProfile?.nick ||
-                    post.nick ||
-                    post.nombre ||
-                    selectedPlayer
+                    postNick
                   }
                   size={46}
                 />
@@ -3085,19 +3120,19 @@ export default function useActividadPerfil({
                       display: "block"
                     }}
                   >
-                    {post.nick || post.nombre || selectedPlayer}
+                    {postNick}
                   </strong>
 
                   <small style={{ color: "#00D9FF" }}>
-                    {post.equipo || selectedPlayerProfile?.equipo || ""}
+                    {postTeam}
                   </small>
                 </div>
               </div>
 
-              {post.mediaUrl &&
+              {postMediaUrl &&
                 (isVideo ? (
                   <video
-                    src={post.mediaUrl}
+                    src={postMediaUrl}
                     controls
                     playsInline
                     preload="metadata"
@@ -3110,7 +3145,7 @@ export default function useActividadPerfil({
                   />
                 ) : (
                   <img
-                    src={post.mediaUrl}
+                    src={postMediaUrl}
                     alt="Publicación del jugador"
                     loading="lazy"
                     style={{
@@ -3123,7 +3158,7 @@ export default function useActividadPerfil({
                   />
                 ))}
 
-              {post.descripcion && (
+              {postDescription && (
                 <p
                   style={{
                     color: "#E5EDF5",
@@ -3134,7 +3169,7 @@ export default function useActividadPerfil({
                     overflowWrap: "anywhere"
                   }}
                 >
-                  {post.descripcion}
+                  {postDescription}
                 </p>
               )}
 
