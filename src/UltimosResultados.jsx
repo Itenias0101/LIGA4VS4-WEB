@@ -872,21 +872,56 @@ export default function UltimosResultados({
   transform: translate(-50%, -50%) scaleX(-1);
 }
 
-/* Después de romper el escudo, la mascota vuelve al escudo ganador. */
-.ur-batalla-izquierda .ur-mascota-regresando {
-  animation: ur-regresar-izquierda 2.35s cubic-bezier(.42,0,.58,1) 4.95s forwards;
+/* La mascota y su globo forman un solo grupo: el texto viaja con ella. */
+.ur-regreso-grupo {
+  position: absolute;
+  z-index: 15;
+  left: 0;
+  top: 55%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: max-content;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  will-change: left, opacity;
 }
 
-.ur-batalla-derecha .ur-mascota-regresando {
-  animation: ur-regresar-derecha 2.35s cubic-bezier(.42,0,.58,1) 4.95s forwards;
-  transform: translate(-50%, -50%) scaleX(-1);
+.ur-batalla-izquierda .ur-regreso-grupo {
+  animation: ur-grupo-regreso-izquierda 2.35s cubic-bezier(.42,0,.58,1) 4.95s forwards;
+}
+
+.ur-batalla-derecha .ur-regreso-grupo {
+  animation: ur-grupo-regreso-derecha 2.35s cubic-bezier(.42,0,.58,1) 4.95s forwards;
+}
+
+.ur-mascota-regreso-img {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: clamp(48px, 15vw, 68px);
+  height: clamp(48px, 15vw, 68px);
+  object-fit: contain;
+  opacity: 1;
+  filter: drop-shadow(0 0 7px rgba(0, 217, 255, .7));
+  backface-visibility: visible;
+  transform-style: preserve-3d;
+}
+
+/* Giro de 180° al comenzar el regreso, sin voltear el texto. */
+.ur-batalla-izquierda .ur-mascota-regreso-img {
+  animation: ur-giro-regreso-izquierda .55s ease 4.95s both;
+}
+
+.ur-batalla-derecha .ur-mascota-regreso-img {
+  animation: ur-giro-regreso-derecha .55s ease 4.95s both;
 }
 
 .ur-dialogo-regreso {
-  position: absolute;
-  left: 50%;
-  top: 4%;
-  z-index: 15;
+  position: relative;
+  z-index: 1;
   max-width: 190px;
   padding: 8px 12px;
   border: 1px solid rgba(0,217,255,.9);
@@ -899,9 +934,6 @@ export default function UltimosResultados({
   letter-spacing: .25px;
   white-space: nowrap;
   box-shadow: 0 0 14px rgba(0,217,255,.45);
-  opacity: 0;
-  transform: translateX(-50%) translateY(5px) scale(.8);
-  animation: ur-dialogo-aparece 1.65s ease 5.65s forwards;
 }
 
 .ur-dialogo-regreso::after {
@@ -917,22 +949,26 @@ export default function UltimosResultados({
   transform: translateX(-50%) rotate(45deg);
 }
 
-@keyframes ur-dialogo-aparece {
-  0% { opacity: 0; transform: translateX(-50%) translateY(5px) scale(.8); }
-  12%, 82% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
-  100% { opacity: 0; transform: translateX(-50%) translateY(-3px) scale(.96); }
+@keyframes ur-giro-regreso-izquierda {
+  0% { transform: rotateY(0deg); }
+  100% { transform: rotateY(180deg); }
 }
 
-@keyframes ur-regresar-izquierda {
-  0% { left: 70%; top: 55%; opacity: 1; transform: translate(-50%,-50%) scale(1); }
-  88% { opacity: 1; }
-  100% { left: 18%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scale(.62); }
+@keyframes ur-giro-regreso-derecha {
+  0% { transform: rotateY(180deg); }
+  100% { transform: rotateY(0deg); }
 }
 
-@keyframes ur-regresar-derecha {
-  0% { left: 30%; top: 55%; opacity: 1; transform: translate(-50%,-50%) scaleX(-1) scale(1); }
+@keyframes ur-grupo-regreso-izquierda {
+  0% { left: 70%; opacity: 1; transform: translate(-50%,-50%) scale(1); }
   88% { opacity: 1; }
-  100% { left: 82%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scaleX(-1) scale(.62); }
+  100% { left: 18%; opacity: 0; transform: translate(-50%,-50%) scale(.82); }
+}
+
+@keyframes ur-grupo-regreso-derecha {
+  0% { left: 30%; opacity: 1; transform: translate(-50%,-50%) scale(1); }
+  88% { opacity: 1; }
+  100% { left: 82%; opacity: 0; transform: translate(-50%,-50%) scale(.82); }
 }
 
 @keyframes ur-caminar-izquierda {
@@ -1921,14 +1957,16 @@ export default function UltimosResultados({
                         alt=""
                         className="ur-mascota-batalla ur-mascota-disparando"
                       />
-                      <img
-                        src="/Caminando.gif"
-                        alt=""
-                        className="ur-mascota-batalla ur-mascota-regresando"
-                      />
-                      <span className="ur-dialogo-regreso">
-                        NO ESTUVO TAN DIFÍCIL
-                      </span>
+                      <div className="ur-regreso-grupo">
+                        <span className="ur-dialogo-regreso">
+                          NO ESTUVO TAN DIFÍCIL
+                        </span>
+                        <img
+                          src="/Caminando.gif"
+                          alt=""
+                          className="ur-mascota-regreso-img"
+                        />
+                      </div>
                     </div>
                   )}
                 </div>
