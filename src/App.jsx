@@ -2585,8 +2585,8 @@ export default function App() {
           title="CERRAR SESIÓN"
           style={{
             position: "fixed",
-            right: "56px",
-            bottom: "235px",
+            right: "20px",
+            bottom: "130px",
             width: "40px",
             height: "40px",
             minWidth: "40px",
