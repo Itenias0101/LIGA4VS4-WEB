@@ -1866,12 +1866,13 @@ export default function App() {
         >
 
           {/* =====================================
-              SANTA NAVIDEÑO
-              public/santa.png
+              PORTAL DE TELETRANSPORTE + OPERADOR
+              El personaje emerge desde abajo hacia arriba.
+              Solo afecta al personaje y al portal.
           ====================================== */}
 
           <div
-            className="menu-sponsor"
+            className="menu-sponsor menu-portal-scene"
             style={{
               position: "absolute",
               left: "50%",
@@ -1884,58 +1885,279 @@ export default function App() {
               justifyContent: "center",
               overflow: "visible",
               pointerEvents: "none",
-              zIndex: 2,
-              background:
-                "radial-gradient(ellipse at center 42%, rgba(0, 217, 255, 0.34) 0%, rgba(0, 150, 255, 0.22) 20%, rgba(0, 90, 180, 0.11) 42%, transparent 70%)",
-              filter:
-                "drop-shadow(0 0 22px rgba(0, 217, 255, 0.28))"
+              zIndex: 2
             }}
           >
-            <img
-              src={
-                String(ownProfile?.operadorImagenUrl || "").trim().startsWith("https://")
-                  ? ownProfile.operadorImagenUrl
-                  : "/santa.png"
-              }
-              alt={
-                ownProfile?.operadorNombre
-                  ? `Operador ${ownProfile.operadorNombre} de LIGA4VS4`
-                  : "Santa Claus LIGA4VS4"
-              }
-              draggable="false"
-              style={{
-                position: "relative",
-                width: "auto",
-                height: "310px",
-                maxWidth: "none",
-                maxHeight: "none",
-                objectFit: "contain",
-                objectPosition: "center top",
-                display: "block",
-                transform: "translateY(-12px)",
-                filter:
-                  "drop-shadow(0 0 10px rgba(0, 217, 255, 0.60)) drop-shadow(0 0 28px rgba(0, 150, 255, 0.35))",
-                zIndex: 1
-              }}
-              onError={(event) => {
-                const fallbackImage = "/santa.png";
+            <div className="menu-portal-halo" aria-hidden="true">
+              <span className="menu-portal-halo-inner" />
+              <span className="menu-portal-halo-core" />
+            </div>
 
-                if (event.currentTarget.src.endsWith(fallbackImage)) {
-                  console.error(
-                    "[LIGA4VS4] No se pudo cargar /santa.png. Revisa que el archivo esté exactamente en public/santa.png"
-                  );
-                  event.currentTarget.style.opacity = "0";
-                  return;
+            <div className="menu-portal-beams" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
+            </div>
+
+            <div className="menu-portal-character">
+              <img
+                src={
+                  String(ownProfile?.operadorImagenUrl || "").trim().startsWith("https://")
+                    ? ownProfile.operadorImagenUrl
+                    : "/santa.png"
                 }
+                alt={
+                  ownProfile?.operadorNombre
+                    ? `Operador ${ownProfile.operadorNombre} de LIGA4VS4`
+                    : "Operador de LIGA4VS4"
+                }
+                draggable="false"
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+                onError={(event) => {
+                  const fallbackImage = "/santa.png";
 
-                console.warn(
-                  "[LIGA4VS4] No se pudo cargar la imagen del operador. Se mostrará Santa como alternativa."
-                );
+                  if (event.currentTarget.src.endsWith(fallbackImage)) {
+                    console.error(
+                      "[LIGA4VS4] No se pudo cargar /santa.png. Revisa que el archivo esté exactamente en public/santa.png"
+                    );
+                    event.currentTarget.style.opacity = "0";
+                    return;
+                  }
 
-                event.currentTarget.src = fallbackImage;
-                event.currentTarget.alt = "Santa Claus LIGA4VS4";
-              }}
-            />
+                  console.warn(
+                    "[LIGA4VS4] No se pudo cargar la imagen del operador. Se mostrará Santa como alternativa."
+                  );
+
+                  event.currentTarget.src = fallbackImage;
+                  event.currentTarget.alt = "Operador de LIGA4VS4";
+                }}
+                style={{
+                  position: "relative",
+                  width: "auto",
+                  height: "310px",
+                  maxWidth: "none",
+                  maxHeight: "none",
+                  objectFit: "contain",
+                  objectPosition: "center top",
+                  display: "block",
+                  transform: "translateY(-12px)",
+                  filter:
+                    "drop-shadow(0 0 10px rgba(0, 217, 255, 0.60)) drop-shadow(0 0 28px rgba(0, 150, 255, 0.35))",
+                  zIndex: 1
+                }}
+              />
+            </div>
+
+            <div className="menu-portal-floor" aria-hidden="true">
+              <span className="menu-portal-floor-inner" />
+              <span className="menu-portal-floor-core" />
+            </div>
+
+            <style>{`
+              .menu-portal-scene {
+                isolation: isolate;
+                background: radial-gradient(ellipse at 50% 48%, rgba(0,217,255,.30) 0%, rgba(0,150,255,.16) 27%, rgba(0,90,180,.07) 48%, transparent 72%);
+                filter: drop-shadow(0 0 22px rgba(0,217,255,.24));
+              }
+
+              .menu-portal-halo {
+                position: absolute;
+                left: 50%;
+                top: 7px;
+                width: min(78vw, 306px);
+                aspect-ratio: 1;
+                transform: translateX(-50%);
+                border: 2px solid rgba(0,220,255,.82);
+                border-radius: 50%;
+                z-index: 0;
+                background: radial-gradient(circle, rgba(0,217,255,.17) 0%, rgba(0,100,190,.09) 48%, transparent 72%);
+                box-shadow: 0 0 12px rgba(0,217,255,.9), inset 0 0 22px rgba(0,217,255,.42), 0 0 42px rgba(0,145,255,.38);
+                animation: menuPortalHaloPulse 3.2s ease-in-out infinite;
+              }
+
+              .menu-portal-halo::before,
+              .menu-portal-halo::after,
+              .menu-portal-halo-inner {
+                content: "";
+                position: absolute;
+                border-radius: 50%;
+                pointer-events: none;
+              }
+
+              .menu-portal-halo::before {
+                inset: 8px;
+                border: 2px dashed rgba(0,220,255,.68);
+                box-shadow: 0 0 9px rgba(0,217,255,.55);
+                animation: menuPortalRotate 24s linear infinite;
+              }
+
+              .menu-portal-halo::after {
+                inset: 19px;
+                border: 1px solid rgba(92,235,255,.55);
+                box-shadow: inset 0 0 18px rgba(0,217,255,.24), 0 0 12px rgba(0,217,255,.22);
+              }
+
+              .menu-portal-halo-inner {
+                inset: 31px;
+                border: 1px solid rgba(0,190,255,.42);
+                box-shadow: inset 0 0 24px rgba(0,217,255,.16);
+              }
+
+              .menu-portal-halo-core {
+                position: absolute;
+                inset: 24%;
+                border-radius: 50%;
+                background: radial-gradient(circle, rgba(0,217,255,.16), transparent 72%);
+                filter: blur(8px);
+              }
+
+              .menu-portal-character {
+                position: relative;
+                z-index: 3;
+                height: 310px;
+                display: flex;
+                justify-content: center;
+                align-items: flex-start;
+                animation: menuPortalCharacterLift 1.75s cubic-bezier(.16,.76,.24,1) both;
+                will-change: transform;
+              }
+
+              .menu-portal-character img {
+                clip-path: inset(100% 0 0 0);
+                animation: menuPortalCharacterReveal 1.75s cubic-bezier(.16,.76,.24,1) both;
+                will-change: clip-path;
+              }
+
+              .menu-portal-beams {
+                position: absolute;
+                left: 50%;
+                bottom: 31px;
+                width: min(72%, 270px);
+                height: 112px;
+                transform: translateX(-50%);
+                display: flex;
+                justify-content: space-evenly;
+                align-items: flex-end;
+                z-index: 2;
+                opacity: .82;
+                filter: drop-shadow(0 0 7px #00dfff);
+                overflow: hidden;
+                -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 22%, #000 78%, transparent 100%);
+                mask-image: linear-gradient(to top, transparent 0%, #000 22%, #000 78%, transparent 100%);
+              }
+
+              .menu-portal-beams i {
+                display: block;
+                width: 2px;
+                height: 100%;
+                background: linear-gradient(to top, rgba(0,217,255,0), rgba(0,217,255,.9), rgba(175,250,255,.2));
+                box-shadow: 0 0 8px rgba(0,217,255,.9);
+                transform-origin: bottom;
+                animation: menuPortalBeam 1.35s ease-in-out infinite alternate;
+              }
+
+              .menu-portal-beams i:nth-child(2n) { height: 76%; animation-delay: -.45s; }
+              .menu-portal-beams i:nth-child(3n) { height: 88%; animation-delay: -.8s; }
+              .menu-portal-beams i:nth-child(4n) { height: 62%; animation-delay: -.2s; }
+
+              .menu-portal-floor {
+                position: absolute;
+                left: 50%;
+                bottom: 0;
+                width: min(98%, 440px);
+                height: 55px;
+                transform: translateX(-50%);
+                border: 3px solid rgba(0,225,255,.98);
+                border-radius: 50%;
+                z-index: 4;
+                background: radial-gradient(ellipse at center, rgba(0,232,255,.30) 0%, rgba(0,140,220,.13) 48%, rgba(0,15,35,.08) 72%, transparent 100%);
+                box-shadow: 0 0 9px #00eaff, 0 0 22px rgba(0,217,255,.92), 0 0 48px rgba(0,145,255,.55), inset 0 0 15px rgba(0,225,255,.7);
+                animation: menuPortalFloorPulse 2.4s ease-in-out infinite;
+              }
+
+              .menu-portal-floor::before,
+              .menu-portal-floor::after,
+              .menu-portal-floor-inner {
+                content: "";
+                position: absolute;
+                inset: 5px 13px;
+                border: 1px solid rgba(130,245,255,.9);
+                border-radius: 50%;
+                box-shadow: 0 0 8px rgba(0,217,255,.75);
+              }
+
+              .menu-portal-floor::after {
+                inset: -8px 19px;
+                border-color: rgba(0,170,255,.62);
+                filter: blur(1px);
+              }
+
+              .menu-portal-floor-inner {
+                inset: 12px 28px;
+                border-color: rgba(0,220,255,.55);
+              }
+
+              .menu-portal-floor-core {
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                width: 42%;
+                height: 35%;
+                transform: translate(-50%,-50%);
+                border-radius: 50%;
+                background: rgba(0,235,255,.55);
+                filter: blur(13px);
+              }
+
+              @keyframes menuPortalCharacterLift {
+                0% { transform: translateY(42px) scale(.97); }
+                68% { transform: translateY(-5px) scale(1.01); }
+                100% { transform: translateY(0) scale(1); }
+              }
+
+              @keyframes menuPortalCharacterReveal {
+                0% { clip-path: inset(100% 0 0 0); }
+                72% { clip-path: inset(5% 0 0 0); }
+                100% { clip-path: inset(0 0 0 0); }
+              }
+
+              @keyframes menuPortalRotate {
+                to { transform: rotate(360deg); }
+              }
+
+              @keyframes menuPortalHaloPulse {
+                0%, 100% { opacity: .76; filter: brightness(.9); }
+                50% { opacity: 1; filter: brightness(1.3); }
+              }
+
+              @keyframes menuPortalFloorPulse {
+                0%, 100% { box-shadow: 0 0 9px #00eaff, 0 0 22px rgba(0,217,255,.82), 0 0 42px rgba(0,145,255,.42), inset 0 0 12px rgba(0,225,255,.58); }
+                50% { box-shadow: 0 0 13px #00eaff, 0 0 30px rgba(0,217,255,1), 0 0 58px rgba(0,145,255,.7), inset 0 0 20px rgba(0,225,255,.9); }
+              }
+
+              @keyframes menuPortalBeam {
+                from { transform: scaleY(.45); opacity: .35; }
+                to { transform: scaleY(1); opacity: 1; }
+              }
+
+              @media (prefers-reduced-motion: reduce) {
+                .menu-portal-character,
+                .menu-portal-character img,
+                .menu-portal-halo,
+                .menu-portal-halo::before,
+                .menu-portal-floor,
+                .menu-portal-beams i {
+                  animation: none !important;
+                }
+                .menu-portal-character img { clip-path: none; }
+              }
+            `}</style>
           </div>
 
           {/* =====================================
