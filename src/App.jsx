@@ -1935,8 +1935,8 @@ export default function App() {
           className="menu-top"
           style={{
             position: "relative",
-            minHeight: "420px",
-            height: "420px",
+            minHeight: "315px",
+            height: "315px",
             marginTop: "-58px",
             display: "block",
             width: "100%",
@@ -1962,8 +1962,8 @@ export default function App() {
                 left: "50%",
                 top: "-5px",
                 transform: "translateX(-50%)",
-                width: "min(88vw, 430px)",
-                height: "min(88vw, 430px)",
+                width: "min(74vw, 365px)",
+                height: "min(74vw, 365px)",
                 borderRadius: "50%",
                 background: "radial-gradient(circle, rgba(0,217,255,.19) 0%, rgba(0,120,255,.12) 42%, rgba(0,217,255,.035) 62%, transparent 72%)",
                 boxShadow: "0 0 35px rgba(0,190,255,.22), inset 0 0 28px rgba(0,217,255,.16)"
@@ -1977,8 +1977,8 @@ export default function App() {
                 left: "50%",
                 top: "-2px",
                 transform: "translateX(-50%)",
-                width: "min(86vw, 420px)",
-                height: "min(86vw, 420px)",
+                width: "min(70vw, 350px)",
+                height: "min(70vw, 350px)",
                 border: "3px solid rgba(0,217,255,.88)",
                 borderRadius: "50%",
                 boxShadow: "0 0 10px #00D9FF, inset 0 0 15px rgba(0,217,255,.55)"
@@ -1992,8 +1992,8 @@ export default function App() {
                 left: "50%",
                 top: "20px",
                 transform: "translateX(-50%)",
-                width: "min(74vw, 365px)",
-                height: "min(74vw, 365px)",
+                width: "min(61vw, 310px)",
+                height: "min(61vw, 310px)",
                 border: "1px dashed rgba(88,226,255,.8)",
                 borderRadius: "50%",
                 boxShadow: "0 0 18px rgba(0,217,255,.35), inset 0 0 20px rgba(0,217,255,.20)"
@@ -2005,10 +2005,10 @@ export default function App() {
               style={{
                 position: "absolute",
                 left: "50%",
-                top: "300px",
+                top: "230px",
                 transform: "translateX(-50%)",
-                width: "min(96vw, 540px)",
-                height: "72px",
+                width: "min(84vw, 470px)",
+                height: "68px",
                 borderRadius: "50%",
                 border: "3px solid #00D9FF",
                 background: "radial-gradient(ellipse, rgba(0,217,255,.36) 0%, rgba(0,120,255,.13) 48%, transparent 72%)",
@@ -2035,44 +2035,44 @@ export default function App() {
                 {/* Las conexiones nacen detrás del operador y se abren hacia los laterales. */}
                 <path d="M 445 155 L 365 155 L 300 112 L 55 112" />
                 <path d="M 555 155 L 635 155 L 700 112 L 945 112" />
-                <path d="M 435 320 L 365 320 L 300 305 L 55 305" />
-                <path d="M 565 320 L 635 320 L 700 305 L 945 305" />
+                <path d="M 435 245 L 365 245 L 300 225 L 55 225" />
+                <path d="M 565 245 L 635 245 L 700 225 L 945 225" />
               </g>
               <g fill="#D9FCFF" stroke="#00D9FF" strokeWidth="3">
                 <circle cx="445" cy="155" r="5" />
                 <circle cx="555" cy="155" r="5" />
-                <circle cx="435" cy="320" r="5" />
-                <circle cx="565" cy="320" r="5" />
+                <circle cx="435" cy="245" r="5" />
+                <circle cx="565" cy="245" r="5" />
                 <circle cx="300" cy="112" r="4" />
                 <circle cx="700" cy="112" r="4" />
-                <circle cx="300" cy="305" r="4" />
-                <circle cx="700" cy="305" r="4" />
+                <circle cx="300" cy="225" r="4" />
+                <circle cx="700" cy="225" r="4" />
               </g>
             </svg>
 
             {/* Estadísticas flotantes: solo texto y números, sin recuadros. */}
-            <div className="menu-stat-text menu-stat-kills" style={{ position: "absolute", left: "4%", top: "48px", width: "24%", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "1px", color: "#F4FCFF", textAlign: "left", zIndex: 4, pointerEvents: "none", textShadow: "0 0 8px rgba(0,217,255,.45)" }}>
+            <div className="menu-stat-text menu-stat-kills" style={{ position: "absolute", left: "4%", top: "32px", width: "24%", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "1px", color: "#F4FCFF", textAlign: "left", zIndex: 4, pointerEvents: "none", textShadow: "0 0 8px rgba(0,217,255,.45)" }}>
               <span style={{ fontSize: "clamp(11px, 3.5vw, 17px)", fontWeight: 900, letterSpacing: ".06em" }}>KILLS</span>
               <strong style={{ color: "#00E9FF", fontSize: "clamp(20px, 6vw, 30px)", lineHeight: 1.05, textShadow: "0 0 12px rgba(0,217,255,.8)" }}>
                 {menuStatsLoading ? "..." : formatNumber(menuPlayerStats?.kills || 0)}
               </strong>
             </div>
 
-            <div className="menu-stat-text menu-stat-deaths" style={{ position: "absolute", right: "4%", top: "48px", width: "24%", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "1px", color: "#F4FCFF", textAlign: "right", zIndex: 4, pointerEvents: "none", textShadow: "0 0 8px rgba(0,217,255,.45)" }}>
+            <div className="menu-stat-text menu-stat-deaths" style={{ position: "absolute", right: "4%", top: "32px", width: "24%", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "1px", color: "#F4FCFF", textAlign: "right", zIndex: 4, pointerEvents: "none", textShadow: "0 0 8px rgba(0,217,255,.45)" }}>
               <span style={{ fontSize: "clamp(11px, 3.5vw, 17px)", fontWeight: 900, letterSpacing: ".06em" }}>MUERTES</span>
               <strong style={{ color: "#00E9FF", fontSize: "clamp(20px, 6vw, 30px)", lineHeight: 1.05, textShadow: "0 0 12px rgba(0,217,255,.8)" }}>
                 {menuStatsLoading ? "..." : formatNumber(menuPlayerStats?.deaths || 0)}
               </strong>
             </div>
 
-            <div className="menu-stat-text menu-stat-assists" style={{ position: "absolute", left: "4%", top: "260px", width: "24%", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "1px", color: "#F4FCFF", textAlign: "left", zIndex: 4, pointerEvents: "none", textShadow: "0 0 8px rgba(0,217,255,.45)" }}>
+            <div className="menu-stat-text menu-stat-assists" style={{ position: "absolute", left: "4%", top: "185px", width: "24%", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "1px", color: "#F4FCFF", textAlign: "left", zIndex: 4, pointerEvents: "none", textShadow: "0 0 8px rgba(0,217,255,.45)" }}>
               <span style={{ fontSize: "clamp(10px, 3vw, 15px)", fontWeight: 900, letterSpacing: ".02em" }}>ASISTENCIAS</span>
               <strong style={{ color: "#00E9FF", fontSize: "clamp(20px, 6vw, 30px)", lineHeight: 1.05, textShadow: "0 0 12px rgba(0,217,255,.8)" }}>
                 {menuStatsLoading ? "..." : formatNumber(menuPlayerStats?.assists || 0)}
               </strong>
             </div>
 
-            <div className="menu-stat-text menu-stat-time" style={{ position: "absolute", right: "4%", top: "260px", width: "24%", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "1px", color: "#F4FCFF", textAlign: "right", zIndex: 4, pointerEvents: "none", textShadow: "0 0 8px rgba(0,217,255,.45)" }}>
+            <div className="menu-stat-text menu-stat-time" style={{ position: "absolute", right: "4%", top: "185px", width: "24%", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "1px", color: "#F4FCFF", textAlign: "right", zIndex: 4, pointerEvents: "none", textShadow: "0 0 8px rgba(0,217,255,.45)" }}>
               <span style={{ fontSize: "clamp(8px, 2.7vw, 13px)", fontWeight: 900, letterSpacing: ".015em", whiteSpace: "nowrap" }}>TIEMPO EN PTO</span>
               <strong style={{ color: "#00E9FF", fontSize: "clamp(14px, 4.3vw, 23px)", lineHeight: 1.1, whiteSpace: "nowrap", textShadow: "0 0 12px rgba(0,217,255,.8)" }}>
                 {menuStatsLoading ? "..." : (menuPlayerStats?.pointTime || "—")}
@@ -2084,10 +2084,10 @@ export default function App() {
               style={{
                 position: "absolute",
                 left: "50%",
-                top: "-24px",
+                top: "-10px",
                 transform: "translateX(-50%)",
-                width: "54%",
-                height: "385px",
+                width: "49%",
+                height: "300px",
                 display: "flex",
                 alignItems: "flex-start",
                 justifyContent: "center",
@@ -2112,13 +2112,13 @@ export default function App() {
                 style={{
                   position: "relative",
                   width: "auto",
-                  height: "385px",
+                  height: "300px",
                   maxWidth: "none",
                   maxHeight: "none",
                   objectFit: "contain",
                   objectPosition: "center top",
                   display: "block",
-                  transform: "translateY(-4px)",
+                  transform: "translateY(-2px)",
                   filter: "drop-shadow(0 0 10px rgba(0,217,255,.85)) drop-shadow(0 0 28px rgba(0,150,255,.55))",
                   zIndex: 1
                 }}
@@ -2141,7 +2141,7 @@ export default function App() {
               style={{
                 position: "absolute",
                 left: "50%",
-                bottom: "0",
+                bottom: "-18px",
                 transform: "translateX(-50%)",
                 minWidth: "42%",
                 maxWidth: "70%",
@@ -2169,6 +2169,31 @@ export default function App() {
               ).trim()}
             </div>
           </div>
+
+        <div
+          className="menu-section-heading"
+          style={{
+            position: "relative",
+            zIndex: 10,
+            margin: "22px auto 12px",
+            width: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "10px",
+            color: "#EAFBFF",
+            fontFamily: "Orbitron, sans-serif",
+            fontSize: "clamp(10px, 2.8vw, 15px)",
+            fontWeight: 900,
+            letterSpacing: ".16em",
+            textAlign: "center",
+            textShadow: "0 0 9px rgba(0,217,255,.75)"
+          }}
+        >
+          <span style={{ height: "2px", width: "12%", background: "linear-gradient(90deg, transparent, #00D9FF)", boxShadow: "0 0 8px #00D9FF" }} />
+          CENTRO DE COMPETICIÓN
+          <span style={{ height: "2px", width: "12%", background: "linear-gradient(90deg, #00D9FF, transparent)", boxShadow: "0 0 8px #00D9FF" }} />
+        </div>
 
           <style>{`
             @keyframes menuTeleportPulse {
@@ -2221,41 +2246,43 @@ export default function App() {
             }
             @media (max-width: 420px) {
               .menu-top {
-                min-height: 420px !important;
-                height: 420px !important;
+                min-height: 315px !important;
+                height: 315px !important;
                 margin-top: -58px !important;
               }
               .menu-sponsor {
-                top: -24px !important;
-                width: 58% !important;
-                height: 385px !important;
+                top: -10px !important;
+                width: 49% !important;
+                height: 300px !important;
               }
-              .menu-sponsor img { height: 385px !important; }
+              .menu-sponsor img { height: 300px !important; }
               .menu-stat-text { width: 25% !important; }
-              .menu-stat-assists, .menu-stat-time { top: 250px !important; }
+              .menu-stat-kills, .menu-stat-deaths { top: 32px !important; }
+              .menu-stat-assists, .menu-stat-time { top: 185px !important; }
               .menu-stat-time strong { font-size: clamp(12px, 3.8vw, 18px) !important; }
-              .menu-player-nameplate { bottom: 0 !important; }
-              .menu-teleport-floor { top: 300px !important; }
+              .menu-player-nameplate { bottom: -18px !important; }
+              .menu-teleport-floor { top: 230px !important; width: 84vw !important; }
+              .menu-section-heading { margin: 22px auto 12px !important; }
               .competition-grid {
                 grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-                grid-template-rows: repeat(2, minmax(132px, auto)) !important;
+                grid-template-rows: repeat(2, minmax(108px, auto)) !important;
                 gap: 7px !important;
               }
-              .competition-card { min-height: 132px !important; }
+              .competition-card { min-height: 108px !important; padding: 10px 4px 7px !important; }
               .competition-card-art {
                 height: 38px !important;
                 font-size: clamp(30px, 8vw, 39px) !important;
               }
               .competition-card-title { font-size: clamp(6.5px, 1.9vw, 8px) !important; }
-              .competition-card-subtitle { font-size: clamp(6px, 1.55vw, 7.5px) !important; }
+              .competition-card-subtitle { min-height: 25px !important; font-size: clamp(6px, 1.55vw, 7.5px) !important; }
             }
             @media (max-width: 360px) {
               .competition-grid {
                 grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-                grid-template-rows: repeat(2, minmax(124px, auto)) !important;
+                grid-template-rows: repeat(2, minmax(102px, auto)) !important;
                 gap: 6px !important;
               }
-              .competition-card { min-height: 124px !important; padding: 10px 3px 7px !important; }
+              .competition-card { min-height: 102px !important; padding: 9px 3px 6px !important; }
               .competition-card-art { height: 34px !important; font-size: 31px !important; }
               .competition-card-title { font-size: 6.5px !important; }
               .competition-card-subtitle { font-size: 5.8px !important; letter-spacing: 0 !important; }
@@ -2356,7 +2383,7 @@ export default function App() {
             zIndex: 11,
             display: "grid",
             gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-            gridTemplateRows: "repeat(2, minmax(138px, auto))",
+            gridTemplateRows: "repeat(2, minmax(108px, auto))",
             gap: "8px",
             width: "100%",
             alignItems: "stretch"
@@ -2912,7 +2939,7 @@ export default function App() {
           style={{
             position: "fixed",
             right: "20px",
-            bottom: "150px",
+            bottom: "175px",
             width: "40px",
             height: "40px",
             minWidth: "40px",
