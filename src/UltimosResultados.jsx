@@ -437,6 +437,14 @@ export default function UltimosResultados({
   const [jornadaSeleccionada, setJornadaSeleccionada] = useState("TODAS");
   const [partidoSeleccionado, setPartidoSeleccionado] = useState(null);
   const [jugadorSeleccionado, setJugadorSeleccionado] = useState(null);
+  const [activarAnimacionesBatalla, setActivarAnimacionesBatalla] = useState(false);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      setActivarAnimacionesBatalla(true);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   /* =========================================
      CARGAR ESTADÍSTICAS
@@ -677,22 +685,39 @@ export default function UltimosResultados({
      ESCUDOS CON POSICIÓN
   ========================================= */
 
-  const renderEquipoConPosicion = (equipo) => {
+  const renderEquipoConPosicion = (equipo, opciones = {}) => {
     const imagen = obtenerEscudo(equipo);
     const posicion = obtenerPosicionEquipo(equipo);
+    const { perdedor = false, activar = false } = opciones;
 
     return (
       <div className="ur-equipo-visual">
-        <div className="ur-escudo-posicion">
+        <div
+          className={`ur-escudo-posicion ${
+            perdedor && activar ? "ur-escudo-destruible-activo" : ""
+          }`}
+        >
           {imagen ? (
-            <img
-              src={imagen}
-              alt={`Escudo ${equipo}`}
-              className="ur-escudo-imagen"
-              onError={(event) => {
-                event.currentTarget.style.display = "none";
-              }}
-            />
+            <>
+              <img
+                src={imagen}
+                alt={`Escudo ${equipo}`}
+                className="ur-escudo-imagen ur-escudo-principal"
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
+                }}
+              />
+              {perdedor && activar && (
+                <span className="ur-escudo-fragmentos" aria-hidden="true">
+                  <img src={imagen} alt="" className="ur-fragmento ur-fragmento-1" />
+                  <img src={imagen} alt="" className="ur-fragmento ur-fragmento-2" />
+                  <img src={imagen} alt="" className="ur-fragmento ur-fragmento-3" />
+                  <img src={imagen} alt="" className="ur-fragmento ur-fragmento-4" />
+                  <img src={imagen} alt="" className="ur-fragmento ur-fragmento-5" />
+                  <img src={imagen} alt="" className="ur-fragmento ur-fragmento-6" />
+                </span>
+              )}
+            </>
           ) : (
             <span className="ur-escudo-fallback">
               {limpiarTexto(equipo).slice(0, 2).toUpperCase()}
@@ -800,10 +825,127 @@ export default function UltimosResultados({
 }
 
 .ur-enfrentamiento {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
   align-items: center;
   gap: 5px;
+  min-height: 112px;
+}
+
+.ur-batalla-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ur-mascota-batalla {
+  position: absolute;
+  width: clamp(48px, 15vw, 68px);
+  height: clamp(48px, 15vw, 68px);
+  object-fit: contain;
+  left: 0;
+  top: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 7px rgba(0, 217, 255, .7));
+}
+
+.ur-batalla-izquierda .ur-mascota-caminando {
+  animation: ur-caminar-izquierda 2.8s cubic-bezier(.42,0,.58,1) .25s forwards;
+}
+
+.ur-batalla-derecha .ur-mascota-caminando {
+  animation: ur-caminar-derecha 2.8s cubic-bezier(.42,0,.58,1) .25s forwards;
+  transform: translate(-50%, -50%) scaleX(-1);
+}
+
+.ur-batalla-izquierda .ur-mascota-disparando {
+  animation: ur-disparar-izquierda 1.25s ease 3.05s forwards;
+}
+
+.ur-batalla-derecha .ur-mascota-disparando {
+  animation: ur-disparar-derecha 1.25s ease 3.05s forwards;
+  transform: translate(-50%, -50%) scaleX(-1);
+}
+
+@keyframes ur-caminar-izquierda {
+  0% { left: 18%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scale(0.72); }
+  8% { opacity: 1; }
+  100% { left: 76%; top: 55%; opacity: 1; transform: translate(-50%,-50%) scale(1); }
+}
+
+@keyframes ur-caminar-derecha {
+  0% { left: 82%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scaleX(-1) scale(.72); }
+  8% { opacity: 1; }
+  100% { left: 24%; top: 55%; opacity: 1; transform: translate(-50%,-50%) scaleX(-1) scale(1); }
+}
+
+@keyframes ur-disparar-izquierda {
+  0% { left: 76%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scale(1); }
+  8%, 82% { opacity: 1; }
+  100% { left: 76%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scale(1); }
+}
+
+@keyframes ur-disparar-derecha {
+  0% { left: 24%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scaleX(-1); }
+  8%, 82% { opacity: 1; }
+  100% { left: 24%; top: 55%; opacity: 0; transform: translate(-50%,-50%) scaleX(-1); }
+}
+
+.ur-escudo-destruible-activo .ur-escudo-principal {
+  animation: ur-escudo-impacto .55s ease 3.95s forwards;
+}
+
+.ur-escudo-fragmentos {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.ur-fragmento {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  animation-duration: .9s;
+  animation-delay: 4.05s;
+  animation-timing-function: cubic-bezier(.15,.75,.25,1);
+  animation-fill-mode: forwards;
+}
+
+.ur-fragmento-1 { clip-path: polygon(0 0, 52% 0, 42% 42%, 0 55%); animation-name: ur-fragmento-1; }
+.ur-fragmento-2 { clip-path: polygon(52% 0, 100% 0, 100% 48%, 58% 43%); animation-name: ur-fragmento-2; }
+.ur-fragmento-3 { clip-path: polygon(0 55%, 42% 42%, 50% 100%, 0 100%); animation-name: ur-fragmento-3; }
+.ur-fragmento-4 { clip-path: polygon(58% 43%, 100% 48%, 100% 100%, 50% 100%); animation-name: ur-fragmento-4; }
+.ur-fragmento-5 { clip-path: polygon(42% 42%, 58% 43%, 50% 100%); animation-name: ur-fragmento-5; }
+.ur-fragmento-6 { clip-path: polygon(42% 0, 58% 0, 58% 43%, 42% 42%); animation-name: ur-fragmento-6; }
+
+@keyframes ur-escudo-impacto {
+  0% { opacity: 1; transform: scale(1) rotate(0); filter: brightness(1); }
+  35% { opacity: 1; transform: scale(1.12) rotate(5deg); filter: brightness(2.2); }
+  100% { opacity: 0; transform: scale(.55) rotate(-18deg); filter: brightness(2); }
+}
+
+@keyframes ur-fragmento-1 { 0% { opacity: 0; transform: translate(0,0) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-34px,-43px) rotate(-45deg); } }
+@keyframes ur-fragmento-2 { 0% { opacity: 0; transform: translate(0,0) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(38px,-34px) rotate(55deg); } }
+@keyframes ur-fragmento-3 { 0% { opacity: 0; transform: translate(0,0) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-35px,38px) rotate(65deg); } }
+@keyframes ur-fragmento-4 { 0% { opacity: 0; transform: translate(0,0) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(38px,35px) rotate(-55deg); } }
+@keyframes ur-fragmento-5 { 0% { opacity: 0; transform: translate(0,0) scale(1); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(3px,48px) scale(.65) rotate(90deg); } }
+@keyframes ur-fragmento-6 { 0% { opacity: 0; transform: translate(0,0) scale(1); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(0,-48px) scale(.7) rotate(-90deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ur-mascota-batalla,
+  .ur-escudo-destruible-activo .ur-escudo-principal,
+  .ur-fragmento { animation: none !important; }
+  .ur-mascota-batalla { display: none !important; }
+  .ur-escudo-fragmentos { display: none !important; }
 }
 
 .ur-equipo {
@@ -1654,7 +1796,10 @@ export default function UltimosResultados({
 
                 <div className="ur-enfrentamiento">
                   <div className="ur-equipo">
-                    {renderEquipoConPosicion(partido._equipo1)}
+                    {renderEquipoConPosicion(partido._equipo1, {
+                      perdedor: ganaEquipo2,
+                      activar: activarAnimacionesBatalla && (ganaEquipo1 || ganaEquipo2),
+                    })}
 
                     <div className="ur-equipo-nombre">
                       {ganaEquipo1 && (
@@ -1682,7 +1827,10 @@ export default function UltimosResultados({
                   </div>
 
                   <div className="ur-equipo">
-                    {renderEquipoConPosicion(partido._equipo2)}
+                    {renderEquipoConPosicion(partido._equipo2, {
+                      perdedor: ganaEquipo1,
+                      activar: activarAnimacionesBatalla && (ganaEquipo1 || ganaEquipo2),
+                    })}
 
                     <div className="ur-equipo-nombre">
                       {ganaEquipo2 && (
@@ -1692,6 +1840,26 @@ export default function UltimosResultados({
                       )}
                     </div>
                   </div>
+
+                  {activarAnimacionesBatalla && (ganaEquipo1 || ganaEquipo2) && (
+                    <div
+                      className={`ur-batalla-overlay ${
+                        ganaEquipo1 ? "ur-batalla-izquierda" : "ur-batalla-derecha"
+                      }`}
+                      aria-hidden="true"
+                    >
+                      <img
+                        src="/Caminando.gif"
+                        alt=""
+                        className="ur-mascota-batalla ur-mascota-caminando"
+                      />
+                      <img
+                        src="/personaje_disparando.gif"
+                        alt=""
+                        className="ur-mascota-batalla ur-mascota-disparando"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div className="ur-pie-partido">
