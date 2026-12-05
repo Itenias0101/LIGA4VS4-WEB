@@ -1935,8 +1935,9 @@ export default function App() {
           className="menu-top"
           style={{
             position: "relative",
-            minHeight: "455px",
-            height: "455px",
+            minHeight: "420px",
+            height: "420px",
+            marginTop: "-58px",
             display: "block",
             width: "100%",
             overflow: "visible",
@@ -1959,10 +1960,10 @@ export default function App() {
               style={{
                 position: "absolute",
                 left: "50%",
-                top: "8px",
+                top: "-5px",
                 transform: "translateX(-50%)",
-                width: "min(76vw, 390px)",
-                height: "min(76vw, 390px)",
+                width: "min(88vw, 430px)",
+                height: "min(88vw, 430px)",
                 borderRadius: "50%",
                 background: "radial-gradient(circle, rgba(0,217,255,.19) 0%, rgba(0,120,255,.12) 42%, rgba(0,217,255,.035) 62%, transparent 72%)",
                 boxShadow: "0 0 35px rgba(0,190,255,.22), inset 0 0 28px rgba(0,217,255,.16)"
@@ -1974,11 +1975,11 @@ export default function App() {
               style={{
                 position: "absolute",
                 left: "50%",
-                top: "15px",
+                top: "-2px",
                 transform: "translateX(-50%)",
-                width: "min(72vw, 365px)",
-                height: "min(72vw, 365px)",
-                border: "2px solid rgba(0,217,255,.78)",
+                width: "min(86vw, 420px)",
+                height: "min(86vw, 420px)",
+                border: "3px solid rgba(0,217,255,.88)",
                 borderRadius: "50%",
                 boxShadow: "0 0 10px #00D9FF, inset 0 0 15px rgba(0,217,255,.55)"
               }}
@@ -1989,10 +1990,10 @@ export default function App() {
               style={{
                 position: "absolute",
                 left: "50%",
-                top: "34px",
+                top: "20px",
                 transform: "translateX(-50%)",
-                width: "min(62vw, 315px)",
-                height: "min(62vw, 315px)",
+                width: "min(74vw, 365px)",
+                height: "min(74vw, 365px)",
                 border: "1px dashed rgba(88,226,255,.8)",
                 borderRadius: "50%",
                 boxShadow: "0 0 18px rgba(0,217,255,.35), inset 0 0 20px rgba(0,217,255,.20)"
@@ -2004,10 +2005,10 @@ export default function App() {
               style={{
                 position: "absolute",
                 left: "50%",
-                top: "318px",
+                top: "300px",
                 transform: "translateX(-50%)",
-                width: "min(92vw, 520px)",
-                height: "68px",
+                width: "min(96vw, 540px)",
+                height: "72px",
                 borderRadius: "50%",
                 border: "3px solid #00D9FF",
                 background: "radial-gradient(ellipse, rgba(0,217,255,.36) 0%, rgba(0,120,255,.13) 48%, transparent 72%)",
@@ -2034,18 +2035,18 @@ export default function App() {
                 {/* Las conexiones nacen detrás del operador y se abren hacia los laterales. */}
                 <path d="M 445 155 L 365 155 L 300 112 L 55 112" />
                 <path d="M 555 155 L 635 155 L 700 112 L 945 112" />
-                <path d="M 435 335 L 365 335 L 300 320 L 55 320" />
-                <path d="M 565 335 L 635 335 L 700 320 L 945 320" />
+                <path d="M 435 320 L 365 320 L 300 305 L 55 305" />
+                <path d="M 565 320 L 635 320 L 700 305 L 945 305" />
               </g>
               <g fill="#D9FCFF" stroke="#00D9FF" strokeWidth="3">
                 <circle cx="445" cy="155" r="5" />
                 <circle cx="555" cy="155" r="5" />
-                <circle cx="435" cy="335" r="5" />
-                <circle cx="565" cy="335" r="5" />
+                <circle cx="435" cy="320" r="5" />
+                <circle cx="565" cy="320" r="5" />
                 <circle cx="300" cy="112" r="4" />
                 <circle cx="700" cy="112" r="4" />
-                <circle cx="300" cy="320" r="4" />
-                <circle cx="700" cy="320" r="4" />
+                <circle cx="300" cy="305" r="4" />
+                <circle cx="700" cy="305" r="4" />
               </g>
             </svg>
 
@@ -2083,10 +2084,10 @@ export default function App() {
               style={{
                 position: "absolute",
                 left: "50%",
-                top: "-4px",
+                top: "-24px",
                 transform: "translateX(-50%)",
-                width: "48%",
-                height: "365px",
+                width: "54%",
+                height: "385px",
                 display: "flex",
                 alignItems: "flex-start",
                 justifyContent: "center",
@@ -2111,13 +2112,13 @@ export default function App() {
                 style={{
                   position: "relative",
                   width: "auto",
-                  height: "350px",
+                  height: "385px",
                   maxWidth: "none",
                   maxHeight: "none",
                   objectFit: "contain",
                   objectPosition: "center top",
                   display: "block",
-                  transform: "translateY(-2px)",
+                  transform: "translateY(-4px)",
                   filter: "drop-shadow(0 0 10px rgba(0,217,255,.85)) drop-shadow(0 0 28px rgba(0,150,255,.55))",
                   zIndex: 1
                 }}
@@ -2182,15 +2183,82 @@ export default function App() {
             .menu-teleport-ring-outer { animation: menuTeleportSpin 18s linear infinite; border-style: dashed !important; }
             .menu-teleport-ring-inner { animation: menuTeleportSpin 12s linear infinite reverse; }
             .menu-teleport-floor { animation: menuTeleportPulse 2.2s ease-in-out infinite; }
+            /* Distribución final: portal elevado y tarjetas en 3 x 2. */
+            .competition-grid {
+              display: grid !important;
+              grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+              grid-template-rows: repeat(2, minmax(138px, auto)) !important;
+              gap: 8px !important;
+              margin-top: 0 !important;
+            }
+            .competition-card {
+              min-width: 0 !important;
+              min-height: 138px !important;
+              padding: 12px 4px 8px !important;
+              gap: 4px !important;
+            }
+            .competition-card-art {
+              height: clamp(34px, 5.5vh, 44px) !important;
+              font-size: clamp(31px, 8.5vw, 43px) !important;
+            }
+            .competition-card-title {
+              min-height: 28px !important;
+              padding: 2px 1px !important;
+              font-size: clamp(7px, 2vw, 9px) !important;
+              line-height: 1.12 !important;
+            }
+            .competition-card-subtitle {
+              width: 94% !important;
+              min-height: 28px !important;
+              padding: 3px 2px !important;
+              font-size: clamp(6px, 1.65vw, 8px) !important;
+              line-height: 1.05 !important;
+            }
+            .competition-card-arrow {
+              right: 5px !important;
+              bottom: 13px !important;
+              font-size: 16px !important;
+            }
             @media (max-width: 420px) {
-              .menu-top { min-height: 430px !important; height: 430px !important; }
-              .menu-sponsor { width: 54% !important; height: 340px !important; }
-              .menu-sponsor img { height: 325px !important; }
+              .menu-top {
+                min-height: 420px !important;
+                height: 420px !important;
+                margin-top: -58px !important;
+              }
+              .menu-sponsor {
+                top: -24px !important;
+                width: 58% !important;
+                height: 385px !important;
+              }
+              .menu-sponsor img { height: 385px !important; }
               .menu-stat-text { width: 25% !important; }
               .menu-stat-assists, .menu-stat-time { top: 250px !important; }
-              .menu-stat-time strong { font-size: clamp(13px, 4vw, 19px) !important; }
+              .menu-stat-time strong { font-size: clamp(12px, 3.8vw, 18px) !important; }
               .menu-player-nameplate { bottom: 0 !important; }
               .menu-teleport-floor { top: 300px !important; }
+              .competition-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                grid-template-rows: repeat(2, minmax(132px, auto)) !important;
+                gap: 7px !important;
+              }
+              .competition-card { min-height: 132px !important; }
+              .competition-card-art {
+                height: 38px !important;
+                font-size: clamp(30px, 8vw, 39px) !important;
+              }
+              .competition-card-title { font-size: clamp(6.5px, 1.9vw, 8px) !important; }
+              .competition-card-subtitle { font-size: clamp(6px, 1.55vw, 7.5px) !important; }
+            }
+            @media (max-width: 360px) {
+              .competition-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                grid-template-rows: repeat(2, minmax(124px, auto)) !important;
+                gap: 6px !important;
+              }
+              .competition-card { min-height: 124px !important; padding: 10px 3px 7px !important; }
+              .competition-card-art { height: 34px !important; font-size: 31px !important; }
+              .competition-card-title { font-size: 6.5px !important; }
+              .competition-card-subtitle { font-size: 5.8px !important; letter-spacing: 0 !important; }
             }
             @media (prefers-reduced-motion: reduce) {
               .menu-teleport-aura, .menu-teleport-ring-outer,
@@ -2282,20 +2350,16 @@ export default function App() {
           renderNotifications()}
 
         <div
-          className="menu-section-heading"
-          style={{
-            position: "relative",
-            zIndex: 10
-          }}
-        >
-          CENTRO DE COMPETICIÓN
-        </div>
-
-        <div
           className="competition-grid"
           style={{
             position: "relative",
-            zIndex: 11
+            zIndex: 11,
+            display: "grid",
+            gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+            gridTemplateRows: "repeat(2, minmax(138px, auto))",
+            gap: "8px",
+            width: "100%",
+            alignItems: "stretch"
           }}
         >
           {menuItems.map((item) => (
