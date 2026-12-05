@@ -2315,33 +2315,31 @@ export default function App() {
         </div>
       ) : (
         <>
-          <div
-            className="auth-only-bar"
-            style={{
-              position: "relative",
-              width: "100%",
-              minHeight: "58px",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              gap: "8px",
-              padding: "8px 18px",
-              boxSizing: "border-box",
-              zIndex: 20
-            }}
-          >
+          {!user && (
+            <div
+              className="auth-only-bar"
+              style={{
+                position: "relative",
+                width: "100%",
+                minHeight: "58px",
+                display: "flex",
+                justifyContent: "flex-end",
+                alignItems: "center",
+                gap: "8px",
+                padding: "8px 18px",
+                boxSizing: "border-box",
+                zIndex: 20
+              }}
+            >
               <button
+                type="button"
                 className="login-button"
-                onClick={() =>
-                  openMode(
-                    "login"
-                  )
-                }
+                onClick={() => openMode("login")}
               >
                 INICIAR SESIÓN
               </button>
-            )}
-          </div>
+            </div>
+          )}
 
           {!showCompetitionMenu ? (
             <>
@@ -2579,7 +2577,46 @@ export default function App() {
 
       {renderPlayerMenu()}
       {renderExpandedProfilePhoto()}
-      {showCompetitionMenu && activeSection === "inicio" && !playerView && renderOwnFloatingAvatar()}
+      {showCompetitionMenu && activeSection === "inicio" && !playerView && (
+        <>
+          {renderOwnFloatingAvatar()}
+
+          {user && (
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="Cerrar sesión"
+              title="CERRAR SESIÓN"
+              style={{
+                position: "fixed",
+                right: "31px",
+                bottom: "174px",
+                width: "38px",
+                height: "38px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: 0,
+                borderRadius: "50%",
+                border: "1.5px solid #00F0FF",
+                background: "radial-gradient(circle at 35% 30%, rgba(0,245,255,.28), rgba(0,12,25,.96) 72%)",
+                color: "#8FFFFF",
+                fontSize: "27px",
+                fontWeight: 900,
+                lineHeight: 1,
+                cursor: "pointer",
+                boxShadow: "0 0 7px #00EFFF, 0 0 16px rgba(0,220,255,.85), inset 0 0 9px rgba(0,230,255,.35)",
+                textShadow: "0 0 8px #00EFFF",
+                zIndex: 10001,
+                WebkitTapHighlightColor: "transparent",
+                animation: "ownProfileAvatarIn .25s ease-out"
+              }}
+            >
+              ⏻
+            </button>
+          )}
+        </>
+      )}
       {renderOwnProfile()}
 
       {/* MASCOTA LIGA4VS4: PORTAL DIRECTO AL BODY PARA QUEDAR SOBRE TODA LA APP */}
