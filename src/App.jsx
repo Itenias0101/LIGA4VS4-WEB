@@ -2510,8 +2510,10 @@ export default function App() {
 
               .menu-portal-character img {
                 clip-path: inset(100% 0 0 0);
-                animation: menuPortalCharacterReveal 1.75s cubic-bezier(.16,.76,.24,1) both;
-                will-change: clip-path;
+                animation:
+                  menuPortalCharacterReveal 1.75s cubic-bezier(.16,.76,.24,1) both,
+                  menuPortalCharacterIdle 5.2s ease-in-out 1.75s infinite;
+                will-change: clip-path, transform;
               }
 
               .menu-portal-beams {
@@ -2609,6 +2611,14 @@ export default function App() {
                 0% { clip-path: inset(100% 0 0 0); }
                 72% { clip-path: inset(5% 0 0 0); }
                 100% { clip-path: inset(0 0 0 0); }
+              }
+
+              /* Movimiento suave de reposo para todos los operadores */
+              @keyframes menuPortalCharacterIdle {
+                0%, 100% { transform: translate3d(0, -12px, 0) rotate(0deg); }
+                25% { transform: translate3d(0, -17px, 0) rotate(-.55deg); }
+                50% { transform: translate3d(0, -13px, 0) rotate(.35deg); }
+                75% { transform: translate3d(0, -8px, 0) rotate(.65deg); }
               }
 
               @keyframes menuPortalRotate {
