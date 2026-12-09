@@ -942,3 +942,32 @@
   .tops-rank-number{width:35px !important;height:35px !important;top:-23px !important;font-size:18px !important}
   .tops-player-team img{width:18px !important;height:18px !important;flex-basis:18px !important}
 }
+
+
+/* La placa muestra el nick y las bajas; se elimina la fila del equipo. */
+.tops-nameplate{
+  min-height:82px !important;
+  padding:13px 10px 9px !important;
+  gap:3px !important;
+}
+.tops-player-kills{
+  margin-top:1px !important;
+  font-size:clamp(23px,4.5vw,35px) !important;
+  line-height:1 !important;
+  font-weight:1000 !important;
+  letter-spacing:.015em !important;
+  font-variant-numeric:tabular-nums !important;
+}
+.tops-kills-unit{
+  margin-top:1px !important;
+  font-size:8px !important;
+  font-weight:900 !important;
+  letter-spacing:.22em !important;
+  color:#d8f7ff !important;
+}
+.tops-rank-1 .tops-kills-unit{color:#ffe28a !important}
+@media(max-width:520px){
+  .tops-nameplate{min-height:79px !important;padding:12px 7px 8px !important}
+  .tops-player-kills{font-size:clamp(22px,6vw,29px) !important}
+  .tops-kills-unit{font-size:7px !important}
+}
