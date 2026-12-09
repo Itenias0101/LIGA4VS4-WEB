@@ -1048,3 +1048,55 @@
   .tops-rank-2 .tops-team-emblem,
   .tops-rank-3 .tops-team-emblem{top:-8% !important;}
 }
+
+
+/* CORRECCIÓN DEFINITIVA: elevar los escudos respecto al contenedor del operador.
+   Este bloque va al final para prevalecer sobre las reglas anteriores repetidas.
+   No cambia la posición ni el tamaño de los operadores. */
+.tops-team-emblem{
+  top:-35% !important;
+  left:50% !important;
+  width:76% !important;
+  height:62% !important;
+  transform:translateX(-50%) !important;
+  z-index:1 !important;
+}
+.tops-rank-1 .tops-team-emblem{
+  top:-39% !important;
+  left:50% !important;
+  width:80% !important;
+  height:66% !important;
+  transform:translateX(-50%) !important;
+}
+.tops-rank-2 .tops-team-emblem,
+.tops-rank-3 .tops-team-emblem{
+  top:-35% !important;
+  left:50% !important;
+  width:76% !important;
+  height:62% !important;
+  transform:translateX(-50%) !important;
+}
+@media(max-width:520px){
+  .tops-team-emblem{
+    top:-35% !important;
+    left:50% !important;
+    width:78% !important;
+    height:62% !important;
+    transform:translateX(-50%) !important;
+  }
+  .tops-rank-1 .tops-team-emblem{
+    top:-39% !important;
+    left:50% !important;
+    width:82% !important;
+    height:66% !important;
+    transform:translateX(-50%) !important;
+  }
+  .tops-rank-2 .tops-team-emblem,
+  .tops-rank-3 .tops-team-emblem{
+    top:-35% !important;
+    left:50% !important;
+    width:78% !important;
+    height:62% !important;
+    transform:translateX(-50%) !important;
+  }
+}
