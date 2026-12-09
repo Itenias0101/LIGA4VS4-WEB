@@ -31,6 +31,9 @@
 .tops-rank-1 .tops-operator-image{filter:drop-shadow(0 0 16px rgba(255,195,45,.72))}
 .tops-rank-3 .tops-operator-image{filter:drop-shadow(0 0 12px rgba(255,137,68,.42))}
 .tops-team-shield{position:absolute;z-index:4;right:4%;bottom:5px;width:clamp(24px,4vw,36px);height:clamp(24px,4vw,36px);object-fit:contain;filter:drop-shadow(0 0 7px #00dfff)}
+.tops-player-info{position:relative;z-index:6;width:calc(100% + 12px);margin:0 -6px -14px;padding:9px 6px 10px;box-sizing:border-box;border-top:1px solid rgba(110,231,255,.62);background:linear-gradient(180deg,rgba(2,23,39,.94),rgba(2,10,20,.99));box-shadow:0 -8px 20px rgba(0,190,255,.16),inset 0 1px 10px rgba(0,190,255,.08);border-radius:0 0 9px 9px;}
+.tops-rank-1 .tops-player-info{border-top-color:rgba(255,211,91,.85);background:linear-gradient(180deg,rgba(46,34,10,.96),rgba(8,13,20,.99));box-shadow:0 -8px 22px rgba(255,190,40,.18),inset 0 1px 10px rgba(255,190,40,.08)}
+.tops-rank-3 .tops-player-info{border-top-color:rgba(255,158,91,.8)}
 .tops-player-name{position:relative;z-index:5;width:100%;margin-top:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(10px,1.8vw,17px);font-weight:1000;letter-spacing:.035em;text-transform:uppercase;text-shadow:0 2px 5px #00101c}
 .tops-team-name{position:relative;z-index:5;margin-top:5px;color:#9bd8e8;font-size:clamp(7px,1.2vw,10px);letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;text-shadow:0 2px 5px #00101c}
 .tops-player-score{position:relative;z-index:5;margin-top:9px;color:#fff;font-size:clamp(20px,4vw,32px);font-weight:1000;text-shadow:0 0 13px #00dfff;font-variant-numeric:tabular-nums}
@@ -61,13 +64,14 @@
  .tops-rank-label{top:12px;letter-spacing:.055em;font-size:7px}
  .tops-rank-1 .tops-rank-label{top:22px}
  .tops-crown{top:-18px;font-size:30px}
- .tops-avatar{top:47px;width:135%;height:calc(100% - 112px)}
- .tops-rank-1 .tops-avatar{top:53px;width:145%;height:calc(100% - 123px)}
- .tops-rank-2 .tops-avatar{top:49px;height:calc(100% - 116px)}
- .tops-rank-3 .tops-avatar{top:50px;height:calc(100% - 112px)}
+ .tops-avatar{top:47px;width:112%;height:calc(100% - 125px)}
+ .tops-rank-1 .tops-avatar{top:53px;width:142%;height:calc(100% - 132px)}
+ .tops-rank-2 .tops-avatar{top:49px;width:108%;height:calc(100% - 128px)}
+ .tops-rank-3 .tops-avatar{top:50px;width:108%;height:calc(100% - 125px)}
  .tops-avatar-ring{top:14%;width:75%;border-width:2px}
  .tops-rank-1 .tops-avatar-ring{width:80%}
  .tops-team-shield{width:23px;height:23px;right:1%;bottom:3px}
+ .tops-player-info{width:calc(100% + 6px);margin:0 -3px -11px;padding:8px 3px 9px;border-radius:0 0 8px 8px}
  .tops-player-name{font-size:clamp(9px,2.6vw,12px);letter-spacing:0}
  .tops-team-name{font-size:7px;letter-spacing:0;margin-top:4px}
  .tops-player-score{font-size:clamp(18px,5vw,23px);margin-top:7px}
