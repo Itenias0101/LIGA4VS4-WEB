@@ -296,10 +296,12 @@ export default function Tops({ getTeamShield = () => "" }) {
                   />
                   {shield && <img className="tops-team-shield" src={shield} alt={`Escudo ${player.team}`} />}
                 </div>
-                <div className="tops-player-name" title={player.player}>{player.player}</div>
-                <div className="tops-team-name">{player.team}</div>
-                <div className="tops-player-score">{formatMetric(player[config.field], category)}</div>
-                <div className="tops-score-unit">{config.unit}</div>
+                <div className="tops-player-info">
+                  <div className="tops-player-name" title={player.player}>{player.player}</div>
+                  <div className="tops-team-name">{player.team}</div>
+                  <div className="tops-player-score">{formatMetric(player[config.field], category)}</div>
+                  <div className="tops-score-unit">{config.unit}</div>
+                </div>
               </article>
             );
           })
