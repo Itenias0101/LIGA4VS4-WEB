@@ -30,6 +30,18 @@ const TOP_CATEGORIES = {
   },
 };
 
+const TEAM_SHIELDS = {
+  ETERNITY: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhYl6TgvLcJM9b2_xWsgA4t9s8VuC5aWOSErtviQ8wEvhmttljdUlNwp7qCexlHqL7Sng_gzskKwJy8eCxLvKrVeUKEARd71h11TJwINVO1UwOOGTih1KTgGXC1DyQpjxOVdsp3pH98XoSYirIAXiDXYPNz7uRbF_QWWCXbl1XnYazwYlh2vA7HUy3iY-A/s1600/1000112929.png",
+  "2D": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgAoVpdILdUTIb7rlQbu-jmPpZN572bjvR8JcPaLzhgTuh95IggZZXrdheg2El1Cn_0h5soqHk47deBHVEfKuxlNxs04KdFpkMLCYMuiDr9HGl7WU2Ruhv3uUJqxbLVec_dy34nMHqLwJggGw8R0F2xwX7fFy6dGSBiswLIDmUV3wmyDlKdmHX3XkOVWRM/s1600/1000112780.png",
+  KINGS: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi9_Js8cNIVeuf_7SJEav59OvTKG1IQ_IXETMNG34i3TeRUfnwl1SL9tif0aqeDrUuMyV3vedMzMYbDWsofYU1xZQoSCAd04hmyFavJWbQl0i1m1iiuV3-y0YxC86iuwuRz1is6ayV2xTnq8h1S3V_4xEPbRq0amTN-vMA8rU5IF0nlkkcA7hD8fWFc6jI/s1341/1000112984.png",
+  LYCORIS: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgNFsU2keWU_HRggeS0rrLDN6LEtBCv66kskDClCREshy_DQ9afWBbBGY4PVlOmaDYb18bMj7gJMv0zvJ50gCS4WojOLUKN8WvwM5mpkfxFULCuBWRew1NJowEsYsyP-7NxXBRt-LzxZ5Jnid01yvcnhczJT3qAW-VbhB4aywBnlr5odppit-f9P5GW_y8/s896/1000112788.png",
+  THEBUTCHERS: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEifCUkuhD1Rotz7ryg2x5csfz6tdYpBMzJjbHTxS-6q-UlccYFeG6Dn5SLVOlG9FAAY1d8oGURG5QpaDMSyeG6nN87bEbbAtjr14gQn4CKj36yhUBpTcMjLyj6C8LC9Lsrzme520bSRVvvQXYV7DAMs2zA5lN-SwfmN5EMeHp1QL8XxcaX9SafZBBCI89k/s1341/1000138092.png",
+  NOMERCY: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjcBDOqw3eSzt2_VLN1SyblE3rXVWh5Yw9-fvuw4ctVeA9zAt3KGub2nMn8z0wAHyTN7Zy14Q8JS1F8ZIxDJwfJfRNNKtt9iz0LeM2qG7A_yJCQ_2Op4qOu13A7gufB-3sHjdkNmZhEX4az8Urq-JRM6fkNzMAShQI1cplKe8IHKubVzAB-cVobGOoUYYQ/s1341/1000113547.png",
+};
+
+const getTeamShieldAsset = (teamName) =>
+  TEAM_SHIELDS[normalizeHeader(teamName)] || "";
+
 const normalizeHeader = (value) =>
   String(value ?? "")
     .replace(/^\uFEFF/, "")
@@ -216,7 +228,9 @@ export default function Tops({ getTeamShield = () => "" }) {
           if (!nick) return;
 
           const operatorUrl = String(profile.operadorImagenUrl || "").trim();
+          const profilePhoto = String(profile.fotoPerfil || "").trim();
           nextProfiles[nick] = {
+            fotoPerfil: profilePhoto.startsWith("https://") ? profilePhoto : "",
             operadorId: String(profile.operadorId || ""),
             operadorNombre: String(profile.operadorNombre || ""),
             operadorImagenUrl: operatorUrl.startsWith("https://") ? operatorUrl : "/santa.png",
@@ -247,6 +261,19 @@ export default function Tops({ getTeamShield = () => "" }) {
 
   const podium = [rankedPlayers[1], rankedPlayers[0], rankedPlayers[2]];
 
+  const categoryLeaders = useMemo(() => {
+    return Object.entries(TOP_CATEGORIES).map(([key, item]) => {
+      const leader = [...players]
+        .filter((player) => Number(player[item.field]) > 0)
+        .sort((a, b) =>
+          Number(b[item.field] || 0) - Number(a[item.field] || 0) ||
+          b.kills - a.kills ||
+          a.normalizedPlayer.localeCompare(b.normalizedPlayer)
+        )[0] || null;
+      return { key, ...item, leader };
+    });
+  }, [players]);
+
   return (
     <main className="tops-module" aria-label="Centro TOPS LIGA 4VS4">
       <div className="tops-module-grid" aria-hidden="true" />
@@ -274,7 +301,7 @@ export default function Tops({ getTeamShield = () => "" }) {
               return <div className="tops-empty-place" key={`empty-${rank}`}>PUESTO {rank}<span>POR DEFINIR</span></div>;
             }
             const rank = index === 1 ? 1 : index === 0 ? 2 : 3;
-            const shield = getTeamShield(player.team);
+            const shield = getTeamShield(player.team) || getTeamShieldAsset(player.team);
             const profile = profilesByNick[player.normalizedPlayer];
             const operatorImage = profile?.operadorImagenUrl || "/santa.png";
             return (
@@ -282,7 +309,14 @@ export default function Tops({ getTeamShield = () => "" }) {
                 {rank === 1 && <div className="tops-crown">♛</div>}
                 <div className="tops-rank-label">{rank === 1 ? "01 • CAMPEÓN" : rank === 2 ? "02 • ÉLITE" : "03 • LEYENDA"}</div>
                 <div className="tops-avatar">
-                  <span className="tops-avatar-ring" aria-hidden="true" />
+                  {shield && (
+                    <img
+                      className="tops-team-emblem"
+                      src={shield}
+                      alt=""
+                      aria-hidden="true"
+                    />
+                  )}
                   <img
                     className="tops-operator-image"
                     src={operatorImage}
@@ -294,7 +328,6 @@ export default function Tops({ getTeamShield = () => "" }) {
                       }
                     }}
                   />
-                  {shield && <img className="tops-team-shield" src={shield} alt={`Escudo ${player.team}`} />}
                 </div>
                 <div className="tops-player-info">
                   <div className="tops-player-name" title={player.player}>{player.player}</div>
@@ -311,6 +344,55 @@ export default function Tops({ getTeamShield = () => "" }) {
       <div className="tops-season-banner">
         <span>ESTADÍSTICAS DESTACADAS DE LA TEMPORADA</span>
       </div>
+
+      <section className="tops-leaders" aria-label="Líderes de cada estadística">
+        {categoryLeaders.map((item) => {
+          const leader = item.leader;
+          const profile = leader ? profilesByNick[leader.normalizedPlayer] : null;
+          const shield = leader ? (getTeamShield(leader.team) || getTeamShieldAsset(leader.team)) : "";
+          const initials = leader ? leader.player.trim().slice(0, 2).toUpperCase() : "--";
+          return (
+            <button
+              type="button"
+              key={item.key}
+              className={`tops-leader-card ${category === item.key ? "is-selected" : ""}`}
+              onClick={() => setCategory(item.key)}
+              aria-pressed={category === item.key}
+              aria-label={`${item.label}: ${leader ? `${leader.player}, ${formatMetric(leader[item.field], item.key)}` : "sin registros"}`}
+            >
+              <div className="tops-leader-heading">
+                <span className="tops-leader-icon" aria-hidden="true">{item.icon}</span>
+                <span>{item.label}</span>
+              </div>
+              {leader ? (
+                <div className="tops-leader-content">
+                  <div className="tops-leader-photo-wrap">
+                    {profile?.fotoPerfil ? (
+                      <img
+                        className="tops-leader-photo"
+                        src={profile.fotoPerfil}
+                        alt={`Foto de perfil de ${leader.player}`}
+                        loading="lazy"
+                        onError={(event) => { event.currentTarget.style.display = "none"; }}
+                      />
+                    ) : (
+                      <span className="tops-leader-initials">{initials}</span>
+                    )}
+                    {shield && <img className="tops-leader-shield" src={shield} alt={`Escudo ${leader.team}`} />}
+                  </div>
+                  <div className="tops-leader-details">
+                    <span className="tops-leader-name" title={leader.player}>{leader.player}</span>
+                    <strong className="tops-leader-value">{formatMetric(leader[item.field], item.key)}</strong>
+                    <span className="tops-leader-unit">{item.unit}</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="tops-leader-empty">SIN REGISTROS</div>
+              )}
+            </button>
+          );
+        })}
+      </section>
 
       <nav className="tops-category-buttons" aria-label="Categorías TOPS">
         {Object.entries(TOP_CATEGORIES).map(([key, item]) => (
