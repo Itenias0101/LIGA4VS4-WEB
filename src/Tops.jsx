@@ -331,8 +331,8 @@ export default function Tops({ getTeamShield = () => "" }) {
                   <div className="tops-nameplate">
                     <div className="tops-rank-number" aria-label={`Puesto ${rank}`}>{rank}</div>
                     <div className="tops-player-name" title={player.player}>{player.player}</div>
-                    <strong className="tops-player-kills">{formatMetric(player.kills, "kills")}</strong>
-                    <span className="tops-kills-unit">BAJAS</span>
+                    <strong className="tops-player-kills">{formatMetric(player[config.field], category)}</strong>
+                    <span className="tops-kills-unit">{config.unit}</span>
                   </div>
                 </div>
               </article>
