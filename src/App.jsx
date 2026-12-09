@@ -22,6 +22,7 @@ import Clasificacion from "./Clasificacion.jsx";
 import ProximosEnfrentamientos from "./ProximosEnfrentamientos.jsx";
 import UltimosResultados from "./UltimosResultados.jsx";
 import Publicaciones from "./Publicaciones.jsx";
+import Tops from "./Tops.jsx";
 import InicioSesion from "./InicioSesion.jsx";
 import WelcomeScreen from "./WelcomeScreen.jsx";
 import useActividadPerfil from "./Actividadperfil.jsx";
@@ -1444,42 +1445,6 @@ export default function App() {
   const [portalStats, setPortalStats] = useState(null);
   const [portalStatsLoading, setPortalStatsLoading] = useState(false);
   const [portalStatsError, setPortalStatsError] = useState("");
-
-  // CENTRO DE TOPS: ranking global alimentado por el CSV oficial.
-  const [topCategory, setTopCategory] = useState("kills");
-  const [topStats, setTopStats] = useState([]);
-  const [topStatsLoading, setTopStatsLoading] = useState(false);
-  const [topStatsError, setTopStatsError] = useState("");
-
-  useEffect(() => {
-    if (activeSection !== "jornadas") return undefined;
-
-    let active = true;
-    const loadTopStats = async () => {
-      setTopStatsLoading(true);
-      setTopStatsError("");
-      try {
-        const response = await fetch(STATS_CSV_URL, { cache: "no-store" });
-        if (!response.ok) {
-          throw new Error(`No se pudo descargar el CSV (${response.status}).`);
-        }
-        const csvText = await response.text();
-        const parsed = parsePlayerStatsCSV(csvText);
-        if (active) setTopStats(parsed);
-      } catch (loadError) {
-        console.error("[LIGA4VS4] Error cargando Centro de Tops:", loadError);
-        if (active) {
-          setTopStats([]);
-          setTopStatsError("NO SE PUDIERON CARGAR LAS ESTADÍSTICAS OFICIALES");
-        }
-      } finally {
-        if (active) setTopStatsLoading(false);
-      }
-    };
-
-    loadTopStats();
-    return () => { active = false; };
-  }, [activeSection]);
 
   useEffect(() => {
     const nick = String(
@@ -2990,142 +2955,6 @@ export default function App() {
       </section>
     );
 
-  // =========================================
-  // CENTRO DE TOPS / HALL OF FAME
-  // =========================================
-
-  const topCategoryConfig = {
-    kills: { label: "TOP BAJAS", icon: "🎯", field: "kills", unit: "BAJAS" },
-    kd: { label: "TOP K/D", icon: "⚔️", field: "kd", unit: "K/D" },
-    assists: { label: "TOP ASISTENCIAS", icon: "🤝", field: "assists", unit: "ASISTENCIAS" }
-  };
-
-  const renderTopShowcase = () => {
-    const config = topCategoryConfig[topCategory] || topCategoryConfig.kills;
-    const hasMetric = topStats.length > 0;
-
-    const rankedPlayers = hasMetric
-      ? [...topStats]
-          .filter((item) => Number(item[config.field]) > 0)
-          .sort((a, b) =>
-            Number(b[config.field] || 0) - Number(a[config.field] || 0) ||
-            b.kills - a.kills ||
-            a.normalizedPlayer.localeCompare(b.normalizedPlayer)
-          )
-          .slice(0, 3)
-      : [];
-
-    const podiumOrder = [rankedPlayers[1], rankedPlayers[0], rankedPlayers[2]];
-    const formatTopMetric = (player) => config.field === "kd"
-      ? formatNumber(player.kd, 2)
-      : formatNumber(player[config.field]);
-
-    return (
-      <section className="liga-top-hall" aria-label="Centro de Tops LIGA 4VS4">
-        <style>{`
-          .liga-top-hall{width:min(100%,1100px);margin:0 auto;padding:24px 14px 38px;box-sizing:border-box;color:#eafaff;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 15%,rgba(0,180,255,.17),transparent 48%),linear-gradient(180deg,#071522 0%,#030810 72%);border:1px solid rgba(0,220,255,.28);border-radius:22px;box-shadow:0 0 28px rgba(0,190,255,.13),inset 0 0 35px rgba(0,160,255,.07)}
-          .liga-top-hall:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.24;background:repeating-linear-gradient(115deg,transparent 0 42px,rgba(0,210,255,.12) 43px,transparent 45px 88px);mask-image:linear-gradient(to bottom,#000,transparent 78%)}
-          .liga-top-head,.liga-top-podium,.liga-top-controls,.liga-top-note{position:relative;z-index:1}
-          .liga-top-kicker{text-align:center;letter-spacing:.34em;font-size:10px;color:#58eaff;text-shadow:0 0 12px #00cfff;font-weight:800}
-          .liga-top-title{text-align:center;font-size:clamp(25px,5vw,42px);font-weight:1000;letter-spacing:.08em;margin:8px 0 4px;text-transform:uppercase;text-shadow:0 0 18px rgba(0,210,255,.55)}
-          .liga-top-subtitle{text-align:center;color:#9bb9ca;font-size:11px;letter-spacing:.16em;margin:0 0 20px}
-          .liga-top-podium{display:grid;grid-template-columns:1fr 1.14fr 1fr;gap:9px;align-items:end;max-width:850px;margin:0 auto 22px;min-height:300px}
-          .liga-top-player{position:relative;min-width:0;text-align:center;border:1px solid rgba(0,205,255,.55);border-radius:16px 16px 10px 10px;padding:13px 8px 14px;background:linear-gradient(180deg,rgba(11,55,79,.94),rgba(3,13,25,.98));box-shadow:0 0 18px rgba(0,190,255,.18),inset 0 0 18px rgba(0,200,255,.09);animation:ligaTopRise .55s both;overflow:hidden}
-          .liga-top-player:after{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,#a5f8ff,transparent);box-shadow:0 0 13px #00dfff}
-          .liga-top-player.rank-1{min-height:285px;border-color:#ffc83d;box-shadow:0 0 28px rgba(255,190,30,.28),inset 0 0 22px rgba(255,190,30,.11);background:linear-gradient(180deg,rgba(94,65,12,.62),rgba(8,17,27,.98))}
-          .liga-top-player.rank-2{min-height:240px;border-color:#6bdfff}
-          .liga-top-player.rank-3{min-height:218px;border-color:#ff9a54}
-          .liga-top-crown{font-size:24px;line-height:1.1;filter:drop-shadow(0 0 8px #ffc83d)}
-          .liga-top-rank{font-size:11px;letter-spacing:.2em;font-weight:900;color:#aeefff;margin:4px 0 8px}
-          .rank-1 .liga-top-rank{color:#ffd76a}
-          .liga-top-avatar{width:clamp(66px,13vw,112px);height:clamp(66px,13vw,112px);margin:0 auto 9px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 35% 25%,#2a7895,#071827 70%);border:2px solid #62eaff;box-shadow:0 0 16px rgba(0,220,255,.65),inset 0 0 18px rgba(0,220,255,.25);font-size:clamp(25px,5vw,43px);font-weight:1000;color:#eaffff;text-shadow:0 0 10px #00cfff}
-          .rank-1 .liga-top-avatar{width:clamp(82px,16vw,132px);height:clamp(82px,16vw,132px);border-color:#ffd45c;box-shadow:0 0 25px rgba(255,195,45,.72),inset 0 0 20px rgba(255,190,40,.25)}
-          .liga-top-shield{position:absolute;width:27px;height:27px;object-fit:contain;right:-5px;bottom:-3px;filter:drop-shadow(0 0 5px #00dfff)}
-          .liga-top-nick{font-size:clamp(12px,2vw,17px);font-weight:1000;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
-          .liga-top-team{font-size:9px;letter-spacing:.12em;color:#9bd8e8;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-          .liga-top-value{font-size:clamp(20px,4vw,30px);font-weight:1000;margin-top:9px;color:#fff;text-shadow:0 0 12px #00dfff}
-          .rank-1 .liga-top-value{color:#ffdc73;text-shadow:0 0 14px #ffb800}
-          .liga-top-unit{font-size:8px;letter-spacing:.2em;color:#8eb6c7}
-          .liga-top-empty{grid-column:1/-1;align-self:center;text-align:center;padding:34px 16px;border:1px dashed rgba(0,210,255,.38);border-radius:16px;background:rgba(0,20,35,.55);color:#a7c6d5;letter-spacing:.08em;font-size:12px;line-height:1.8}
-          .liga-top-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 auto;max-width:900px}
-          .liga-top-control{min-width:0;min-height:82px;border:1px solid rgba(0,210,255,.45);border-radius:14px;padding:10px 5px;background:linear-gradient(145deg,rgba(8,42,62,.98),rgba(3,12,24,.98));color:#dffaff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 0 12px rgba(0,190,255,.12),inset 0 0 12px rgba(0,180,255,.08);transition:transform .22s,border-color .22s,box-shadow .22s,background .22s; -webkit-tap-highlight-color:transparent}
-          .liga-top-control:hover{transform:translateY(-4px);border-color:#8af5ff;box-shadow:0 0 20px rgba(0,220,255,.38)}
-          .liga-top-control.active{transform:translateY(-5px);border-color:#b4fbff;background:linear-gradient(145deg,rgba(0,105,139,.98),rgba(3,18,34,.98));box-shadow:0 0 8px #00dfff,0 0 24px rgba(0,210,255,.55),inset 0 0 18px rgba(0,220,255,.22)}
-          .liga-top-control-icon{font-size:25px;filter:drop-shadow(0 0 7px rgba(0,220,255,.8))}
-          .liga-top-control-label{font-size:clamp(7px,1.4vw,10px);font-weight:900;letter-spacing:.06em;text-align:center;line-height:1.35}
-          .liga-top-note{text-align:center;color:#7195a7;font-size:9px;letter-spacing:.12em;margin:17px 0 0;line-height:1.6}
-          .liga-top-status{color:#ffc96a}
-          @keyframes ligaTopRise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-          @media(max-width:520px){.liga-top-hall{padding:20px 9px 28px;border-radius:16px}.liga-top-podium{gap:5px;min-height:250px}.liga-top-player{padding:11px 4px 12px}.liga-top-player.rank-1{min-height:242px}.liga-top-player.rank-2{min-height:208px}.liga-top-player.rank-3{min-height:190px}.liga-top-controls{gap:6px}.liga-top-control{min-height:75px;border-radius:11px}.liga-top-control-icon{font-size:21px}.liga-top-team{font-size:8px;letter-spacing:.04em}.liga-top-rank{font-size:9px}.liga-top-unit{font-size:7px}}
-          @media(prefers-reduced-motion:reduce){.liga-top-player,.liga-top-control{animation:none;transition:none}}
-        `}</style>
-
-        <header className="liga-top-head">
-          <div className="liga-top-kicker">LIGA 4VS4 • CENTRO DE COMPETICIÓN</div>
-          <h1 className="liga-top-title">HALL OF FAME</h1>
-          <p className="liga-top-subtitle">LEYENDAS • RÉCORDS • DOMINIO</p>
-        </header>
-
-        <div className="liga-top-podium" key={topCategory}>
-          {topStatsLoading ? (
-            <div className="liga-top-empty">
-              <span className="liga-top-status">SINCRONIZANDO DATOS OFICIALES...</span>
-            </div>
-          ) : topStatsError ? (
-            <div className="liga-top-empty">{topStatsError}</div>
-          ) : !hasMetric ? (
-            <div className="liga-top-empty">
-              {topStats.length === 0
-                ? "AÚN NO HAY ESTADÍSTICAS DISPONIBLES."
-                : `NO HAY REGISTROS PARA ${config.label}.`}
-              <br />LOS DATOS SE MOSTRARÁN AQUÍ CUANDO ESTÉN REGISTRADOS.
-            </div>
-          ) : rankedPlayers.length === 0 ? (
-            <div className="liga-top-empty">TODAVÍA NO HAY JUGADORES CON REGISTROS EN {config.label}.</div>
-          ) : (
-            podiumOrder.map((player, index) => {
-              if (!player) return <div className="liga-top-empty" key={`empty-${index}`}>PUESTO DISPONIBLE</div>;
-              const rank = index === 1 ? 1 : index === 0 ? 2 : 3;
-              const shield = getTeamShield(player.team);
-              const initials = String(player.player || "?").trim().split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase();
-              return (
-                <article className={`liga-top-player rank-${rank}`} key={`${topCategory}-${player.normalizedPlayer}`}>
-                  {rank === 1 && <div className="liga-top-crown">👑</div>}
-                  <div className="liga-top-rank">{rank === 1 ? "01 • CAMPEÓN" : rank === 2 ? "02 • ÉLITE" : "03 • LEYENDA"}</div>
-                  <div className="liga-top-avatar">
-                    {initials}
-                    {shield && <img className="liga-top-shield" src={shield} alt="" />}
-                  </div>
-                  <div className="liga-top-nick" title={player.player}>{player.player}</div>
-                  <div className="liga-top-team">{player.team}</div>
-                  <div className="liga-top-value">{formatTopMetric(player)}</div>
-                  <div className="liga-top-unit">{config.unit}</div>
-                </article>
-              );
-            })
-          )}
-        </div>
-
-        <div className="liga-top-controls" aria-label="Categorías del podio">
-          {Object.entries(topCategoryConfig).map(([key, item]) => (
-            <button
-              key={key}
-              type="button"
-              className={`liga-top-control ${topCategory === key ? "active" : ""}`}
-              onClick={() => setTopCategory(key)}
-              aria-pressed={topCategory === key}
-            >
-              <span className="liga-top-control-icon" aria-hidden="true">{item.icon}</span>
-              <span className="liga-top-control-label">{item.label}</span>
-            </button>
-          ))}
-        </div>
-
-        <p className="liga-top-note">RANKING OFICIAL • ACTUALIZADO DESDE LAS ESTADÍSTICAS DE LA COMPETICIÓN</p>
-      </section>
-    );
-  };
-
   const renderSectionPlaceholder =
     () => (
       <section className="web-section-placeholder">
@@ -3437,7 +3266,7 @@ export default function App() {
                                 )
                                 : activeSection ===
                                   "jornadas"
-                                  ? renderTopShowcase()
+                                  ? <Tops getTeamShield={getTeamShield} />
                                   : renderSectionPlaceholder()}
 
               <nav
