@@ -1029,3 +1029,22 @@
     transform:translateX(-50%) !important;
   }
 }
+
+
+/* AJUSTE: escudos más arriba detrás de los operadores. */
+.tops-team-emblem{
+  top:-8% !important;
+}
+.tops-rank-1 .tops-team-emblem{
+  top:-10% !important;
+}
+.tops-rank-2 .tops-team-emblem,
+.tops-rank-3 .tops-team-emblem{
+  top:-8% !important;
+}
+@media(max-width:520px){
+  .tops-team-emblem{top:-8% !important;}
+  .tops-rank-1 .tops-team-emblem{top:-10% !important;}
+  .tops-rank-2 .tops-team-emblem,
+  .tops-rank-3 .tops-team-emblem{top:-8% !important;}
+}
