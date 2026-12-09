@@ -306,6 +306,10 @@ export default function Tops({ getTeamShield = () => "" }) {
         )}
       </section>
 
+      <div className="tops-season-banner">
+        <span>ESTADÍSTICAS DESTACADAS DE LA TEMPORADA</span>
+      </div>
+
       <nav className="tops-category-buttons" aria-label="Categorías TOPS">
         {Object.entries(TOP_CATEGORIES).map(([key, item]) => (
           <button
