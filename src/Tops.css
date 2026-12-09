@@ -110,3 +110,44 @@
 }
 @media(max-width:360px){.tops-podium{min-height:320px}.tops-player{height:260px}.tops-rank-1{height:305px}.tops-rank-2{height:275px}.tops-rank-3{height:260px}.tops-avatar{width:145%}.tops-rank-1 .tops-avatar{width:155%}.tops-player-name{font-size:8px}.tops-team-name{font-size:6px}.tops-player-score{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.tops-player,.tops-category-button{animation:none;transition:none}}
+
+/* CORRECCIÓN DE ESCUDOS: tamaño limitado, sin alterar el tamaño del operador */
+.tops-team-emblem{
+  position:absolute !important;
+  z-index:1 !important;
+  left:50% !important;
+  top:23% !important;
+  transform:translateX(-50%) !important;
+  display:block !important;
+  width:62% !important;
+  height:48% !important;
+  max-width:158px !important;
+  max-height:168px !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  object-fit:contain !important;
+  object-position:center !important;
+  opacity:.22 !important;
+  mix-blend-mode:multiply;
+  filter:drop-shadow(0 0 9px rgba(0,190,255,.48)) saturate(1.05);
+  pointer-events:none !important;
+}
+.tops-rank-1 .tops-team-emblem{
+  top:20% !important;
+  width:66% !important;
+  height:50% !important;
+  max-width:168px !important;
+  max-height:178px !important;
+  opacity:.25 !important;
+  filter:drop-shadow(0 0 12px rgba(255,195,45,.52)) saturate(1.1);
+}
+.tops-rank-3 .tops-team-emblem{
+  filter:drop-shadow(0 0 9px rgba(255,137,68,.42)) saturate(1.05);
+}
+.tops-operator-image{
+  z-index:2 !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  object-fit:contain !important;
+  object-position:center bottom !important;
+}
