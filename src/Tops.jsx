@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { collection, onSnapshot } from "firebase/firestore";
+import { db } from "./firebase";
 import "./Tops.css";
 
 const STATS_CSV_URL =
@@ -167,6 +169,7 @@ const formatMetric = (value, category) =>
 export default function Tops({ getTeamShield = () => "" }) {
   const [category, setCategory] = useState("kills");
   const [players, setPlayers] = useState([]);
+  const [profilesByNick, setProfilesByNick] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -198,6 +201,37 @@ export default function Tops({ getTeamShield = () => "" }) {
     loadStats(controller.signal);
     return () => controller.abort();
   }, [loadStats]);
+
+  // Los operadores se leen del perfil público de cada jugador.
+  // Si no hay operador equipado, la interfaz utiliza /santa.png.
+  useEffect(() => {
+    const profilesRef = collection(db, "perfiles_publicos");
+    const unsubscribe = onSnapshot(
+      profilesRef,
+      (snapshot) => {
+        const nextProfiles = {};
+        snapshot.forEach((profileDoc) => {
+          const profile = profileDoc.data() || {};
+          const nick = normalizeNick(profile.nick || "");
+          if (!nick) return;
+
+          const operatorUrl = String(profile.operadorImagenUrl || "").trim();
+          nextProfiles[nick] = {
+            operadorId: String(profile.operadorId || ""),
+            operadorNombre: String(profile.operadorNombre || ""),
+            operadorImagenUrl: operatorUrl.startsWith("https://") ? operatorUrl : "/santa.png",
+          };
+        });
+        setProfilesByNick(nextProfiles);
+      },
+      (profileError) => {
+        console.error("[LIGA4VS4] No se pudieron cargar los operadores de los perfiles:", profileError);
+        setProfilesByNick({});
+      }
+    );
+
+    return () => unsubscribe();
+  }, []);
 
   const config = TOP_CATEGORIES[category];
   const rankedPlayers = useMemo(() =>
@@ -241,14 +275,26 @@ export default function Tops({ getTeamShield = () => "" }) {
             }
             const rank = index === 1 ? 1 : index === 0 ? 2 : 3;
             const shield = getTeamShield(player.team);
-            const initials = player.player.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase();
+            const profile = profilesByNick[player.normalizedPlayer];
+            const operatorImage = profile?.operadorImagenUrl || "/santa.png";
             return (
               <article className={`tops-player tops-rank-${rank}`} key={`${category}-${player.normalizedPlayer}`}>
                 {rank === 1 && <div className="tops-crown">♛</div>}
                 <div className="tops-rank-label">{rank === 1 ? "01 • CAMPEÓN" : rank === 2 ? "02 • ÉLITE" : "03 • LEYENDA"}</div>
                 <div className="tops-avatar">
-                  <span>{initials}</span>
-                  {shield && <img src={shield} alt={`Escudo ${player.team}`} />}
+                  <span className="tops-avatar-ring" aria-hidden="true" />
+                  <img
+                    className="tops-operator-image"
+                    src={operatorImage}
+                    alt={profile?.operadorNombre ? `Operador ${profile.operadorNombre}` : `Santa, operador predeterminado de ${player.player}`}
+                    loading="lazy"
+                    onError={(event) => {
+                      if (!event.currentTarget.src.endsWith("/santa.png")) {
+                        event.currentTarget.src = "/santa.png";
+                      }
+                    }}
+                  />
+                  {shield && <img className="tops-team-shield" src={shield} alt={`Escudo ${player.team}`} />}
                 </div>
                 <div className="tops-player-name" title={player.player}>{player.player}</div>
                 <div className="tops-team-name">{player.team}</div>
