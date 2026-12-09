@@ -971,3 +971,64 @@
   .tops-player-kills{font-size:clamp(22px,6vw,29px) !important}
   .tops-kills-unit{font-size:7px !important}
 }
+/* =========================================
+   HALL OF FAME · AJUSTE FINAL DE ESCUDOS
+   Sin corona ni etiquetas de clasificación.
+   Escudos centrados y elevados detrás
+   de los operadores.
+   ========================================= */
+
+.tops-crown,
+.tops-rank-label {
+  display: none !important;
+}
+
+.tops-team-emblem {
+  left: 50% !important;
+  top: -9% !important;
+  transform: translateX(-50%) !important;
+  width: 78% !important;
+  height: 78% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  opacity: 1 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  mix-blend-mode: normal !important;
+  filter: drop-shadow(0 0 12px rgba(0,210,255,.8))
+          brightness(1.12) saturate(1.15) !important;
+}
+
+.tops-rank-1 .tops-team-emblem {
+  top: -11% !important;
+  width: 82% !important;
+  height: 82% !important;
+  filter: drop-shadow(0 0 15px rgba(255,194,48,.85))
+          brightness(1.15) saturate(1.2) !important;
+}
+
+.tops-rank-2 .tops-team-emblem,
+.tops-rank-3 .tops-team-emblem {
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+}
+
+@media (max-width: 520px) {
+  .tops-team-emblem {
+    left: 50% !important;
+    top: -9% !important;
+    width: 78% !important;
+    height: 78% !important;
+    transform: translateX(-50%) !important;
+  }
+
+  .tops-rank-1 .tops-team-emblem {
+    top: -11% !important;
+    width: 82% !important;
+    height: 82% !important;
+  }
+}
