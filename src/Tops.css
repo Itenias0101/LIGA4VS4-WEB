@@ -738,3 +738,81 @@
   .tops-leader-heading{font-size:7px !important}
   .tops-leader-value{font-size:18px !important}
 }
+
+/* =========================================================
+   AJUSTE FINAL PARA MÓVILES · REFERENCIA APROBADA
+   Refuerza escudos y tipografía sin cambiar operadores,
+   dimensiones de tarjetas ni estructura del podio.
+   ========================================================= */
+@media (max-width:520px){
+  .tops-team-emblem{
+    left:1% !important;
+    top:-4% !important;
+    width:65% !important;
+    height:70% !important;
+    max-width:none !important;
+    max-height:none !important;
+    opacity:1 !important;
+  }
+  .tops-rank-1 .tops-team-emblem{
+    left:1% !important;
+    top:-6% !important;
+    width:69% !important;
+    height:73% !important;
+  }
+  .tops-rank-2 .tops-team-emblem,
+  .tops-rank-3 .tops-team-emblem{
+    top:-4% !important;
+    width:65% !important;
+    height:70% !important;
+  }
+
+  .tops-kicker{
+    font-size:9px !important;
+    letter-spacing:.25em !important;
+  }
+  .tops-header h1{
+    font-size:clamp(30px,8.4vw,40px) !important;
+    letter-spacing:.045em !important;
+  }
+  .tops-header p{
+    font-size:9px !important;
+    letter-spacing:.18em !important;
+  }
+  .tops-rank-label{
+    font-size:10px !important;
+    font-weight:1000 !important;
+    letter-spacing:.055em !important;
+  }
+  .tops-player-name{
+    font-size:clamp(13px,3.5vw,17px) !important;
+    font-weight:1000 !important;
+    letter-spacing:.015em !important;
+  }
+  .tops-player-score{
+    font-size:clamp(25px,7vw,34px) !important;
+    line-height:1 !important;
+    margin-top:4px !important;
+  }
+  .tops-score-unit{
+    font-size:8px !important;
+    letter-spacing:.2em !important;
+  }
+  .tops-season-banner{
+    font-size:clamp(10px,2.65vw,13px) !important;
+    letter-spacing:.015em !important;
+  }
+  .tops-leader-heading{
+    font-size:clamp(7px,2vw,9px) !important;
+  }
+  .tops-leader-name{
+    font-size:clamp(8px,2.15vw,10px) !important;
+  }
+  .tops-leader-value{
+    font-size:clamp(19px,5.3vw,25px) !important;
+  }
+}
+@media (max-width:360px){
+  .tops-player-name{font-size:11px !important}
+  .tops-player-score{font-size:23px !important}
+}
