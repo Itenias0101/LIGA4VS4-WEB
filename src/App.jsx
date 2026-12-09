@@ -815,9 +815,9 @@ const menuItems = [
   {
     id: "jornadas",
     number: "05",
-    title: "JORNADAS",
-    subtitle: "CALENDARIO DE LA COMPETICIÓN",
-    icon: "📅"
+    title: "TOPS",
+    subtitle: "ESTADÍSTICAS DE LA TEMPORADA",
+    icon: "👑"
   },
   {
     id: "publicaciones",
@@ -871,7 +871,7 @@ const sectionNames = {
   proximos: "PRÓXIMOS ENFRENTAMIENTOS",
   resultados: "ÚLTIMOS RESULTADOS",
   equipos: "EQUIPOS",
-  jornadas: "JORNADAS",
+  jornadas: "TOPS",
   publicaciones: "JUGADAS DESTACADAS"
 };
 
