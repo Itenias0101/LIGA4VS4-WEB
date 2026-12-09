@@ -394,20 +394,6 @@ export default function Tops({ getTeamShield = () => "" }) {
         })}
       </section>
 
-      <nav className="tops-category-buttons" aria-label="Categorías TOPS">
-        {Object.entries(TOP_CATEGORIES).map(([key, item]) => (
-          <button
-            key={key}
-            type="button"
-            className={`tops-category-button ${category === key ? "is-active" : ""}`}
-            onClick={() => setCategory(key)}
-            aria-pressed={category === key}
-          >
-            <span className="tops-button-icon" aria-hidden="true">{item.icon}</span>
-            <span>{item.label}</span>
-          </button>
-        ))}
-      </nav>
 
       <p className="tops-footer-note">RANKING OFICIAL • DATOS DE LA COMPETICIÓN</p>
     </main>
