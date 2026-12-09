@@ -151,3 +151,73 @@
   object-fit:contain !important;
   object-position:center bottom !important;
 }
+
+
+/* AJUSTE VISUAL: escudos en los puntos señalados y tarjetas compactas. */
+.tops-team-emblem{
+  left:7% !important;
+  top:3% !important;
+  width:clamp(46px, 12vw, 66px) !important;
+  height:clamp(46px, 12vw, 66px) !important;
+  max-width:66px !important;
+  max-height:66px !important;
+  padding:4px !important;
+  box-sizing:border-box !important;
+  transform:none !important;
+  opacity:1 !important;
+  mix-blend-mode:normal !important;
+  border:1px solid rgba(100,235,255,.8) !important;
+  border-radius:50% !important;
+  background:radial-gradient(circle,rgba(3,36,57,.94),rgba(2,10,20,.9)) !important;
+  filter:drop-shadow(0 0 8px rgba(0,210,255,.7)) !important;
+  object-fit:contain !important;
+}
+.tops-rank-1 .tops-team-emblem{
+  left:7% !important;
+  top:2% !important;
+  width:clamp(52px, 13vw, 72px) !important;
+  height:clamp(52px, 13vw, 72px) !important;
+  max-width:72px !important;
+  max-height:72px !important;
+  border-color:rgba(255,211,91,.95) !important;
+  filter:drop-shadow(0 0 10px rgba(255,190,40,.72)) !important;
+}
+.tops-leader-card{
+  min-height:88px !important;
+  height:88px !important;
+  padding:6px 7px !important;
+  gap:5px !important;
+  justify-content:center !important;
+}
+.tops-leader-heading{
+  min-height:16px !important;
+  gap:4px !important;
+  font-size:clamp(7px,1.1vw,9px) !important;
+}
+.tops-leader-icon{font-size:16px !important}
+.tops-leader-content{gap:7px !important}
+.tops-leader-photo-wrap{
+  flex-basis:38px !important;
+  width:38px !important;
+  height:38px !important;
+}
+.tops-leader-shield{width:15px !important;height:15px !important;right:-5px !important;bottom:-3px !important}
+.tops-leader-details{gap:1px !important}
+.tops-leader-name{font-size:clamp(8px,1.2vw,10px) !important}
+.tops-leader-value{font-size:clamp(16px,2.5vw,21px) !important}
+.tops-leader-unit{font-size:6px !important}
+.tops-category-buttons{display:none !important}
+@media(max-width:520px){
+  .tops-leaders{gap:5px !important;margin-bottom:10px !important}
+  .tops-leader-card{min-height:84px !important;height:84px !important;padding:5px 4px !important;gap:4px !important;border-radius:10px !important}
+  .tops-leader-heading{font-size:7px !important;gap:3px !important}
+  .tops-leader-icon{font-size:15px !important}
+  .tops-leader-content{gap:5px !important}
+  .tops-leader-photo-wrap{flex-basis:34px !important;width:34px !important;height:34px !important}
+  .tops-leader-shield{width:13px !important;height:13px !important}
+  .tops-leader-name{font-size:7px !important}
+  .tops-leader-value{font-size:16px !important}
+  .tops-leader-unit{font-size:5px !important}
+  .tops-team-emblem{left:5% !important;top:2% !important;width:clamp(40px,11vw,52px) !important;height:clamp(40px,11vw,52px) !important;max-width:52px !important;max-height:52px !important;padding:3px !important}
+  .tops-rank-1 .tops-team-emblem{left:5% !important;top:1% !important;width:clamp(44px,12vw,58px) !important;height:clamp(44px,12vw,58px) !important;max-width:58px !important;max-height:58px !important}
+}
