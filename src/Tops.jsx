@@ -1,4 +1,3 @@
-
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "./firebase";
@@ -8,9 +7,27 @@ const STATS_CSV_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1zC_U8J5oginUCot85-agY4wdTicdpyC6VESPsndHlv30yW8-EUPwxq_rOL7jReG4EQowROX3fSHo/pub?gid=1093177355&single=true&output=csv";
 
 const TOP_CATEGORIES = {
-  kills: { label: "TOP BAJAS", shortLabel: "BAJAS", icon: "🎯", field: "kills", unit: "BAJAS" },
-  kd: { label: "TOP K/D", shortLabel: "K/D", icon: "⚔️", field: "kd", unit: "K/D" },
-  assists: { label: "TOP ASISTENCIAS", shortLabel: "ASISTENCIAS", icon: "🤝", field: "assists", unit: "ASISTENCIAS" },
+  kills: {
+    label: "TOP BAJAS",
+    shortLabel: "BAJAS",
+    icon: "🎯",
+    field: "kills",
+    unit: "BAJAS",
+  },
+  kd: {
+    label: "TOP K/D",
+    shortLabel: "K/D",
+    icon: "⚔️",
+    field: "kd",
+    unit: "K/D",
+  },
+  assists: {
+    label: "TOP ASISTENCIAS",
+    shortLabel: "ASISTENCIAS",
+    icon: "🤝",
+    field: "assists",
+    unit: "ASISTENCIAS",
+  },
 };
 
 const TEAM_SHIELDS = {
@@ -22,6 +39,9 @@ const TEAM_SHIELDS = {
   NOMERCY: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjcBDOqw3eSzt2_VLN1SyblE3rXVWh5Yw9-fvuw4ctVeA9zAt3KGub2nMn8z0wAHyTN7Zy14Q8JS1F8ZIxDJwfJfRNNKtt9iz0LeM2qG7A_yJCQ_2Op4qOu13A7gufB-3sHjdkNmZhEX4az8Urq-JRM6fkNzMAShQI1cplKe8IHKubVzAB-cVobGOoUYYQ/s1341/1000113547.png",
 };
 
+const getTeamShieldAsset = (teamName) =>
+  TEAM_SHIELDS[normalizeHeader(teamName)] || "";
+
 const normalizeHeader = (value) =>
   String(value ?? "")
     .replace(/^\uFEFF/, "")
@@ -30,9 +50,6 @@ const normalizeHeader = (value) =>
     .replace(/[\u200B-\u200D\u00A0]/g, "")
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, "");
-
-const getTeamShieldAsset = (teamName) =>
-  TEAM_SHIELDS[normalizeHeader(teamName)] || "";
 
 const normalizeNick = (value) =>
   String(value ?? "")
@@ -197,6 +214,8 @@ export default function Tops({ getTeamShield = () => "" }) {
     return () => controller.abort();
   }, [loadStats]);
 
+  // Los operadores se leen del perfil público de cada jugador.
+  // Si no hay operador equipado, la interfaz utiliza /santa.png.
   useEffect(() => {
     const profilesRef = collection(db, "perfiles_publicos");
     const unsubscribe = onSnapshot(
@@ -210,7 +229,6 @@ export default function Tops({ getTeamShield = () => "" }) {
 
           const operatorUrl = String(profile.operadorImagenUrl || "").trim();
           const profilePhoto = String(profile.fotoPerfil || "").trim();
-
           nextProfiles[nick] = {
             fotoPerfil: profilePhoto.startsWith("https://") ? profilePhoto : "",
             operadorId: String(profile.operadorId || ""),
@@ -230,7 +248,6 @@ export default function Tops({ getTeamShield = () => "" }) {
   }, []);
 
   const config = TOP_CATEGORIES[category];
-
   const rankedPlayers = useMemo(() =>
     [...players]
       .filter((player) => Number(player[config.field]) > 0)
@@ -260,7 +277,6 @@ export default function Tops({ getTeamShield = () => "" }) {
   return (
     <main className="tops-module" aria-label="Centro TOPS LIGA 4VS4">
       <div className="tops-module-grid" aria-hidden="true" />
-
       <header className="tops-header">
         <span className="tops-kicker">LIGA 4VS4 • CENTRO DE COMPETICIÓN</span>
         <h1>HALL OF FAME</h1>
@@ -282,23 +298,16 @@ export default function Tops({ getTeamShield = () => "" }) {
           podium.map((player, index) => {
             if (!player) {
               const rank = index === 0 ? 2 : 3;
-              return (
-                <div className="tops-empty-place" key={`empty-${rank}`}>
-                  PUESTO {rank}<span>POR DEFINIR</span>
-                </div>
-              );
+              return <div className="tops-empty-place" key={`empty-${rank}`}>PUESTO {rank}<span>POR DEFINIR</span></div>;
             }
-
             const rank = index === 1 ? 1 : index === 0 ? 2 : 3;
             const shield = getTeamShield(player.team) || getTeamShieldAsset(player.team);
             const profile = profilesByNick[player.normalizedPlayer];
             const operatorImage = profile?.operadorImagenUrl || "/santa.png";
-
             return (
-              <article
-                className={`tops-player tops-rank-${rank}`}
-                key={`${category}-${player.normalizedPlayer}`}
-              >
+              <article className={`tops-player tops-rank-${rank}`} key={`${category}-${player.normalizedPlayer}`}>
+                {rank === 1 && <div className="tops-crown">♛</div>}
+                <div className="tops-rank-label">{rank === 1 ? "01 • CAMPEÓN" : rank === 2 ? "02 • ÉLITE" : "03 • LEYENDA"}</div>
                 <div className="tops-avatar">
                   {shield && (
                     <img
@@ -308,13 +317,10 @@ export default function Tops({ getTeamShield = () => "" }) {
                       aria-hidden="true"
                     />
                   )}
-
                   <img
                     className="tops-operator-image"
                     src={operatorImage}
-                    alt={profile?.operadorNombre
-                      ? `Operador ${profile.operadorNombre}`
-                      : `Operador predeterminado de ${player.player}`}
+                    alt={profile?.operadorNombre ? `Operador ${profile.operadorNombre}` : `Santa, operador predeterminado de ${player.player}`}
                     loading="lazy"
                     onError={(event) => {
                       if (!event.currentTarget.src.endsWith("/santa.png")) {
@@ -323,18 +329,11 @@ export default function Tops({ getTeamShield = () => "" }) {
                     }}
                   />
                 </div>
-
                 <div className="tops-player-info">
                   <div className="tops-nameplate">
-                    <div className="tops-rank-number" aria-label={`Puesto ${rank}`}>
-                      {rank}
-                    </div>
-                    <div className="tops-player-name" title={player.player}>
-                      {player.player}
-                    </div>
-                    <strong className="tops-player-kills">
-                      {formatMetric(player.kills, "kills")}
-                    </strong>
+                    <div className="tops-rank-number" aria-label={`Puesto ${rank}`}>{rank}</div>
+                    <div className="tops-player-name" title={player.player}>{player.player}</div>
+                    <strong className="tops-player-kills">{formatMetric(player.kills, "kills")}</strong>
                     <span className="tops-kills-unit">BAJAS</span>
                   </div>
                 </div>
@@ -352,11 +351,8 @@ export default function Tops({ getTeamShield = () => "" }) {
         {categoryLeaders.map((item) => {
           const leader = item.leader;
           const profile = leader ? profilesByNick[leader.normalizedPlayer] : null;
-          const shield = leader
-            ? getTeamShield(leader.team) || getTeamShieldAsset(leader.team)
-            : "";
+          const shield = leader ? (getTeamShield(leader.team) || getTeamShieldAsset(leader.team)) : "";
           const initials = leader ? leader.player.trim().slice(0, 2).toUpperCase() : "--";
-
           return (
             <button
               type="button"
@@ -364,15 +360,12 @@ export default function Tops({ getTeamShield = () => "" }) {
               className={`tops-leader-card ${category === item.key ? "is-selected" : ""}`}
               onClick={() => setCategory(item.key)}
               aria-pressed={category === item.key}
-              aria-label={`${item.label}: ${leader
-                ? `${leader.player}, ${formatMetric(leader[item.field], item.key)}`
-                : "sin registros"}`}
+              aria-label={`${item.label}: ${leader ? `${leader.player}, ${formatMetric(leader[item.field], item.key)}` : "sin registros"}`}
             >
               <div className="tops-leader-heading">
                 <span className="tops-leader-icon" aria-hidden="true">{item.icon}</span>
                 <span>{item.label}</span>
               </div>
-
               {leader ? (
                 <div className="tops-leader-content">
                   <div className="tops-leader-photo-wrap">
@@ -382,30 +375,16 @@ export default function Tops({ getTeamShield = () => "" }) {
                         src={profile.fotoPerfil}
                         alt={`Foto de perfil de ${leader.player}`}
                         loading="lazy"
-                        onError={(event) => {
-                          event.currentTarget.style.display = "none";
-                        }}
+                        onError={(event) => { event.currentTarget.style.display = "none"; }}
                       />
                     ) : (
                       <span className="tops-leader-initials">{initials}</span>
                     )}
-
-                    {shield && (
-                      <img
-                        className="tops-leader-shield"
-                        src={shield}
-                        alt={`Escudo ${leader.team}`}
-                      />
-                    )}
+                    {shield && <img className="tops-leader-shield" src={shield} alt={`Escudo ${leader.team}`} />}
                   </div>
-
                   <div className="tops-leader-details">
-                    <span className="tops-leader-name" title={leader.player}>
-                      {leader.player}
-                    </span>
-                    <strong className="tops-leader-value">
-                      {formatMetric(leader[item.field], item.key)}
-                    </strong>
+                    <span className="tops-leader-name" title={leader.player}>{leader.player}</span>
+                    <strong className="tops-leader-value">{formatMetric(leader[item.field], item.key)}</strong>
                     <span className="tops-leader-unit">{item.unit}</span>
                   </div>
                 </div>
@@ -417,9 +396,8 @@ export default function Tops({ getTeamShield = () => "" }) {
         })}
       </section>
 
-      <p className="tops-footer-note">
-        RANKING OFICIAL • DATOS DE LA COMPETICIÓN
-      </p>
+
+      <p className="tops-footer-note">RANKING OFICIAL • DATOS DE LA COMPETICIÓN</p>
     </main>
   );
 }
