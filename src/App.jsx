@@ -2995,20 +2995,14 @@ export default function App() {
   // =========================================
 
   const topCategoryConfig = {
-    kills: { label: "TOP BAJAS", icon: "🎯", field: "kills", unit: "BAJAS", color: "cyan" },
-    assists: { label: "TOP ASISTENCIAS", icon: "🤝", field: "assists", unit: "ASISTENCIAS", color: "blue" },
-    time: { label: "TOP TIEMPO EN PUNTO", icon: "⏱️", field: "timeInPointSeconds", unit: "TIEMPO", color: "violet" },
-    mvps: { label: "TOP MVP", icon: "👑", field: "mvps", unit: "MVP", color: "gold" }
+    kills: { label: "TOP BAJAS", icon: "🎯", field: "kills", unit: "BAJAS" },
+    kd: { label: "TOP K/D", icon: "⚔️", field: "kd", unit: "K/D" },
+    assists: { label: "TOP ASISTENCIAS", icon: "🤝", field: "assists", unit: "ASISTENCIAS" }
   };
 
   const renderTopShowcase = () => {
-    const config = topCategoryConfig[topCategory];
-    const hasMetric = topStats.length > 0 && (
-      topCategory === "kills" ||
-      topCategory === "assists" ||
-      (topCategory === "time" && topStats.some((item) => item.hasTimeInPoint)) ||
-      (topCategory === "mvps" && topStats.some((item) => item.hasMvps))
-    );
+    const config = topCategoryConfig[topCategory] || topCategoryConfig.kills;
+    const hasMetric = topStats.length > 0;
 
     const rankedPlayers = hasMetric
       ? [...topStats]
@@ -3022,8 +3016,8 @@ export default function App() {
       : [];
 
     const podiumOrder = [rankedPlayers[1], rankedPlayers[0], rankedPlayers[2]];
-    const formatTopMetric = (player) => topCategory === "time"
-      ? formatDuration(player.timeInPointSeconds)
+    const formatTopMetric = (player) => config.field === "kd"
+      ? formatNumber(player.kd, 2)
       : formatNumber(player[config.field]);
 
     return (
@@ -3053,7 +3047,7 @@ export default function App() {
           .rank-1 .liga-top-value{color:#ffdc73;text-shadow:0 0 14px #ffb800}
           .liga-top-unit{font-size:8px;letter-spacing:.2em;color:#8eb6c7}
           .liga-top-empty{grid-column:1/-1;align-self:center;text-align:center;padding:34px 16px;border:1px dashed rgba(0,210,255,.38);border-radius:16px;background:rgba(0,20,35,.55);color:#a7c6d5;letter-spacing:.08em;font-size:12px;line-height:1.8}
-          .liga-top-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 auto;max-width:900px}
+          .liga-top-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 auto;max-width:900px}
           .liga-top-control{min-width:0;min-height:82px;border:1px solid rgba(0,210,255,.45);border-radius:14px;padding:10px 5px;background:linear-gradient(145deg,rgba(8,42,62,.98),rgba(3,12,24,.98));color:#dffaff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 0 12px rgba(0,190,255,.12),inset 0 0 12px rgba(0,180,255,.08);transition:transform .22s,border-color .22s,box-shadow .22s,background .22s; -webkit-tap-highlight-color:transparent}
           .liga-top-control:hover{transform:translateY(-4px);border-color:#8af5ff;box-shadow:0 0 20px rgba(0,220,255,.38)}
           .liga-top-control.active{transform:translateY(-5px);border-color:#b4fbff;background:linear-gradient(145deg,rgba(0,105,139,.98),rgba(3,18,34,.98));box-shadow:0 0 8px #00dfff,0 0 24px rgba(0,210,255,.55),inset 0 0 18px rgba(0,220,255,.22)}
@@ -3083,11 +3077,7 @@ export default function App() {
             <div className="liga-top-empty">
               {topStats.length === 0
                 ? "AÚN NO HAY ESTADÍSTICAS DISPONIBLES."
-                : topCategory === "time"
-                  ? "EL CSV TODAVÍA NO INCLUYE UNA COLUMNA DE TIEMPO EN PUNTO."
-                  : topCategory === "mvps"
-                    ? "EL CSV TODAVÍA NO INCLUYE UNA COLUMNA DE MVP."
-                    : "NO HAY REGISTROS PARA ESTA CATEGORÍA."}
+                : `NO HAY REGISTROS PARA ${config.label}.`}
               <br />LOS DATOS SE MOSTRARÁN AQUÍ CUANDO ESTÉN REGISTRADOS.
             </div>
           ) : rankedPlayers.length === 0 ? (
