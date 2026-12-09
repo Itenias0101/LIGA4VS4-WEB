@@ -306,8 +306,6 @@ export default function Tops({ getTeamShield = () => "" }) {
             const operatorImage = profile?.operadorImagenUrl || "/santa.png";
             return (
               <article className={`tops-player tops-rank-${rank}`} key={`${category}-${player.normalizedPlayer}`}>
-                {rank === 1 && <div className="tops-crown">♛</div>}
-                <div className="tops-rank-label">{rank === 1 ? "01 • CAMPEÓN" : rank === 2 ? "02 • ÉLITE" : "03 • LEYENDA"}</div>
                 <div className="tops-avatar">
                   {shield && (
                     <img
