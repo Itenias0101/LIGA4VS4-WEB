@@ -22,6 +22,7 @@ import Clasificacion from "./Clasificacion.jsx";
 import ProximosEnfrentamientos from "./ProximosEnfrentamientos.jsx";
 import UltimosResultados from "./UltimosResultados.jsx";
 import Publicaciones from "./Publicaciones.jsx";
+import Tops from "./Tops.jsx";
 import InicioSesion from "./InicioSesion.jsx";
 import WelcomeScreen from "./WelcomeScreen.jsx";
 import useActividadPerfil from "./Actividadperfil.jsx";
@@ -555,6 +556,30 @@ const parsePlayersCSV = (csvText) => {
   return parsedPlayers;
 };
 
+// Convierte tiempos tipo 01:25:30, 02:35 o valores numéricos a segundos.
+const parseDurationSeconds = (value) => {
+  const raw = String(value ?? "").trim();
+  if (!raw) return 0;
+
+  if (raw.includes(":")) {
+    const parts = raw.split(":").map((part) => Number(part.trim()));
+    if (parts.some((part) => !Number.isFinite(part))) return 0;
+    return parts.reduce((total, part) => total * 60 + part, 0);
+  }
+
+  return parseNumber(raw);
+};
+
+const formatDuration = (seconds) => {
+  const total = Math.max(0, Math.floor(Number(seconds) || 0));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const remaining = total % 60;
+  return hours > 0
+    ? `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(remaining).padStart(2, "0")}`
+    : `${String(minutes).padStart(2, "0")}:${String(remaining).padStart(2, "0")}`;
+};
+
 // =========================================
 // ESTADÍSTICAS INDIVIDUALES
 // =========================================
@@ -619,6 +644,14 @@ const parsePlayerStatsCSV = (csvText) => {
     losses: findHeaderIndex(
       headers,
       ["MAPASPERDIDOS", "PERDIDOS"]
+    ),
+    timeInPoint: findHeaderIndex(
+      headers,
+      ["TIEMPOENPUNTO", "TIEMPOENELPUNTO", "TIEMPOPUNTO", "TIEMPOENOBJETIVO", "TIEMPOOBJETIVO", "TIEMPOCAPTURANDO", "TIMEINPOINT"]
+    ),
+    mvps: findHeaderIndex(
+      headers,
+      ["MVP", "MVPS", "TOTALMVP", "MVPSTOTALES", "JUGADORMVP"]
     )
   };
 
@@ -671,6 +704,16 @@ const parsePlayerStatsCSV = (csvText) => {
           ? parseNumber(row[indexes.losses])
           : 0;
 
+      const timeInPointSeconds =
+        indexes.timeInPoint >= 0
+          ? parseDurationSeconds(row[indexes.timeInPoint])
+          : 0;
+
+      const mvps =
+        indexes.mvps >= 0
+          ? parseNumber(row[indexes.mvps])
+          : 0;
+
       return {
         player,
         normalizedPlayer:
@@ -688,9 +731,13 @@ const parsePlayerStatsCSV = (csvText) => {
         maps,
         wins,
         losses,
+        timeInPointSeconds,
+        mvps,
         hasMaps: indexes.maps >= 0,
         hasWins: indexes.wins >= 0,
-        hasLosses: indexes.losses >= 0
+        hasLosses: indexes.losses >= 0,
+        hasTimeInPoint: indexes.timeInPoint >= 0,
+        hasMvps: indexes.mvps >= 0
       };
     })
     .filter((item) => item.player);
@@ -768,9 +815,9 @@ const menuItems = [
   {
     id: "jornadas",
     number: "05",
-    title: "JORNADAS",
-    subtitle: "CALENDARIO DE LA COMPETICIÓN",
-    icon: "📅"
+    title: "TOPS",
+    subtitle: "ESTADÍSTICAS DE LA TEMPORADA",
+    icon: "👑"
   },
   {
     id: "publicaciones",
@@ -824,7 +871,7 @@ const sectionNames = {
   proximos: "PRÓXIMOS ENFRENTAMIENTOS",
   resultados: "ÚLTIMOS RESULTADOS",
   equipos: "EQUIPOS",
-  jornadas: "JORNADAS",
+  jornadas: "TOPS",
   publicaciones: "JUGADAS DESTACADAS"
 };
 
@@ -2908,38 +2955,13 @@ export default function App() {
       </section>
     );
 
-  // =========================================
-  // APARTADOS PROVISIONALES
-  // =========================================
-
   const renderSectionPlaceholder =
     () => (
       <section className="web-section-placeholder">
-        <span className="placeholder-label">
-          CENTRO DE COMPETICIÓN
-        </span>
-
-        <h2>
-          {sectionNames[
-            activeSection
-          ]}
-        </h2>
-
-        <p>
-          Este apartado se está
-          preparando para conectarlo
-          con los mismos datos de la
-          aplicación Android.
-        </p>
-
-        <button
-          className="primary-button"
-          onClick={() =>
-            navigateTo("inicio")
-          }
-        >
-          VOLVER AL MENÚ
-        </button>
+        <span className="placeholder-label">CENTRO DE COMPETICIÓN</span>
+        <h2>{sectionNames[activeSection]}</h2>
+        <p>Este apartado se está preparando para conectarlo con los mismos datos de la aplicación Android.</p>
+        <button className="primary-button" onClick={() => navigateTo("inicio")}>VOLVER AL MENÚ</button>
       </section>
     );
 
@@ -3242,7 +3264,10 @@ export default function App() {
                                 ? (
                                   <Publicaciones />
                                 )
-                                : renderSectionPlaceholder()}
+                                : activeSection ===
+                                  "jornadas"
+                                  ? <Tops getTeamShield={getTeamShield} />
+                                  : renderSectionPlaceholder()}
 
               <nav
                 className="web-bottom-navigation"
