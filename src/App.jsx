@@ -156,6 +156,67 @@ const formatNotificationDate = (timestamp) => {
   }
 };
 
+
+// Convierte las direcciones web de los mensajes en enlaces seguros y pulsables.
+const renderNotificationMessage = (message) => {
+  const text = String(message || "");
+  const urlPattern = /https?:\/\/[^\s<>"']+/gi;
+  const elements = [];
+  let lastIndex = 0;
+  let match;
+  let key = 0;
+
+  while ((match = urlPattern.exec(text)) !== null) {
+    const rawUrl = match[0];
+    const url = rawUrl.replace(/[.,!?;:)\]}]+$/g, "");
+    const trailingText = rawUrl.slice(url.length);
+
+    if (!url) continue;
+
+    if (match.index > lastIndex) {
+      elements.push(text.slice(lastIndex, match.index));
+    }
+
+    try {
+      const parsedUrl = new URL(url);
+
+      if (parsedUrl.protocol === "http:" || parsedUrl.protocol === "https:") {
+        elements.push(
+          <a
+            key={`notification-link-${key++}`}
+            href={parsedUrl.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              color: "#00D9FF",
+              textDecoration: "underline",
+              textUnderlineOffset: "3px",
+              fontWeight: 700,
+              overflowWrap: "anywhere",
+              cursor: "pointer"
+            }}
+          >
+            {url}
+          </a>
+        );
+      } else {
+        elements.push(url);
+      }
+    } catch {
+      elements.push(url);
+    }
+
+    if (trailingText) elements.push(trailingText);
+    lastIndex = match.index + rawUrl.length;
+  }
+
+  if (lastIndex < text.length) {
+    elements.push(text.slice(lastIndex));
+  }
+
+  return elements.length ? elements : text;
+};
+
 const formatPostDate = (timestamp) => {
   if (!timestamp) return "";
 
@@ -1736,8 +1797,9 @@ export default function App() {
                     </div>
 
                     <p>
-                      {notification.mensaje ||
-                        ""}
+                      {renderNotificationMessage(
+                        notification.mensaje
+                      )}
                     </p>
 
                     <small>
